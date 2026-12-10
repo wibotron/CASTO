@@ -43,44 +43,44 @@
     - Catatan: ORSD dan CQ cukup jelas dan stabil, bukan final selamanya; revisi dicatat
 
   - Verifikasi — apakah ontologi dibangun dengan benar terhadap spesifikasinya
-    - 1. Sintaks dan well-formedness
+    - Sintaks dan well-formedness
       - definisi: berkas bisa di-parse dan semua deklarasi (IRI, entitas, axiom) valid
       - tujuan: memastikan ontologi bisa diproses tool apa pun
       - tool: Protégé, OWL API, ROBOT, rdflib
       - flow: load → parse → serialisasi ulang → bandingkan hasilnya
       - bukti: log parse tanpa error
-    - 2. Kesesuaian profil OWL (aspek formal)
+    - Kesesuaian profil OWL (aspek formal)
       - definisi: ontologi hanya memakai konstruk dari profil yang dituju (DL/EL/QL/RL)
       - tujuan: menjamin reasoning decidable dan efisien sesuai kebutuhan
       - tool: OWL API Profile Checker, Protégé, ROBOT
       - flow: tentukan profil target → jalankan checker → perbaiki konstruk yang melanggar
       - bukti: laporan pelanggaran profil (idealnya kosong)
-    - 3. Konsistensi dan satisfiability
+    - Konsistensi dan satisfiability
       - definisi: tidak ada kontradiksi logis, dan setiap kelas bisa memiliki instance (tidak unsatisfiable)
       - tujuan: dasar semua evaluasi lain; ontologi inkonsisten membuat inferensi apa pun valid (tidak berguna)
       - tool: HermiT, Pellet, ELK, Konclude, FaCT++; robot reason; Protégé Explanation Workbench
       - flow: jalankan reasoner → daftar kelas unsatisfiable → minta penjelasan (justification) → perbaiki axiom → ulangi
       - bukti: reasoner log, daftar unsatisfiable (kosong), inferred hierarchy yang sudah ditinjau
-    - 4. Kelengkapan logis (logical completeness)
+    - Kelengkapan logis (logical completeness)
       - definisi: axiom cukup eksplisit agar inferensi yang diinginkan memang terjadi (disjointness, domain/range, karakteristik properti, definisi ekuivalen, restriction)
       - tujuan: mencegah ontologi "kurang spesifik" sehingga reasoner tidak bisa menyimpulkan apa yang kita maksud
       - tool: reasoner, OOPS!, query SPARQL/DL Query untuk entailment yang diharapkan
       - flow: daftar inferensi yang diharapkan dari CQ → uji entailment → temukan axiom yang hilang → tambahkan
       - catatan: ini BUKAN kelengkapan cakupan domain (itu masuk validasi)
       - bukti: daftar entailment yang lulus/gagal
-    - 5. Pitfall modeling dan kesalahan pemodelan umum
+    - Pitfall modeling dan kesalahan pemodelan umum
       - definisi: pola kesalahan yang berulang (circularity, partition error, redundansi, domain/range hilang, relasi inverse hilang, penamaan tidak konsisten, kelas tanpa definisi)
       - tujuan: menangkap cacat desain yang lolos dari reasoner
       - tool: OOPS! (katalog pitfall P01 dst.), robot report, OBO Dashboard
       - flow: scan otomatis → triase temuan (kritis/penting/minor) → perbaiki atau catat alasan pengecualian
       - bukti: laporan OOPS!/robot report dengan keputusan per temuan
-    - 6. Metrik struktural
+    - Metrik struktural
       - definisi: ukuran kuantitatif struktur (jumlah kelas/properti, kedalaman, branching factor, kepadatan relasi, annotation richness, kohesi)
       - tujuan: indikator bentuk ontologi (terlalu datar? terlalu dalam? miskin anotasi?); bukan penentu benar/salah
       - tool: OntoMetrics, OWL API, Protégé
       - flow: hitung metrik → bandingkan dengan ontologi sejenis atau versi sebelumnya → selidiki anomali
       - bukti: tabel metrik per versi
-    - 7. Analisis ontologis
+    - Analisis ontologis
       - definisi: penilaian kebenaran konseptual taksonomi dan kesesuaian dengan upper ontology
       - tujuan: memastikan hubungan subclass-of masuk akal secara filosofis
       - isi:
@@ -90,20 +90,20 @@
       - tool: anotasi meta-properti manual (tabel/spreadsheet), plugin Protégé, BFO/DOLCE
       - flow: anotasi meta-properti tiap kelas → terapkan aturan constraint OntoClean → temukan pelanggaran → restrukturisasi (misalnya pisahkan Role dari Type)
       - bukti: tabel meta-properti dan daftar pelanggaran yang diperbaiki
-    - 8. Pemenuhan CQ
+    - Pemenuhan CQ
       - definisi: setiap CQ dijawab ontologi (dan data contoh) sesuai expected answer
       - tujuan: membuktikan ontologi memenuhi spesifikasi fungsionalnya
       - tool: SPARQL (Jena, RDF4J, GraphDB), robot verify, TESTaLOD
       - flow: CQ → query SPARQL → jalankan → bandingkan dengan expected answer
       - catatan: robot verify menganggap hasil query yang tidak kosong sebagai pelanggaran, jadi tulis tes sebagai "query yang menemukan jawaban yang salah/hilang"
       - bukti: tabel CQ → query → hasil → lulus/gagal (dasar traceability)
-    - 9. Validasi constraint data (SHACL)
+    - Validasi constraint data (SHACL)
       - definisi: data (instance) memenuhi aturan bentuk yang kita tetapkan
       - tujuan: melengkapi OWL, yang bersifat open-world dan tidak melarang data tidak lengkap
       - tool: pySHACL, TopBraid SHACL, ShEx
       - flow: tulis shapes dari requirement → validasi data contoh → analisis violation report
       - bukti: shapes file dan validation report
-    - 10. Dokumentasi, reuse, FAIR
+    - Dokumentasi, reuse, FAIR
       - definisi: label, definisi, anotasi, lisensi, versioning, IRI persisten, reuse ontologi standar
       - tujuan: ontologi bisa dipahami, dipakai ulang, dan dipelihara
       - tool: FOOPS!, WIDOCO, robot report
@@ -112,24 +112,24 @@
 
   - Validasi — apakah ini ontologi yang tepat untuk kebutuhan dan domain nyata
     - Catatan umum: butuh pihak atau data di luar tim pembangun; dijalankan setelah verifikasi relatif bersih
-    - 1. Review pakar domain (manusia)
+    - Review pakar domain (manusia)
       - tujuan: memeriksa kebenaran makna definisi, hierarki, dan kelengkapan konsep
       - flow: walkthrough atau wawancara → kuesioner terstruktur → hitung kesepakatan antar-pakar (Cohen's kappa) → revisi
       - bukti: catatan review, skor kesepakatan
-    - 2. Berbasis korpus atau gold standard (data eksternal)
+    - Berbasis korpus atau gold standard (data eksternal)
       - tujuan: mengukur cakupan dan kesesuaian dengan realita domain (di sinilah completeness terhadap domain dinilai)
       - tool: ekstraksi istilah (spaCy, TermSuite), ontologi referensi
       - flow: ekstrak istilah korpus → cocokkan ke ontologi → hitung precision, recall, F1 → telaah konsep yang hilang atau berlebih
       - bukti: tabel metrik dan daftar gap
-    - 3. Berbasis tugas atau aplikasi
+    - Berbasis tugas atau aplikasi
       - tujuan: mengukur kegunaan nyata di sistem target
       - flow: pasang ontologi (semantic search, QA, integrasi data) → ukur metrik tugas → bandingkan dengan baseline tanpa ontologi
       - bukti: hasil eksperimen dan perbandingan baseline
-    - 4. Evaluasi pengguna
+    - Evaluasi pengguna
       - tujuan: menilai usability, kemudahan dipahami, dan kecocokan dengan use case
       - flow: uji coba dengan pengguna → SUS atau kuesioner → analisis umpan balik
       - bukti: skor SUS dan temuan
-    - 5. Non-fungsional di dunia nyata
+    - Non-fungsional di dunia nyata
       - tujuan: performa reasoning/query, skalabilitas, dan maintainability pada data dan beban riil
       - catatan: benchmark terkontrol terhadap requirement ORSD termasuk verifikasi; yang ini tentang kondisi produksi
       - bukti: benchmark dan monitoring
