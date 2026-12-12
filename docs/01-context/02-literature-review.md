@@ -146,20 +146,20 @@ Bagian ini merangkum arsitektur konseptual, metrik struktural, kekuatan pemodela
 
 Tabel berikut menyintesis kapabilitas keempat ontologi rujukan dibandingkan dengan target kapabilitas CASTO. Tabel ini membuktikan secara objektif kesenjangan yang melatarbelakangi perumusan *Gap Competency Questions* (CQ8–CQ17).
 
-| Dimensi / Kapabilitas Ontologi | LiFT (2022) | OPE (2013) | PACO (2019) | EXMO (2024/2025) | CASTO (dikembangkan) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Fokus spesifik latihan kekuatan | Tinggi (inti) | Sedang (umum) | Rendah (umum) | Sedang (klinis) | Tinggi (inti dan kontekstual) |
-| Granularitas otot (*agonist*, *synergist*, *antagonist*) | Ya | Parsial (relasi aksi) | Tidak | Tidak | Ya (lengkap, dengan *property chain* regio) |
-| Pola gerak dan kontraksi biomekanis | Ya | Ya (kontraksi) | Tidak | Parsial | Ya (pola gerak, kontraksi, dan kompleksitas) |
-| Struktur program dan peresepan FITT-VP | Ya (hierarki set) | Tidak | Parsial (durasi/frekuensi) | Ya (FITT-VP klinis) | Ya (terpadu dan siap untuk sistem rekomendasi) |
-| Taksonomi peralatan dan portabilitas | Ya (daftar alat) | Ya (stasioner/*gear*) | Minimal (7 alat) | Ya (15 alat) | Ya (kategori, portabilitas, dan kebutuhan ruang) |
-| Kontraindikasi cedera berbasis beban sendi | Tidak | Parsial (*Ailment*) | Tidak | Parsial (risiko) | Ya (inferensi otomatis melalui SWRL dan *property chain*) |
-| Atribut dimensi spasial kuantitatif (m², tinggi plafon dalam m) | Tidak | Tidak | Tidak | Tidak | Ya (umum untuk semua ruang, termasuk kamar kos) |
-| Kendala akustik dan benturan lantai (*noise*/*impact*) | Tidak | Tidak | Tidak | Tidak | Ya (peringkat batas kebisingan dan benturan) |
-| Konteks fisiologis puasa kering/hidrasi (*dry fasting*) | Tidak | Tidak | Tidak | Tidak | Ya (status cairan, RPE maksimum, risiko dehidrasi, jendela waktu) |
-| Adaptasi FITT-VP otomatis berbasis konteks | Tidak | Tidak | Tidak | Tidak | Ya (inferensi strategi adaptasi melalui SWRL) |
-| Substitusi latihan otomatis berbasis konteks | Manual (`alternativeFor`) | Tidak | Tidak | Tidak | Ya (inferensi substitusi berdasarkan pola gerak dan otot yang sama) |
-| Ketersediaan ABox dan penalaran OWL 2 DL + SWRL | Prototipe (slide) | TBox saja (0 individu) | OWL DL (tanpa SWRL) | TBox/OBO (tanpa SWRL) | Ya (OWL 2 DL, 14 aturan SWRL, HermiT/Pellet, dan SHACL) |
+| Dimensi / Kapabilitas Ontologi                                  |        LiFT (2022)        |       OPE (2013)       |        PACO (2019)         |   EXMO (2024/2025)    |                        CASTO (dikembangkan)                         |
+| :-------------------------------------------------------------- | :-----------------------: | :--------------------: | :------------------------: | :-------------------: | :-----------------------------------------------------------------: |
+| Fokus spesifik latihan kekuatan                                 |       Tinggi (inti)       |     Sedang (umum)      |       Rendah (umum)        |    Sedang (klinis)    |                    Tinggi (inti dan kontekstual)                    |
+| Granularitas otot (*agonist*, *synergist*, *antagonist*)        |            Ya             | Parsial (relasi aksi)  |           Tidak            |         Tidak         |             Ya (lengkap, dengan *property chain* regio)             |
+| Pola gerak dan kontraksi biomekanis                             |            Ya             |     Ya (kontraksi)     |           Tidak            |        Parsial        |            Ya (pola gerak, kontraksi, dan kompleksitas)             |
+| Struktur program dan peresepan FITT-VP                          |     Ya (hierarki set)     |         Tidak          | Parsial (durasi/frekuensi) |  Ya (FITT-VP klinis)  |           Ya (terpadu dan siap untuk sistem rekomendasi)            |
+| Taksonomi peralatan dan portabilitas                            |     Ya (daftar alat)      | Ya (stasioner/*gear*)  |      Minimal (7 alat)      |     Ya (15 alat)      |          Ya (kategori, portabilitas, dan kebutuhan ruang)           |
+| Kontraindikasi cedera berbasis beban sendi                      |           Tidak           |  Parsial (*Ailment*)   |           Tidak            |   Parsial (risiko)    |      Ya (inferensi otomatis melalui SWRL dan *property chain*)      |
+| Atribut dimensi spasial kuantitatif (m², tinggi plafon dalam m) |           Tidak           |         Tidak          |           Tidak            |         Tidak         |           Ya (umum untuk semua ruang, termasuk kamar kos)           |
+| Kendala akustik dan benturan lantai (*noise*/*impact*)          |           Tidak           |         Tidak          |           Tidak            |         Tidak         |            Ya (peringkat batas kebisingan dan benturan)             |
+| Konteks fisiologis puasa kering/hidrasi (*dry fasting*)         |           Tidak           |         Tidak          |           Tidak            |         Tidak         |  Ya (status cairan, RPE maksimum, risiko dehidrasi, jendela waktu)  |
+| Adaptasi FITT-VP otomatis berbasis konteks                      |           Tidak           |         Tidak          |           Tidak            |         Tidak         |            Ya (inferensi strategi adaptasi melalui SWRL)            |
+| Substitusi latihan otomatis berbasis konteks                    | Manual (`alternativeFor`) |         Tidak          |           Tidak            |         Tidak         | Ya (inferensi substitusi berdasarkan pola gerak dan otot yang sama) |
+| Ketersediaan ABox dan penalaran OWL 2 DL + SWRL                 |     Prototipe (slide)     | TBox saja (0 individu) |    OWL DL (tanpa SWRL)     | TBox/OBO (tanpa SWRL) |       Ya (OWL 2 DL, 14 aturan SWRL, HermiT/Pellet, dan SHACL)       |
 
 **Kesimpulan.** Keempat ontologi rujukan saling melengkapi pada domain latihan fisik dan biomedis. Namun, tidak satu pun yang memodelkan secara deduktif interaksi antara biomekanika latihan kekuatan dan dua jenis kendala berikut:
 
