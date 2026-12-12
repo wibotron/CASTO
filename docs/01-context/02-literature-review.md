@@ -54,6 +54,8 @@ Bagian ini merangkum arsitektur konseptual, metrik struktural, kekuatan pemodela
 
 ### 2.1 *Linked Fitness Training* (LiFT) — Coladangelo (2022)
 
+LiFT merupakan ontologi domain latihan kekuatan (*strength training*) yang dirancang sebagai infrastruktur *linked data* untuk mengorganisasikan informasi latihan kebugaran beserta sumber daya pendukungnya di web—mencakup anatomi otot dan tendon, tipe gerakan, peralatan, hierarki program hingga repetisi, serta tautan ke materi latihan daring. Ontologi ini bertujuan menyediakan model semantik yang mendukung penyusunan rencana serta program latihan dan kebugaran yang terpersonalisasi (*personalized exercise and fitness plans*), mengagregasi dan menghubungkan sumber daya latihan kekuatan berbasis web dengan ontologi biomedis yang sudah ada (seperti NCIt dan GALEN), serta memampukan anotasi semantik bagi pilihan dan konteks pengguna (*user choice and context*) bagi praktisi umum, pelatih kebugaran (*fitness professionals*), maupun individu dengan kebutuhan khusus.
+
 **Sumber dan status artefak.** LiFT dirujuk dari presentasi NKOS Workshop @ DCMI 2022 ([LiFT.pdf](../04-references/LiFT.pdf)) dengan *namespace* rencana `https://purl.archive.org/domain/lift/`. Ontologi ini belum dipublikasikan sebagai berkas `.owl` terbuka dalam repositori proyek, sehingga rujukan dilakukan secara konseptual (sebagai inspirasi pola pengetahuan, atau *knowledge-pattern inspiration*).
 
 **Metodologi dan metrik struktural.** LiFT dikembangkan menggunakan *Instrumental Domain Analysis*, *Facet Analysis*, *Literary Warrant*, dan *Ontology Development 101* (OD101) pada perangkat lunak Protégé. Ontologi ini terdiri atas 40 kelas utama (*main classes*), 356 subkelas (total 396 kelas), dan 52 *object property*. LiFT menggunakan anotasi `skos:prefLabel`, `skos:altLabel`, `schema:description`, dan `skos:exactMatch` (ke kosakata eksternal seperti NCIt dan GALEN).
@@ -76,6 +78,8 @@ Bagian ini merangkum arsitektur konseptual, metrik struktural, kekuatan pemodela
 
 ### 2.2 *Ontology of Physical Exercises* (OPE) — Foust (2013)
 
+OPE merupakan ontologi latihan fisik (*physical exercises*) berorientasi biomedis dan klinis yang menggambarkan spektrum luas aktivitas latihan fisik bersama komponen sistem muskuloskeletal yang terlibat (otot, ligamen, tulang, dan sendi), kategori peralatan serta perangkat pemantau (*monitoring devices*), luaran kesehatan yang diharapkan (*intended health outcomes*), dan kondisi atau keluhan medis terkait (*ailments*). Ontologi ini bertujuan menyediakan kosakata formal mengenai bagaimana suatu latihan fisik memengaruhi bagian sistem muskuloskeletal, peralatan apa yang digunakan atau memantaunya, serta bagaimana latihan tersebut berperan dalam pencegahan (*prevention*) maupun penanganan (*treatment*) keluhan atau cedera tertentu.
+
 **Sumber dan format.** OPE tersedia di BioPortal ([OPE.owl](../04-references/OPE.owl)) dalam serialisasi OWL/XML, dengan IRI `http://www.semanticweb.org/ontologies/2013/2/OPE.owl` dan versi `0.0.1`.
 
 **Metrik struktural (hasil inspeksi langsung).** OPE memiliki 633 kelas (banyak yang mengimpor atau menggunakan IRI dari *NCI Thesaurus*/NCIt), 18 *object property*, 9 *datatype property*, dan 0 *named individual*. Dengan demikian, OPE murni berupa TBox tanpa ABox.
@@ -97,6 +101,8 @@ Bagian ini merangkum arsitektur konseptual, metrik struktural, kekuatan pemodela
 - OPE tidak memiliki aturan inferensi (*SWRL rule*) maupun kelas terdefinisi (*defined class*) yang kontekstual.
 
 ### 2.3 *Physical Activity Ontology* (PACO) — Kim, Mentzer, dan Taira (2019)
+
+PACO merupakan ontologi konsep aktivitas fisik (*physical activity concept ontology*) yang memodelkan beragam jenis aktivitas fisik (baik aktivitas harian maupun olahraga rekreasi) beserta pengubah (*modifiers*) yang mengualifikasi dan menguantifikasi pelaksanaannya, seperti intensitas, durasi, frekuensi, kecepatan, lokasi, dan kondisi prasyarat. Ontologi ini bertujuan mendukung interoperabilitas data aktivitas fisik antar-sistem dan catatan kesehatan klinis (seperti data kuesioner dan pelacakan aktivitas), sekaligus memampukan penalaran otomatis untuk mengklasifikasikan kategori maupun tingkat kecukupan aktivitas fisik.
 
 **Sumber dan format.** PACO tersedia di BioPortal ([PACO.owl](../04-references/PACO.owl)) dalam serialisasi RDF/XML, dengan IRI `http://www.semanticweb.org/hyk038/ontologies/2018/7/untitled-ontology-17`.
 
@@ -121,6 +127,8 @@ Bagian ini merangkum arsitektur konseptual, metrik struktural, kekuatan pemodela
 - PACO tidak memodelkan puasa, status hidrasi, kontraindikasi cedera, maupun substitusi latihan kontekstual.
 
 ### 2.4 *Exercise Medicine Ontology* (EXMO) — Liu, Shen, dkk. (2024; rilis 5 Juni 2025)
+
+EXMO merupakan ontologi rujukan inti (*core reference ontology*) pada ranah kedokteran olahraga (*exercise medicine*) yang dibangun di atas *upper ontology* BFO (*Basic Formal Ontology*) dan standar OBO Foundry, mencakup konsep latihan, modalitas, peralatan, stratifikasi risiko klinis, serta variabel peresepan latihan bagi individu sehat, penyandang penyakit kronis, maupun penyandang disabilitas. Ontologi ini bertujuan menyediakan basis pengetahuan rujukan yang terstandar dan interoperabel untuk mendukung peresepan latihan yang terindividualisasi (*individualized exercise prescription*) berbasis prinsip FITT-VP serta integrasi data klinis kedokteran olahraga.
 
 **Sumber dan format.** EXMO tersedia di BioPortal dan mengikuti gaya OBO Foundry ([exmo.owl](../04-references/exmo.owl)), dalam serialisasi RDF/XML, dengan IRI `http://purl.obolibrary.org/obo/exmo.owl` dan versi `2025-06-05`.
 
