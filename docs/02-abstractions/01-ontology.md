@@ -1083,9 +1083,304 @@ Alasan penyaringan kontraindikasi dan deteksi ketidaktersediaan alat tidak dilet
 
 ### 3.3 Evaluasi
 
+Evaluasi CASTO mengikuti kerangka dua pilar pada [`01-requirements.md`](../01-context/01-requirements.md) dan [`00-concept-understanding.md`](../01-context/00-concept-understanding.md): 
+- verifikasi (*building the ontology right* — memeriksa kebenaran pembangunan terhadap spesifikasi formal dan kebutuhan ORSD), dan 
+- validasi (*building the right ontology* — menilai ketepatan ontologi terhadap domain dan kebutuhan nyata). 
+
+#### Prasyarat Evaluasi dan Ketertelusuran
+
+Sebelum pengujian dijalankan, seluruh acuan evaluasi ditetapkan dan dikunci versinya:
+
+| Prasyarat | Artefak Acuan | Peran dalam Evaluasi |
+|---|---|---|
+| Spesifikasi kebutuhan (ORSD) | [`01a-orsd.md`](./01a-orsd.md), [`ORSD-CASTO.tex`](../03-reports/ORSD-CASTO.tex) | Menetapkan arti "benar" melalui KF-01 s.d. KF-05 dan KNF-01 s.d. KNF-07 |
+| *Competency Questions* (CQ) | 17 berkas [`cq01.rq`](../../src/ontology/evaluation/sparql/cq01.rq)–[`cq17.rq`](../../src/ontology/evaluation/sparql/cq17.rq) | Pertanyaan teruji (*testable*) beserta kueri SPARQL 1.1 dan *expected answer* pada [`validate_ontology.py`](../../src/ontology/evaluation/validate_ontology.py) |
+| Data contoh (*instance* ABox) | 146 individu bernama pada [`build_ontology.py`](../../src/ontology/build_ontology.py) | Bahan uji pemenuhan CQ, penalaran SWRL, dan *shapes* SHACL |
+| Objek yang diuji | `casto.{owl,ttl}`, `casto-with-rules.{owl,ttl}`, `casto-inferred.{owl,ttl}` | Artefak ontologi (bukan acuan) yang diuji pada setiap tahap |
+
+##### Matriks Ketertelusuran (*Traceability Matrix*)
+
+Setiap pertanyaan kompetensi dapat ditelusuri langsung dari kebutuhan fungsional menuju kelas, properti, aksioma OWL, aturan SWRL, dan aturan pascapenalaran yang mewujudkannya:
+
+| CQ | KF | Kelas dan Properti Utama | Aksioma OWL / Aturan Terkait | Berkas Kueri |
+|---|---|---|---|---|
+| CQ-01 | KF-01 | `StrengthExercise`, `MuscleGroup`, `targetsPrimary/Synergist/AntagonistMuscle` | `StrengthExercise` (D), `AllDisjointProperties` peran otot | `cq01.rq` |
+| CQ-02 | KF-01 | `BodyRegion`, `targetsBodyRegion`, `requiresPrimaryEquipment` | Rantai Properti 1 (`targetsPrimaryMuscle` ∘ `isPartOfBodyRegion`) | `cq02.rq` |
+| CQ-03 | KF-01 | `IsometricStrengthExercise`, `MovementPattern`, `ExerciseEquipment` | Kelas terdefinisi `IsometricStrengthExercise` | `cq03.rq` |
+| CQ-04 | KF-02 | `TrainingProgram`, `TrainingSession`, `ExercisePrescription`, `prescribedHoldDurationSec` | Rantai Properti 3 (`sessionContainsExerciseType`), SHACL T-08 | `cq04.rq` |
+| CQ-05 | KF-02 | `Practitioner`, `DifficultyLevel`, `hasLevelRank`, `isSkillAppropriateFor` | SWRL R12 | `cq05.rq` |
+| CQ-06 | KF-02 | `InjuryCondition`, `AnatomicalJoint`, `placesHighStressOnJoint`, `hasContraindicatedExercise` | Rantai Properti 2 dan SWRL R13 | `cq06.rq` |
+| CQ-07 | KF-02 | `InjuryCondition`, `AnatomicalJoint`, `hasRecommendedExercise` | Rantai Properti 2, SWRL R13–R14, Pascapenalaran CWA P2 | `cq07.rq` |
+| CQ-08 | KF-03 | `CompactSpaceExercise`, `SpatialEnvironmentContext`, `satisfiesSpatialDimensionsOf` | Kelas terdefinisi `CompactSpaceExercise`, SWRL R1 | `cq08.rq` |
+| CQ-09 | KF-03 | `SpatialEnvironmentContext`, `isSpatiallyIncompatibleWith` | SWRL R6a–R6d dan Pascapenalaran CWA P1 (alat tidak tersedia) | `cq09.rq` |
+| CQ-10 | KF-03 | `satisfiesAcousticImpactOf`, `satisfiesEquipmentOf`, `isSpatiallyCompatibleWith` | SWRL R2, R3, R4, dan R5 | `cq10.rq` |
+| CQ-11 | KF-03 | `hasContextualSubstitute`, `hasMovementPattern`, `targetsPrimaryMuscle` | SWRL R11 dan propagasi CWA P1b | `cq11.rq` |
+| CQ-12 | KF-04 | `DryFastingDaytimeContext`, `isPhysiologicallyContraindicatedIn` | Kelas terdefinisi `DryFastingDaytimeContext`, SWRL R8 | `cq12.rq` |
+| CQ-13 | KF-04 | `FastingFriendlyExercise`, `isPhysiologicallyCompatibleWith` | Kelas terdefinisi `FastingFriendlyExercise`, SWRL R7 | `cq13.rq` |
+| CQ-14 | KF-04 | `TrainingContext`, `AdaptationStrategy`, `recommendsAdaptation`, `hoursUntilRehydration` | SWRL R10a–R10f | `cq14.rq` |
+| CQ-15 | KF-04 | `PhysiologicalTemporalContext`, `recommendedMaxRPE`, `maxAllowedHydrationRiskRank`, `recommendedMaxSessionDurationMin` | SWRL R7 dan perbandingan tiga jendela Ramadan | `cq15.rq` |
+| CQ-16 | KF-05 | `MultiConstraintSafeExercise`, `DualConstraintTrainingContext`, `isSuitableForContext` | Irisan kelas terdefinisi, SWRL R9 | `cq16.rq` |
+| CQ-17 | KF-05 | `Practitioner`, `hasCandidateExercise`, `hasRecommendedExercise`, `targetsBodyRegion` | SWRL R14 dan Pascapenalaran CWA P2 (`FILTER NOT EXISTS`) | `cq17.rq` |
+
+---
+
 #### 3.3.1 Bukti dan Implikasi Penerapan SoC terhadap Kemampuan Generalisasi Ontologi
+
+Prinsip pemisahan perhatian (*separation of concerns*, SoC) pada bagian 2.5.2 diuji melalui tiga bukti objektif yang terverifikasi secara otomatis lewat `verify_ontology.py`:
+
+1. Bukti Netralitas TBox dan RBox Inti (KNF-01)
+   
+   Eksekusi kueri pelanggaran [`knf01_neutrality.rq`](../../src/ontology/evaluation/sparql/knf01_neutrality.rq) terhadap seluruh 59 kelas, 56 properti objek, dan 26 properti data pada `casto.ttl` mengembalikan **0 pelanggaran**. Tidak ada satu pun kelas atau properti pada skema CASTO yang menyematkan nama konteks khusus (`kos`, `boarding`, `ramadan`, `iftar`, maupun `hotel`) dalam IRI ataupun labelnya.
+2. Bukti Generalisasi Lintas Konteks pada ABox
+   
+   Selain dua konteks tantangan utama (`Env_BoardingRoom_*` dan `Phys_RamadanDaytime_*`), skema dan 22 klausa SWRL yang sama langsung bekerja pada empat lingkungan pembanding (`Env_CommercialGym`, `Env_HomeGymGarage`, `Env_HotelRoom_Travel`, `Env_OutdoorCalisthenicsPark`) serta tiga kondisi fisiologis lain (`Phys_NormalFedHydrated`, `Phys_RamadanPostIftar_Evening`, `Phys_IntermittentFastingHydrated`). Sebagai contoh, `Env_HotelRoom_Travel` (2,4 m²) otomatis diklasifikasikan sebagai `ConstrainedIndoorEnvironment`, sedangkan `Phys_IntermittentFastingHydrated` (puasa 16:8 dengan akses air) otomatis masuk `HydratedFastingContext` tanpa memicu kontraindikasi puasa kering.
+3. Bukti Eksperimental Modularitas (KNF-07)
+   
+    Pada skrip `verify_ontology.py`, dilakukan eksperimen penambahan satu konteks uji baru yang sebelumnya belum pernah ada pada ABox—yaitu apartemen studio sempit (`Env_StudioApartment_Test`, 2,2 m², plafon 2,4 m, batas kebisingan/benturan 1, pita resistensi) yang dipadukan dengan puasa kering klinis non-Ramadan (`Phys_DryFast_ClinicalTest`, sisa 4,0 jam menuju rehidrasi, batas RPE 6,5) menjadi `Ctx_Studio_ClinicalDryFast_Test`. Hasil eksperimen:
+   - Jumlah aksioma TBox dan RBox inti yang berubah (`diff`): **`0` aksioma**.
+   - Status konsistensi Pellet: **konsisten (`0` kelas *unsatisfiable*)**.
+   - Hasil inferensi otomatis pada konteks baru tersebut: langsung diklasifikasikan sebagai `DualConstraintTrainingContext`, menurunkan **12 latihan layak**, serta memicu **5 strategi adaptasi FITT-VP** (`Adapt_ReduceVolume30Pct`, `Adapt_CapRPEAt7`, `Adapt_ExtendRestInterval120s`, `Adapt_AvoidHighSweatMiddayWindow`, dan `Adapt_ControlledTempoLowNoise`).
+
+**Implikasi arsitektural:** Pemisahan Modul E dari modul inti menjamin bahwa perluasan CASTO di masa depan—misalnya menambah konteks latihan di kantor, ruang pemulihan pasca-operasi, atau jadwal kerja giliran (*shift work*)—cukup dilakukan pada tingkat ABox (atau penambahan aturan lokal) tanpa menyentuh TBox inti, sehingga keterpeliharaan (*maintainability*) dan stabilitas integrasi bagi sistem rekomendasi Tahap 2 tetap terjaga.
+
+---
 
 #### 3.3.2 Verifikasi
 
+Verifikasi menjawab pertanyaan *"apakah CASTO dibangun dengan benar terhadap spesifikasinya"*. Kesepuluh dimensi verifikasi pada `01-requirements.md` dijalankan secara berurutan; bukti lengkap tersimpan pada [`01-verification-report.md`](../03-reports/01-verification-report.md), [`02-validation-cq-report.md`](../03-reports/02-validation-cq-report.md), serta berkas mesin `verification_results.json` dan `validation_results.json`.
+
+##### 1. Sintaks, *Well-Formedness*, dan Uji *Round-Trip* (KNF-05)
+
+Keenam berkas keluaran (`.owl` RDF/XML dan `.ttl` Turtle untuk `casto`, `casto-with-rules`, dan `casto-inferred`) dimuat ulang menggunakan `rdflib`, diperiksa terhadap pelanggaran XML NCName pada atribut `rdf:nodeID`, lalu dibandingkan kesetaraan grafnya (jumlah tripel, himpunan tripel *ground*, dan tanda tangan predikat *blank node*).
+
+| Artefak | Berkas RDF/XML (`.owl`) | Berkas Turtle (`.ttl`) | `rdf:nodeID` Ilegal | Tripel OWL / TTL | Kesetaraan Graf | Status |
+|---|---|---|---:|:---:|:---:|:---:|
+| Ontologi dasar | `casto.owl` | `casto.ttl` | 0 | 4.184 / 4.184 | Setara 100% | **LULUS** |
+| Dengan aturan SWRL | `casto-with-rules.owl` | `casto-with-rules.ttl` | 0 | 5.226 / 5.226 | Setara 100% | **LULUS** |
+| Graf terinferensi | `casto-inferred.owl` | `casto-inferred.ttl` | 0 | 7.323 / 7.323 | Setara 100% | **LULUS** |
+
+Perbaikan `sanitize_blank_nodes()` (T-01) dan penyisipan `owl:versionIRI` berformat `rdf:resource` menuntaskan seluruh kendala *parsing*, sehingga berkas `.owl` dan `.ttl` terjamin sahih untuk RDFLib, OWL API, dan Protégé.
+
+##### 2. Kesesuaian Profil OWL 2 DL (KNF-02 dan KNF-03)
+
+Pemeriksaan statis profil OWL 2 DL ($\mathcal{SROIQ}^{(D)}$) pada `casto.ttl` membuktikan **0 pelanggaran profil**:
+- Tidak ada tumpang-tindih tipe properti (*object*, *datatype*, dan *annotation property* terpisah tegas) maupun *punning* kelas-individu.
+- Ketiga properti non-sederhana yang dibentuk oleh rantai properti (`targetsBodyRegion`, `hasContraindicatedExercise`, `sessionContainsExerciseType`) tidak digunakan pada deklarasi fungsional, disjoin properti, maupun restriksi kardinalitas (mematuhi syarat reguler $\mathcal{SROIQ}$).
+- Jumlah `owl:imports` adalah **`0`**, mematuhi kebijakan *soft reuse* (KNF-03).
+- HermiT menalar `casto.owl` tanpa galat profil, dan Pellet menalar `casto-with-rules.owl` dengan seluruh 22 klausa *DL-safe* SWRL tetap *decidable*.
+
+##### 3. Konsistensi, *Satisfiability*, dan Uji Kontradiksi Negatif (KNF-02)
+
+- **HermiT pada `casto.owl`:** **Konsisten**, **`0` kelas *unsatisfiable***, waktu penalaran `3,672 detik`. Seluruh **21 kelas terdefinisi** terrealisasi secara otomatis (mis. 30 `StrengthExercise`, 10 `BodyweightStrengthExercise`, 20 `EquipmentAssistedStrengthExercise`, 19 `CompactSpaceExercise`, 19 `FastingFriendlyExercise`, 18 `MultiConstraintSafeExercise`, 3 `ConstrainedIndoorEnvironment`, 2 `DryFastingDaytimeContext`, dan 2 `DualConstraintTrainingContext`), padahal individu latihan hanya dideklarasikan sebagai `ExerciseType`.
+- **Pellet pada `casto-with-rules.owl`:** **Konsisten**, **`0` kelas *unsatisfiable***, waktu penalaran `34,169 detik`, mematerialisasi **`+2.097` tripel baru** (dari 5.226 menjadi 7.323 tripel bersama penutupan RDFS dan pascapenalaran CWA).
+- **Uji Kontradiksi Negatif (*Non-Vacuous Consistency*):** Untuk membuktikan bahwa konsistensi bukan disebabkan oleh aksioma yang terlalu longgar, enam pelanggaran logis disuntikkan secara sengaja pada salinan terisolasi dan diuji dengan HermiT:
+
+| ID Uji | Skenario Kontradiksi yang Disuntikkan | Aksioma yang Diuji | Hasil HermiT | Status |
+|---|---|---|---|:---:|
+| NEG-01 | Satu individu diasersikan `ExerciseType` sekaligus `MuscleGroup` | `owl:AllDisjointClasses` modul puncak | *Inconsistent* | **LULUS** |
+| NEG-02 | Satu ruang diasersikan `IndoorEnvironment` sekaligus `OutdoorEnvironment` | `owl:AllDisjointClasses` lingkungan | *Inconsistent* | **LULUS** |
+| NEG-03 | `Ex_BarbellBackSquat` (6,5 m²) dipaksa masuk `CompactSpaceExercise` (≤ 2,5 m²) | Faset XSD kelas terdefinisi | *Inconsistent* | **LULUS** |
+| NEG-04 | Satu latihan diberi dua `MovementPattern` berbeda | `FunctionalProperty` + `AllDifferent` | *Inconsistent* | **LULUS** |
+| NEG-05 | `Phys_NormalFedHydrated` (`allowsFluidIntake = true`) dipaksa masuk `DryFastingDaytimeContext` | `owl:equivalentClass` + faset boolean | *Inconsistent* | **LULUS** |
+| NEG-06 | `Muscle_Hamstrings` ditetapkan sebagai sinergis sekaligus antagonis pada latihan yang sama (T-07) | `owl:AllDisjointProperties` peran otot | *Inconsistent* | **LULUS** |
+
+##### 4. Kelengkapan Logis (*Logical Completeness* dan Uji *Entailment*)
+
+Kelengkapan logis memeriksa apakah aksioma dan aturan sudah cukup eksplisit agar seluruh inferensi yang diharapkan dari CQ benar-benar diturunkan. Seluruh **16 properti deduktif** memiliki hasil bukan nol dan sesuai ekspektasi domain:
+
+| Properti Deduktif / Materialisasi | Mekanisme Penalaran | Pasangan Terinferensi |
+|---|---|---:|
+| `targetsBodyRegion` | OWL 2 DL Rantai Properti 1 | 31 |
+| `sessionContainsExerciseType` | OWL 2 DL Rantai Properti 3 | 7 |
+| `satisfiesSpatialDimensionsOf` | SWRL R1 (luas lantai & plafon) | 149 |
+| `satisfiesEquipmentOf` | SWRL R2 & R3 (tanpa alat / alat tersedia) | 116 |
+| `satisfiesAcousticImpactOf` | SWRL R4 (kebisingan & benturan) | 149 |
+| `isSpatiallyCompatibleWith` | SWRL R5 (kompatibilitas spasial penuh) | 107 |
+| `isSpatiallyIncompatibleWith` | SWRL R6a–R6d + CWA P1 (ketidaktersediaan alat) | 73 |
+| `isPhysiologicallyCompatibleWith` | SWRL R7 (batas RPE & risiko dehidrasi) | 120 |
+| `isPhysiologicallyContraindicatedIn` | SWRL R8 (kontraindikasi puasa kering) | 22 |
+| `isSuitableForContext` | SWRL R9 (kelayakan konteks gabungan) | 94 |
+| `recommendsAdaptation` | SWRL R10a–R10f (adaptasi FITT-VP otomatis) | 12 |
+| `hasContextualSubstitute` | SWRL R11 + propagasi CWA P1b | 26 |
+| `isSkillAppropriateFor` | SWRL R12 (tingkat kemahiran) | 94 |
+| `isContraindicatedForPractitioner` | Rantai Properti 2 + SWRL R13 (cedera sendi) | 13 |
+| `isCandidateExerciseFor` | SWRL R14 (kandidat mentah OWA) | 62 |
+| `isRecommendedExerciseFor` | CWA SPARQL `CONSTRUCT` P2 (rekomendasi tersaring) | 59 |
+
+Selain itu, perbandingan graf mentah (`casto.ttl`) vs graf termaterialisasi (`casto-inferred.ttl`) pada uji CQ memperlihatkan bahwa **15 dari 17 CQ** menghasilkan 0 baris (atau jumlah lebih kecil) tanpa penalaran dan baru terjawab lengkap setelah aksioma dan aturan dijalankan.
+
+##### 5. Audit *Pitfall* Pemodelan (Berbasis Katalog OOPS!)
+
+Pemindaian otomatis pada `casto.ttl` menguji tujuh kategori *pitfall* utama dari katalog OOPS! (Poveda-Villalón dkk., 2014):
+
+| Kode | *Pitfall* OOPS! | Tingkat | Temuan | Status | Keputusan / Alasan |
+|---|---|---|---:|:---:|---|
+| P04 | Elemen ontologi tak terhubung | Minor | 0 | **LULUS** | Seluruh 59 kelas terhubung dalam 7 modul. |
+| P06 | Siklus pada hierarki kelas | Kritis | 0 | **LULUS** | Hierarki `rdfs:subClassOf` merupakan graf asiklik berarah (DAG). |
+| P08 | Anotasi hilang (`@en`, `@id`, `prefLabel`, `description`) | Minor | 0 | **LULUS** | 100% kelas dan properti beranotasi dwibahasa lengkap. |
+| P11 | Domain atau range kosong pada properti | Penting | 0 | **LULUS** | 100% properti objek (56) dan data (26) memiliki domain dan range eksplisit. |
+| P13 | Relasi *inverse* tidak dideklarasikan | Minor | 36 | **LULUS** | Pengecualian sadar: 10 pasang properti navigasi dua arah telah memiliki `owl:inverseOf`; 36 properti atribut/fungsional satu arah dan relasi antara SWRL sengaja tanpa invers guna mencegah ledakan tripel redundan. |
+| P22 | Ketidakkonsistenan konvensi penamaan | Minor | 0 | **LULUS** | Seluruh kelas memakai *UpperCamelCase* dan seluruh properti memakai *lowerCamelCase*. |
+| P36 | URI mengandung ekstensi berkas | Minor | 0 | **LULUS** | Seluruh IRI memakai pola PURL persisten tanpa ekstensi `.owl`/`.ttl`. |
+
+##### 6. Metrik Struktural
+
+Ukuran kuantitatif bentuk ontologi diukur menggunakan metrik standar OntoQA/OntoMetrics:
+
+| Metrik Struktural | Nilai | Interpretasi Kualitas Bentuk |
+|---|---:|---|
+| Total kelas (primitif / terdefinisi) | 59 (38 / 21) | 35,6% berupa kelas terdefinisi, menunjukkan kekuatan deduktif tinggi tanpa membengkakkan taksonomi |
+| Kedalaman taksonomi (maksimum / rata-rata) | 4 / 2,42 | Tidak terlalu datar dan tidak terlalu dalam; mudah ditelusuri manusia maupun *reasoner* |
+| *Branching factor* rata-rata | 3,25 | Percabangan seimbang pada tujuh modul ortogonal |
+| Properti objek / properti data | 56 / 26 | Kaya relasi semantik dan atribut kuantitatif siap penalaran SWRL |
+| Individu bernama / aksioma `AllDifferent` | 146 / 22 | Seluruh kelompok individu tercakup pembedaan eksplisit (mengatasi No-UNA) |
+| *Relationship Richness* ($RR$) | 0,519 | Lebih dari separuh relasi skema berupa properti objek non-taksonomis (bukan sekadar pohon *is-a*) |
+| *Attribute Richness* ($AR$) | 0,441 | Kepadatan atribut data memadai untuk perbandingan numerik spasial, fisiologis, dan FITT-VP |
+| *Inheritance Richness* ($IR$) | 0,881 | Mencerminkan taksonomi terfokus dengan kedalaman moderat |
+| *Annotation Richness* | 6,00 | Rata-rata 6 anotasi per entitas skema (`label` `@en`/`@id`, `prefLabel` `@en`/`@id`, `comment`, `description`) |
+
+##### 7. Analisis Ontologis (OntoClean dan Penyelarasan Konseptual ke BFO)
+
+Untuk memverifikasi kebenaran filosofis hubungan *subclass-of*, kelas-kelas utama CASTO dianotasi dengan empat meta-properti **OntoClean** (Guarino & Welty, 2002): **Rigidity** (`+R` *rigid* — selalu melekat pada entitas selama ada; `~R` *anti-rigid* — sifat kontekstual/peran yang bisa berubah; `-R` *semi-rigid*), **Identity** (`+O` pembawa kriteria identitas sendiri; `+I` mewarisi kriteria identitas; `-I` tanpa identitas), **Unity** (`+U` keutuhan struktural; `~U` anti-unity; `-U` tanpa unity), dan **Dependence** (`+D` bergantung secara eksistensial pada entitas lain; `-D` mandiri).
+
+| Kelas CASTO | Superkelas | R | I | U | D | Alasan Ontologis |
+|---|---|:---:|:---:|:---:|:---:|---|
+| `ExerciseType` | `owl:Thing` | `+R` | `+O` | `+U` | `-D` | Templat gerakan memiliki identitas biomekanis esensial yang tetap |
+| `StrengthExercise` | `ExerciseType` | `+R` | `+I` | `+U` | `-D` | Luaran latihan kekuatan melekat pada definisi templat gerakan tersebut |
+| `CompactSpaceExercise` | `StrengthExercise` | `+R` | `+I` | `+U` | `-D` | Syarat luas/plafon/kebisingan melekat sebagai sifat intrinsik templat gerakan (bukan sifat ruangnya) |
+| `MuscleGroup`, `AnatomicalJoint` | `AnatomicalStructure` | `+R` | `+O` | `+U` | `-D` | Struktur anatomi fisik selalu menjadi struktur anatomi selama ada |
+| `ExerciseEquipment` | `owl:Thing` | `+R` | `+O` | `+U` | `-D` | Objek fisik peralatan (subkelas dibedakan oleh sifat fisik portabilitas yang stabil) |
+| `IndoorEnvironment` | `SpatialEnvironmentContext` | `+R` | `+I` | `+U` | `-D` | Bangunan/ruang beratap mempertahankan sifat ruang dalam ruangan |
+| `ConstrainedIndoorEnvironment` | `IndoorEnvironment` | `~R` | `+I` | `+U` | `-D` | *Anti-rigid*: luas lantai efektif ruang bisa berubah bila furnitur dipindah |
+| `PhysiologicalTemporalContext` | `TrainingContextEntity` | `-R` | `+O` | `-U` | `+D` | Situasi fisiologis-temporal bergantung pada fase waktu dan kondisi biologis |
+| `DryFastingDaytimeContext` | `FastingPhysiologicalContext` | `~R` | `+I` | `-U` | `+D` | *Anti-rigid*: status puasa kering berubah saat waktu berbuka tiba |
+| `Practitioner` | `PractitionerEntity` | `~R` | `+I` | `+U` | `+D` | *Anti-rigid* (peran *Role*): seseorang menjadi praktisi selama menjalankan latihan |
+| `InjuryCondition` | `PractitionerEntity` | `~R` | `+I` | `-U` | `+D` | Kondisi cedera bersifat temporer dan bergantung pada sendi/praktisi |
+| `TrainingProgram` | `TrainingProgramEntity` | `+R` | `+O` | `+U` | `-D` | Rencana terstruktur (artefak informasi) dengan identitas dan kesatuan jelas |
+
+**Hasil pemeriksaan *constraint* OntoClean:**
+- **0 pelanggaran kekakuan (*Rigidity constraint*):** Tidak ada kelas *anti-rigid* (`~R`) yang menjadi superkelas dari kelas *rigid* (`+R`). `IndoorEnvironment` (`+R`) secara tepat berada di atas `ConstrainedIndoorEnvironment` (`~R`), dan `Practitioner` (`~R`) dipisahkan dari entitas lain dalam modul `PractitionerEntity` tanpa membawahi kelas *rigid* apa pun.
+- **0 pelanggaran kesatuan (*Unity constraint*):** Tidak ada kelas `+U` yang berada di bawah `~U`.
+- **Penyelarasan konseptual ke *upper ontology* BFO (*soft alignment*):** Meski BFO tidak diimpor langsung untuk menghindari konflik *upper ontology* dengan LiFT/OPE/PACO (KNF-03), pemetaan konseptual CASTO tetap selaras dengan kategori BFO: (a) *Independent Continuant* (`AnatomicalStructure`, `ExerciseEquipment`, `Practitioner`, `SpatialEnvironmentContext`), (b) *Specifically Dependent Continuant* (`BiomechanicalAttribute`, `InjuryCondition`, `PhysiologicalTemporalContext`), (c) *Generically Dependent Continuant* (`ExerciseType`, `TrainingProgram`, `ExercisePrescription`, `AdaptationStrategy`), dan (d) *Occurrent* (pelaksanaan aktual `TrainingSession`).
+
+##### 8. Pemenuhan *Competency Questions* (SPARQL 1.1) dan Kueri Pelanggaran
+
+Seluruh **17 CQ** (`cq01.rq` sampai `cq17.rq`) dieksekusi pada `casto.ttl` (tanpa penalaran) dan `casto-inferred.ttl` (setelah Pellet + CWA):
+
+| ID | KF | Gap? | Tanpa Reasoning | Setelah Pellet+CWA | Latensi (ms) | Status |
+|---|:---:|:---:|---:|---:|---:|:---:|
+| CQ-01 | KF-01 | Normal | 0 | **30** | 528,80 | **LULUS** |
+| CQ-02 | KF-01 | Normal | 0 | **31** | 71,20 | **LULUS** |
+| CQ-03 | KF-01 | Normal | 0 | **3** | 27,71 | **LULUS** |
+| CQ-04 | KF-02 | Normal | 7 | **7** | 47,07 | **LULUS** |
+| CQ-05 | KF-02 | Normal | 0 | **4** | 73,78 | **LULUS** |
+| CQ-06 | KF-02 | Normal | 0 | **13** | 67,67 | **LULUS** |
+| CQ-07 | KF-02 | Normal | 0 | **14** | 183,12 | **LULUS** |
+| CQ-08 | KF-03 | **YA** | 0 | **20** | 33,26 | **LULUS** |
+| CQ-09 | KF-03 | **YA** | 0 | **11** | 75,32 | **LULUS** |
+| CQ-10 | KF-03 | **YA** | 0 | **28** | 269,98 | **LULUS** |
+| CQ-11 | KF-03 | **YA** | 0 | **23** | 208,04 | **LULUS** |
+| CQ-12 | KF-04 | **YA** | 0 | **11** | 35,51 | **LULUS** |
+| CQ-13 | KF-04 | **YA** | 0 | **17** | 44,50 | **LULUS** |
+| CQ-14 | KF-04 | **YA** | 0 | **10** | 20,82 | **LULUS** |
+| CQ-15 | KF-04 | **YA** | 3 | **3** | 45,96 | **LULUS** |
+| CQ-16 | KF-05 | **YA** | 0 | **17** | 48,23 | **LULUS** |
+| CQ-17 | KF-05 | **YA** | 0 | **16** | 104,96 | **LULUS** |
+
+Sebagai pelengkap bergaya `robot verify` (di mana hasil kueri tidak kosong menandakan pelanggaran), kueri [`verify_no_anomalies.rq`](../../src/ontology/evaluation/sparql/verify_no_anomalies.rq) memeriksa empat anomali kritis: (1) latihan direkomendasikan sekaligus terkontraindikasi, (2) latihan kompatibel sekaligus tidak kompatibel pada ruang yang sama, (3) latihan kompatibel sekaligus terkontraindikasi pada kondisi fisiologis yang sama, dan (4) pasangan latihan-otot memegang lebih dari satu peran otot. Hasilnya adalah **`0` pelanggaran (LULUS)**.
+
+##### 9. Validasi *Constraint* Data Tertutup (SHACL — KNF-06 dan T-08)
+
+Validasi *Closed-World Assumption* dijalankan dengan `pySHACL` atas `casto-inferred.ttl` menggunakan [`casto_shapes.shacl.ttl`](../../src/ontology/evaluation/shapes/casto_shapes.shacl.ttl) yang memuat tujuh *NodeShape* (`StrengthExerciseShape`, `SpatialEnvironmentContextShape`, `PhysiologicalTemporalContextShape`, `TrainingContextShape`, `PractitionerShape`, `ExercisePrescriptionShape`, dan `TrainingSessionShape`) serta empat kendala **SHACL-SPARQL lintas entitas (T-08)**—yaitu durasi sesi ≤ batas konteks, target RPE preskripsi ≤ `recommendedMaxRPE` konteks, jeda istirahat ≥ 120 detik saat konteks memicu `Adapt_ExtendRestInterval120s`, dan kewajiban `prescribedHoldDurationSec > 0` pada preskripsi latihan isometrik.
+
+- **Hasil graf utama (`casto-inferred.ttl`):** **`Conforms: True` (`0` pelanggaran**, waktu validasi `264,56 ms`).
+- **Uji negatif SHACL (`SHACL-NEG-01`):** Menyisipkan `Ex_Malformed_Test` tanpa atribut wajib dan `defaultRPE = 15,0` → pelanggaran tertangkap (**LULUS**).
+- **Uji negatif SHACL (`SHACL-NEG-02`, T-08):** Menyisipkan `Rx_RamadanViolation_Test` pada sesi Ramadan dengan istirahat `60` detik (`< 120`), RPE `8,5` (`> 6,5`), dan tanpa durasi tahan isometrik → seluruh pelanggaran lintas entitas tertangkap (**LULUS**).
+
+##### 10. Dokumentasi, *Soft Reuse*, dan Kesiapan FAIR (KNF-03 dan KNF-04)
+
+Audit metadata berbasis indikator FAIR (selaras prinsip FOOPS!) mencatat skor **10/10 (100%)**:
+- **Findable:** IRI PURL persisten (`https://purl.org/casto/ontology#`), `owl:versionIRI` eksplisit (`1.0.0`), judul dwibahasa (`dcterms:title`), dan `dcterms:created`.
+- **Accessible:** Serialisasi ganda standar W3C (RDF/XML `.owl` dan Turtle `.ttl`) yang lulus uji *round-trip* tanpa ketergantungan impor eksternal yang rusak.
+- **Interoperable:** **84 pemetaan SKOS** terverifikasi oleh [`knf03_skos_alignment.rq`](../../src/ontology/evaluation/sparql/knf03_skos_alignment.rq) (`22 skos:exactMatch`, `59 skos:closeMatch`, dan `3 skos:broadMatch`) menuju LiFT, OPE, PACO, EXMO, NCIt, UBERON, dan GO, dengan `0` `owl:imports`.
+- **Reusable:** Lisensi terbuka `CC BY 4.0` (`dcterms:license`), atribusi pembuat (`dcterms:creator`), serta 100% kelengkapan anotasi dwibahasa (`knf04_bilingual_labels.rq` mengembalikan `0` entitas tak lengkap).
+
+---
+
 #### 3.3.3 Validasi
+
+Validasi menjawab pertanyaan *"apakah CASTO merupakan ontologi yang tepat bagi kebutuhan dan domain nyata"*. Sesuai [`01-requirements.md`](../01-context/01-requirements.md), validasi idealnya melibatkan pihak, korpus, dan beban di luar tim pembangun. Pada Tahap 1, pendekatan yang memungkinkan telah dijalankan secara empiris, sedangkan pendekatan yang bergantung pada pakar eksternal atau aplikasi Tahap 2–3 disertai **justifikasi transparan** dan protokol pelaksanaan terstruktur untuk iterasi lanjutan.
+
+##### 1. Tinjauan Pakar Domain (*Domain Expert Review*)
+
+- **Status Tahap 1 dan Justifikasi:** Belum dilaksanakan melibatkan evaluator manusia eksternal. Keterbatasan akses terhadap pakar kedokteran olahraga dan pelatih *strength and conditioning* bersertifikat dalam rentang waktu pengembangan Tahap 1 membuat penilaian berbasis kuesioner pakar belum memungkinkan; sebagai mitigasi awal, seluruh parameter domain dikalibrasi secara ketat terhadap literatur *peer-reviewed* (ACSM, 2009; Haff & Triplett, 2016; Trabelsi dkk., 2012–2024; Abaïdia dkk., 2020; Chtourou dkk., 2014).
+- **Agenda Prioritas dan Protokol Tinjauan Lanjutan:** Ketika tinjauan pakar dilakukan (minimal 2 pakar independen), evaluasi difokuskan pada tiga titik keputusan yang teridentifikasi pada audit: (1) kalibrasi batas risiko dehidrasi dan zona transisi waktu adaptasi `(1,5; 3,0]` jam (T-04), (2) pemodelan peran otot *stabilizer* serta disambiguasi otot biartikular seperti *hamstring* pada sendi pinggul vs lutut (T-07), dan (3) kelengkapan pemetaan beban sendi (`placesHighStressOnJoint`) pada 30 latihan. Kesepakatan antar-pakar akan diukur menggunakan koefisien *Cohen's kappa* dengan target $\kappa \ge 0{,}75$ (*substantial agreement*).
+
+##### 2. Validasi Berbasis Korpus dan *Gold Standard* Eksternal
+
+- **Pelaksanaan Empiris (Berbasis *Gold Standard* Referensi):** Untuk mengukur kelengkapan cakupan domain secara objektif, skema CASTO dibandingkan secara programatik pada `validate_ontology.py` terhadap daftar acuan *gold standard* berisi **24 konsep domain** yang dikompilasi dari keempat ontologi rujukan eksternal (`OPE.owl`, `PACO.owl`, `exmo.owl`, LiFT) dan pustaka domain latihan kekuatan serta fisiologi puasa Ramadan (16 konsep inti + 8 konsep kontekstual).
+- **Hasil Kuantitatif:**
+  - Cakupan konsep inti latihan kekuatan: **14/16 (87,5%)**.
+  - Cakupan konsep kontekstual (ruang terbatas & puasa kering): **8/8 (100,0%)**.
+  - Metrik keseluruhan: **Precision = `1,000`**, **Recall = `0,917`**, **F1-Score = `0,957`** (22/24 konsep).
+  - **Daftar *gap* dan justifikasi:** Dua konsep yang belum dimodelkan adalah (1) peran otot *stabilizer* (dicatat sebagai pengembangan lanjutan setelah tinjauan pakar, T-07) dan (2) periodisasi jangka panjang berupa blok, minggu, dan progresi beban (memang ditetapkan di luar ruang lingkup Tahap 1 pada bagian 3.1.1 dan ORSD).
+- **Catatan Korpus Teks Bebas:** Ekstraksi istilah otomatis dari korpus literatur klinis/kebugaran berskala besar menggunakan kakas NLP seperti spaCy atau TermSuite belum dijalankan pada Tahap 1 karena keterbatasan pengadaan korpus teranotasi; pendekatan tersebut direkomendasikan saat memperluas katalog dari 30 menuju ratusan gerakan.
+
+##### 3. Validasi Berbasis Tugas (*Task-Based Proxy Evaluation*)
+
+- **Justifikasi Cakupan Tahap:** Pengujian langsung dalam sistem rekomendasi produksi belum dapat dilakukan pada Tahap 1 karena pembangunan **Sistem Rekomendasi (Tahap 2)** dan **Aplikasi Akhir (Tahap 3)** merupakan tahap terpisah sesuai `01-requirements.md`.
+- **Evaluasi Proksi Berbasis Tugas pada Tahap 1:** Sebagai bukti kegunaan operasional awal, dijalankan simulasi tugas rekomendasi pada 4 persona uji nyata (Budi, Rina, Andi, Fajar) yang membandingkan **baseline tanpa penalaran** (kueri langsung atas graf mentah `casto.ttl`) terhadap **CASTO termaterialisasi** (`casto-inferred.ttl`):
+
+| Skenario Persona | Baseline Tanpa Penalaran | Kandidat Mentah (OWA) | Kontraindikasi Terdeteksi | Rekomendasi Aman (CWA) | Pelanggaran Keselamatan | Adaptasi FITT-VP |
+|---|---:|---:|---:|---:|---:|---:|
+| Budi — Gym, Normal, Hipertrofi | 0 | 23 | 0 | **23** | **0** | 0 |
+| Rina — Gym, Pemula, Cedera Lutut | 0 | 17 | 9 | **14** | **0** | 0 |
+| Andi — Kos 3×3 m, Siang Ramadan, Cedera Lumbal | 0 | 16 | 4 | **16** | **0** | 5 |
+| Fajar — Kos Tanpa Alat, Pra-Berbuka, Hipertrofi | 0 | 6 | 0 | **6** | **0** | 5 |
+
+Tanpa penalaran ontologi, kueri rekomendasi mengembalikan `0` latihan. Dengan CASTO, seluruh persona memperoleh himpunan rekomendasi aman dengan **tingkat pelanggaran keselamatan `0,0%`** (misalnya 3 variasi *squat* otomatis tersaring keluar dari 17 kandidat mentah Rina menjadi 14 rekomendasi aman) beserta strategi adaptasi FITT-VP yang relevan. Pada Tahap 2, validasi ini akan dilanjutkan dengan pengukuran *Precision@K*, *Safety Violation Rate*, dan *Substitution Relevance* melawan *baseline* sistem rekomendasi non-ontologis.
+
+##### 4. Evaluasi Pengguna (*User Evaluation*)
+
+- **Status Tahap 1 dan Justifikasi:** Belum dapat dilakukan pada Tahap 1 karena artefak Tahap 1 berupa berkas ontologi formal dan kueri SPARQL, belum berupa antarmuka aplikasi yang dapat dioperasikan langsung oleh pengguna akhir (cakupan Tahap 3).
+- **Rencana Evaluasi Tahap 3:** Setelah aplikasi akhir selesai dibangun, uji kegunaan akan dilakukan bersama perwakilan praktisi (termasuk mahasiswa penghuni kamar indekos) menggunakan kuesioner *System Usability Scale* (SUS, target skor $\ge 75$) dan penilaian kejelasan penjelasan (*explainability*) alasan substitusi maupun adaptasi FITT-VP yang bersumber dari graf CASTO.
+
+##### 5. Evaluasi Nonfungsional (Performa, Skalabilitas, dan Keterpeliharaan)
+
+- **Status Produksi dan Justifikasi:** Pemantauan beban transaksi nyata pada lingkungan produksi baru dapat dilakukan setelah layanan Tahap 2–3 aktif. Meski demikian, *benchmark* terkontrol telah dijalankan pada mesin lokal (`Python 3.14.3`, `Java 25 LTS`, `rdflib 7.6.0`, `owlready2 0.51`) untuk memvalidasi kelayakan performa arsitektur materialisasi:
+
+| Tahap Eksekusi | Waktu Terukur | Frekuensi Eksekusi | Implikasi Operasional |
+|---|---:|---|---|
+| Pembangunan inti (`build_ontology.py`) | `< 1,0 detik` | Luring (saat skema/katalog berubah) | Sangat cepat untuk iterasi pengembangan |
+| Penalaran HermiT (`casto.owl`) | `3,672 detik` | Luring (verifikasi CI/CD) | Layak dijalankan pada setiap perubahan TBox |
+| Penalaran Pellet + 22 SWRL + CWA | `34,17–52,61 detik` | Luring (materialisasi berkala) | Terlalu mahal untuk *runtime*, sehingga **strategi materialisasi ke `casto-inferred.ttl` terbukti tepat** |
+| Validasi `pySHACL` (+ 4 SHACL-SPARQL) | `264,56 ms` | Luring / gerbang kualitas data | Cepat dan aman untuk integrasi otomatis |
+| Eksekusi 17 kueri SPARQL (`casto-inferred.ttl`) | Rata-rata `110,94 ms` (`20,82–528,80 ms`) | Daring (*runtime* Tahap 2) | Memadai untuk layanan rekomendasi interaktif tanpa beban *Java reasoner* |
+
+Dari sisi **skalabilitas dan keterpeliharaan**, eksperimen KNF-07 (bagian 3.3.1) telah membuktikan bahwa penambahan konteks baru menghasilkan `0` perubahan pada TBox/RBox inti. Untuk skala produksi lebih besar (ratusan hingga ribuan latihan/pengguna pada Tahap 2–3), graf termaterialisasi `casto-inferred.ttl` direkomendasikan dimuat ke *triplestore* terindeks seperti Apache Jena Fuseki atau GraphDB agar latensi kueri tetap rendah di bawah 20 ms.
+
+---
+
+## 4. *Tech Stack*
+
+Seluruh proses pembangunan, penalaran, pengujian, visualisasi, dan pelaporan CASTO dibangun menggunakan tumpukan teknologi terbuka berstandar W3C, sehingga setiap artefak dapat dibangun ulang secara deterministik pada lingkungan lokal maupun jalur *Continuous Integration* (CI).
+
+### 4.1 Daftar Teknologi dan Kegunaannya
+
+| Kategori | Teknologi / Bahasa / Kakas | Versi Terverifikasi | Peran dan Kegunaan pada CASTO |
+|---|---|---|---|
+| **Standar & Bahasa Ontologi** | **OWL 2 DL** ($\mathcal{SROIQ}^{(D)}$) | W3C Rec. (2nd Ed.) | Bahasa formal inti untuk TBox, RBox, ABox, 21 kelas terdefinisi, 3 rantai properti, dan aksioma saling lepas (*decidable*). |
+| | **RDF/XML (`.owl`) & Turtle (`.ttl`)** | W3C RDF 1.1 | Format serialisasi ganda: RDF/XML sebagai format utama untuk Protégé/OWL API, Turtle sebagai format ringkas yang mudah dibaca dan dikueri. |
+| | ***DL-Safe* SWRL (`swrlb:*`)** | W3C Submission | Bahasa aturan implikasi untuk 14 aturan (22 klausa) perbandingan numerik dan pola gabungan lintas individu. |
+| | **SPARQL 1.1** (`SELECT` & `CONSTRUCT`) | W3C Rec. | Digunakan untuk 2 aturan pascapenalaran CWA (`CONSTRUCT`), pengujian 17 CQ (`SELECT`), audit KNF, dan kueri pelanggaran anomali. |
+| | **SHACL & SHACL-SPARQL** | W3C Rec. | Kontrak validasi *Closed-World Assumption* (`casto_shapes.shacl.ttl`) untuk menjamin integritas data konsumsi Tahap 2. |
+| | **SKOS, Dublin Core Terms, Schema.org** | W3C / DCMI | Kosakata anotasi standar untuk *soft reuse* (`exactMatch`, `closeMatch`, `broadMatch`), metadata FAIR, dan label dwibahasa. |
+| **Pengembangan (*Development*)** | **Python** | `3.14.3` | Bahasa orkestrasi utama untuk membangun ontologi secara programatik, menjalankan pengujian otomatis, dan menghasilkan laporan. |
+| | **Owlready2** | `0.51` | Pustaka Python berorientasi objek untuk mendefinisikan kelas, properti, faset XSD, SWRL, serta menjembatani eksekusi *reasoner* Java (HermiT & Pellet). |
+| | **RDFLib** | `7.6.0` | Manipulasi graf RDF, sanitasi *blank node* ke NCName valid (T-01), serialisasi ganda `.owl`/`.ttl`, uji *round-trip*, dan mesin kueri SPARQL 1.1 lokal. |
+| | **Java Runtime (JDK/JRE)** | `25.0.2 LTS` | Lingkungan eksekusi JVM yang diperlukan oleh *reasoner* HermiT dan Pellet melalui Owlready2. |
+| **Penalaran & Pengujian (*Reasoning & Testing*)** | **HermiT** | Bundled Owlready2 | *Hypertableau reasoner* untuk memverifikasi konsistensi, *satisfiability*, klasifikasi 21 kelas terdefinisi, dan 6 uji kontradiksi negatif pada `casto.owl`. |
+| | **Pellet** | `2.3.1` | *Tableau reasoner* OWL 2 DL + SWRL *built-ins* (`swrlb:*`) untuk mengevaluasi 22 klausa SWRL pada `casto-with-rules.owl` dan mematerialisasi graf. |
+| | **pySHACL** | `0.40.2` | Validator SHACL dan SHACL-SPARQL murni Python untuk menguji kepatuhan `casto-inferred.ttl` dan 2 skenario uji negatif SHACL. |
+| | **Protégé Desktop** | `5.6+` *(opsional)* | Kakas inspeksi visual, *DL Query*, dan *Explanation Workbench* bagi dosen penguji dan pakar domain (kompatibel penuh dengan `casto.owl` dan `casto-with-rules.owl`). |
 
