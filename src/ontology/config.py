@@ -1,15 +1,15 @@
 """
-CASTO — Centralized Ontology Configuration & Artifact Paths
-===========================================================
-Single source of truth for ontology identity, IRIs, namespace prefixes,
-metadata, and standard file paths across all Stage 1 build, reasoning,
-verification, validation, and report-generation scripts.
+CASTO — Konfigurasi Terpusat & Daftar Path Artefak Ontologi
+==========================================================
+Sumber kebenaran tunggal (*single source of truth*) untuk identitas ontologi,
+IRI, prefix namespace, metadata, serta path berkas standar di seluruh skrip
+Tahap 1 (pembangunan, penalaran, verifikasi, validasi, dan pelaporan).
 """
 
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# Ontology Identity & Metadata (Single Source of Truth — resolves T-12)
+# Identitas & Metadata Ontologi (Single Source of Truth — menyelesaikan T-12)
 # ---------------------------------------------------------------------------
 ONTOLOGY_ACRONYM = "CASTO"
 ONTOLOGY_PREFIX = "casto"
@@ -28,7 +28,7 @@ BASE_IRI = f"{ONTO_IRI}#"
 VERSION_IRI = f"{ONTO_IRI}/{ONTOLOGY_VERSION}"
 
 # ---------------------------------------------------------------------------
-# Canonical Directory & Artifact Paths
+# Path Kanonik Direktori & Berkas Artefak Pipeline
 # ---------------------------------------------------------------------------
 ONTOLOGY_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = ONTOLOGY_DIR.parent.parent
@@ -44,7 +44,7 @@ REPORTS_DIR = DOCS_DIR / "03-reports"
 REFERENCES_DIR = DOCS_DIR / "04-references"
 ASSETS_DIR = PROJECT_ROOT / "assets"
 
-# Ontology serialization artifacts (RDF/XML primary + Turtle companion)
+# Artefak serialisasi ontologi (RDF/XML utama + pendamping Turtle)
 CORE_OWL_PATH = ARTIFACTS_DIR / f"{ONTOLOGY_SLUG}.owl"
 CORE_TTL_PATH = ARTIFACTS_DIR / f"{ONTOLOGY_SLUG}.ttl"
 WITH_RULES_OWL_PATH = ARTIFACTS_DIR / f"{ONTOLOGY_SLUG}-with-rules.owl"
@@ -52,11 +52,11 @@ WITH_RULES_TTL_PATH = ARTIFACTS_DIR / f"{ONTOLOGY_SLUG}-with-rules.ttl"
 INFERRED_OWL_PATH = ARTIFACTS_DIR / f"{ONTOLOGY_SLUG}-inferred.owl"
 INFERRED_TTL_PATH = ARTIFACTS_DIR / f"{ONTOLOGY_SLUG}-inferred.ttl"
 
-# Rule & SHACL artifacts
+# Artefak aturan SWRL & kontrak validasi SHACL
 SWRL_TEXT_PATH = RULES_DIR / f"{ONTOLOGY_SLUG}_rules.swrl"
 SHACL_SHAPES_PATH = SHAPES_DIR / f"{ONTOLOGY_SLUG}_shapes.shacl.ttl"
 
-# Official report artifacts
+# Artefak laporan verifikasi, validasi, dan dokumen resmi
 VERIFICATION_JSON_PATH = REPORTS_DIR / "verification_results.json"
 VERIFICATION_MD_PATH = REPORTS_DIR / "01-verification-report.md"
 VALIDATION_JSON_PATH = REPORTS_DIR / "validation_results.json"

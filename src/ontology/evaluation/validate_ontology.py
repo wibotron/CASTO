@@ -1,26 +1,31 @@
 """
-CASTO — Automated CQ Verification, SHACL Validation & Empirical Validation Suite
-================================================================================
-Evaluates CASTO across functional specification verification (CQ & SHACL) and
-empirical proxy validation aligned with docs/01-context/01-requirements.md:
-  1. Functional CQ Verification: Executes all 17 Competency Questions (CQ-01..CQ-17)
-     via SPARQL 1.1 against both unreasoned core (casto.ttl) and materialized
-     (casto-inferred.ttl), recording query latency (ms) and semantic assertions.
-  2. Violation & KNF Queries (ROBOT-verify style): Verifies 0 safety/logic anomalies
-     (verify_no_anomalies.rq), 0 missing bilingual labels (knf04_bilingual_labels.rq),
-     and full SKOS alignments (knf03_skos_alignment.rq).
-  3. Closed-World SHACL Validation (KNF-06 & T-08): Validates casto-inferred.ttl
-     against casto_shapes.shacl.ttl via pySHACL (incl. 4 SHACL-SPARQL rules) plus
-     2 negative SHACL tests.
-  4. Gold-Standard / Reference-Corpus Coverage Analysis: Computes concept precision,
-     recall, and F1 against canonical strength-training & context domain concepts
-     anchored to LiFT, OPE, PACO, EXMO, and NSCA/ACSM/Ramadan literature.
-  5. Task-Based Proxy Evaluation: Compares unreasoned baseline vs CASTO across
-     4 realistic practitioner personas (Budi, Rina, Andi, Fajar).
+CASTO — Rangkaian Validasi CQ, SHACL, & Validasi Empiris ("Building the Right Ontology")
+=======================================================================================
+Mengevaluasi apakah ontologi CASTO memenuhi spesifikasi kebutuhan domain
+(`docs/01-context/01-requirements.md`) serta layak dikonsumsi sistem hilir:
+  1. Validasi Fungsional Competency Questions (CQ): Mengeksekusi 17 kueri
+     SPARQL 1.1 (`cq01.rq`..`cq17.rq`) pada graf dasar (`casto.ttl`) dan graf
+     termaterialisasi (`casto-inferred.ttl`), mengukur latensi kueri (ms),
+     serta memverifikasi bahwa penalaran benar-benar menghasilkan jawaban baru.
+  2. Kueri Pelanggaran & KNF (gaya `robot verify`): Memastikan 0 anomali logika
+     maupun keselamatan (`verify_no_anomalies.rq`), 0 label dwibahasa hilang
+     (`knf04_bilingual_labels.rq`), dan cakupan penuh pemetaan SKOS
+     (`knf03_skos_alignment.rq`).
+  3. Validasi SHACL Tertutup / CWA (KNF-06 & T-08): Memvalidasi graf akhir
+     `casto-inferred.ttl` terhadap `casto_shapes.shacl.ttl` lewat pySHACL
+     (termasuk 4 aturan SHACL-SPARQL), ditambah 2 uji negatif SHACL.
+  4. Cakupan Gold-Standard / Korpus Referensi: Menghitung Precision, Recall,
+     dan F1 terhadap 24 konsep domain inti & kontekstual dari LiFT, OPE, PACO,
+     EXMO, serta literatur NSCA/ACSM/Ramadan.
+  5. Evaluasi Proksi Berbasis Tugas: Membandingkan baseline tanpa penalaran
+     vs. CASTO termaterialisasi pada 4 persona praktisi (Budi, Rina, Andi, Fajar).
 
-Outputs:
-  - docs/03-reports/validation_results.json
-  - docs/03-reports/02-validation-cq-report.md
+Kaitan Pipeline:
+  Berjalan setelah `verify_ontology.py` dan membaca `casto.ttl` serta
+  `casto-inferred.ttl` hasil `build_ontology.py` & `rules/apply_rules.py`.
+  Menghasilkan laporan resmi:
+    - `docs/03-reports/validation_results.json`
+    - `docs/03-reports/02-validation-cq-report.md`
 """
 
 import json
@@ -33,6 +38,7 @@ from pyshacl import validate as shacl_validate
 from rdflib import Graph, Literal, Namespace
 from rdflib.namespace import RDF, XSD
 
+# Pastikan direktori `src/ontology` masuk ke sys.path agar modul `config` dapat diimpor.
 EVAL_DIR = Path(__file__).resolve().parent
 ONTOLOGY_DIR = EVAL_DIR.parent
 if str(ONTOLOGY_DIR) not in sys.path:
@@ -55,7 +61,8 @@ from config import (
 
 CASTO = Namespace(BASE_IRI)
 
-# Aligned 1-to-1 with docs/02-abstractions/01-ontology.md (Section 3.1.1)
+# Selaras 1-to-1 dengan daftar CQ pada docs/02-abstractions/01-ontology.md (Bagian 3.1.1).
+# Skema tiap entri: (cq_id, kf_id, is_gap_cq, deskripsi, validator_fn(rows))
 CQ_METADATA = [
     (
         "CQ-01", "KF-01", False,
@@ -181,7 +188,10 @@ CQ_METADATA = [
 
 
 def execute_sparql(graph: Graph, query_text: str) -> tuple[list[dict], float]:
-    """Run a SPARQL SELECT query and return (list of row dicts, elapsed_ms)."""
+    """
+    Menjalankan satu kueri SPARQL SELECT terhadap graf RDFLib dan mengembalikan
+    `(rows, elapsed_ms)` di mana tiap baris dipetakan menjadi kamus `{var: str}`.
+    """
     t0 = time.perf_counter()
     res = graph.query(query_text)
     cols = [str(v) for v in res.vars]
@@ -194,7 +204,15 @@ def execute_sparql(graph: Graph, query_text: str) -> tuple[list[dict], float]:
 
 
 def run_cq_and_violation_checks(g_core: Graph, g_inferred: Graph) -> dict:
-    """Validate all 17 CQs plus ROBOT-verify-style anomaly & KNF SPARQL queries."""
+    """
+    Menguji seluruh 17 Competency Questions (`cq01.rq`–`cq17.rq`) sekaligus kueri
+    pelanggaran/KNF bergaya `robot verify`.
+
+    Alasan membandingkan `g_core` vs `g_inferred`:
+      Menunjukkan secara kuantitatif jumlah baris sebelum penalaran (*unreasoned*)
+      dan sesudah penalaran OWL 2 DL + SWRL + CWA, sehingga peran inferensi
+      terbukti nyata (tidak sekadar kueri data statis).
+    """
     cq_results = []
     for idx, (cq_id, kf_id, is_gap, desc, validator_fn) in enumerate(CQ_METADATA, start=1):
         rq_file = SPARQL_DIR / f"cq{idx:02d}.rq"
@@ -220,7 +238,7 @@ def run_cq_and_violation_checks(g_core: Graph, g_inferred: Graph) -> dict:
             }
         )
 
-    # Violation queries (ROBOT-verify style: non-empty result == FAIL)
+    # Kueri pelanggaran (gaya ROBOT-verify: hasil tidak kosong == FAIL)
     anom_rows, anom_ms = execute_sparql(
         g_inferred, (SPARQL_DIR / "verify_no_anomalies.rq").read_text(encoding="utf-8")
     )
@@ -261,7 +279,15 @@ def run_cq_and_violation_checks(g_core: Graph, g_inferred: Graph) -> dict:
 
 
 def run_shacl_validation(g_inferred: Graph) -> dict:
-    """Run pySHACL validation on casto-inferred.ttl plus 2 negative SHACL tests (KNF-06 & T-08)."""
+    """
+    Menjalankan validasi integritas data tertutup (Closed-World Assumption / CWA)
+    dengan pySHACL pada `casto-inferred.ttl` beserta 2 uji negatif (KNF-06 & T-08).
+
+    Mengapa tetap perlu SHACL setelah HermiT/Pellet?
+      HermiT dan Pellet bekerja di bawah Open-World Assumption (OWA), sehingga
+      tidak memaksa kelengkapan atribut. SHACL menegakkan kontrak CWA agar
+      setiap individu siap dikonsumsi oleh Sistem Rekomendasi Tahap 2.
+    """
     g_shapes = Graph()
     g_shapes.parse(str(SHACL_SHAPES_PATH), format="turtle")
 
@@ -274,7 +300,7 @@ def run_shacl_validation(g_inferred: Graph) -> dict:
     )
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
-    # SHACL-NEG-01: Malformed exercise (RPE=15.0, missing mandatory dimensions)
+    # SHACL-NEG-01: Latihan cacat (RPE=15.0 di luar skala 1-10, tanpa atribut wajib)
     g_bad1 = Graph()
     for t in g_inferred:
         g_bad1.add(t)
@@ -283,7 +309,8 @@ def run_shacl_validation(g_inferred: Graph) -> dict:
     g_bad1.add((bad_ex, CASTO.defaultRPE, Literal(15.0, datatype=XSD.float)))
     bad1_conforms, _, _ = shacl_validate(g_bad1, shacl_graph=g_shapes, inference="none")
 
-    # SHACL-NEG-02 (T-08): Ramadan session prescription violating rest >= 120s and RPE <= 6.5
+    # SHACL-NEG-02 (T-08): Resep sesi Ramadan yang melanggar aturan SHACL-SPARQL
+    # (rest < 120 detik, RPE > 6.5, dan tanpa durasi tahan isometrik).
     g_bad2 = Graph()
     for t in g_inferred:
         g_bad2.add(t)
@@ -322,14 +349,14 @@ def run_shacl_validation(g_inferred: Graph) -> dict:
 
 def run_gold_standard_coverage_validation(g_core: Graph) -> dict:
     """
-    Reference-ontology & domain-taxonomy benchmark coverage analysis (Validation pillar 2).
-    Evaluates CASTO's schema against a curated 24-concept gold-standard checklist compiled
-    from the 4 reference ontologies (LiFT, OPE, PACO, EXMO) and NSCA/ACSM/Ramadan sports
-    science literature, distinguishing core domain coverage vs intentional out-of-scope items.
+    Analisis cakupan *gold standard* berbasis ontologi referensi & korpus domain
+    (pilar validasi ke-2). Mengukur Precision, Recall, dan F1 terhadap daftar
+    24 konsep kanonik dari LiFT, OPE, PACO, EXMO, serta literatur NSCA/ACSM/Ramadan,
+    termasuk mencatat gap yang memang di luar ruang lingkup Tahap 1 secara jujur.
     """
-    # Benchmark concepts: (concept_name, domain_group, source_ref, casto_entity_or_None, note)
+    # Konsep benchmark: (nama_konsep, grup_domain, sumber_referensi, id_entitas_casto_atau_None, catatan)
     gold_concepts = [
-        # Core Strength Training Domain (16 canonical concepts from LiFT/OPE/PACO/EXMO + NSCA/ACSM)
+        # Domain Inti Latihan Kekuatan (16 konsep kanonik dari LiFT/OPE/PACO/EXMO + NSCA/ACSM)
         ("ExerciseType / ExerciseTemplate", "Core", "LiFT, EXMO", "ExerciseType", "Tercakup penuh"),
         ("StrengthExercise (Resistance Training)", "Core", "PACO, EXMO, NCIt", "StrengthExercise", "Kelas terdefinisi OWL 2 DL"),
         ("MuscleGroup & Agonist/Synergist/Antagonist", "Core", "LiFT, OPE, NSCA", "MuscleGroup", "Disjoint 3 peran otot (T-07)"),
@@ -346,7 +373,7 @@ def run_gold_standard_coverage_validation(g_core: Graph) -> dict:
         ("InjuryCondition & Contraindication", "Core", "OPE, EXMO", "InjuryCondition", "Property Chain 2 + SWRL R13"),
         ("FITT-VP Program/Session/Prescription", "Core", "LiFT, EXMO, ACSM", "ExercisePrescription", "Frekuensi, intensitas, waktu, tipe, volume"),
         ("Long-Term Periodization (Block/Week/Progression)", "Core", "LiFT, EXMO, NSCA", None, "Di luar ruang lingkup eksplisit Tahap 1 (ORSD bagian 2)"),
-        # Contextual Domain (8 canonical concepts from Spaces & Ramadan Sports Medicine literature)
+        # Domain Kontekstual (8 konsep kanonik dari literatur Ruang Terbatas & Kedokteran Olahraga Ramadan)
         ("Spatial Floor Area & Ceiling Clearance", "Context", "Literatur Ruang Terbatas", "SpatialEnvironmentContext", "Kontribusi kesenjangan CASTO"),
         ("Acoustic Noise & Floor Impact Constraints", "Context", "Literatur Hunian Padat", "SeverityOrIntensityLevel", "Kontribusi kesenjangan CASTO"),
         ("Equipment Availability Matching", "Context", "Literatur Home Fitness", "hasAvailableEquipment", "SWRL R2/R3 + CWA T-02"),
@@ -377,7 +404,7 @@ def run_gold_standard_coverage_validation(g_core: Graph) -> dict:
         else:
             gaps.append(entry)
 
-    # Recall over full 24-concept gold standard; Precision = 1.0 (all mapped CASTO concepts are domain-valid)
+    # Recall dihitung pada seluruh 24 konsep gold-standard; Precision = 1.0 karena seluruh entitas terpetakan sah secara domain
     tp = len(covered)
     fn = len(gaps)
     fp = 0
@@ -405,9 +432,10 @@ def run_gold_standard_coverage_validation(g_core: Graph) -> dict:
 
 def run_task_based_proxy_evaluation(g_core: Graph, g_inferred: Graph) -> dict:
     """
-    Task-based proxy evaluation (Validation pillar 3):
-    Compares unreasoned baseline (raw asserted graph casto.ttl) against CASTO
-    materialized graph (casto-inferred.ttl) on 4 realistic practitioner personas.
+    Evaluasi proksi berbasis tugas (pilar validasi ke-3): membandingkan
+    baseline tanpa penalaran (`casto.ttl`) vs. graf CASTO termaterialisasi
+    (`casto-inferred.ttl`) pada 4 skenario persona praktisi (Budi, Rina, Andi,
+    Fajar) untuk memastikan 0% pelanggaran keselamatan cedera.
     """
     personas = [
         ("Practitioner_Budi_GymNormal", "Budi — Gym Komersial, Normal, Hipertrofi"),
@@ -425,7 +453,7 @@ def run_task_based_proxy_evaluation(g_core: Graph, g_inferred: Graph) -> dict:
         ctx_uri = next(iter(g_inferred.objects(p_uri, CASTO.operatesInContext)), None)
         adapt_cnt = len(set(g_inferred.objects(ctx_uri, CASTO.recommendsAdaptation))) if ctx_uri else 0
 
-        # Safety violation check: intersection of recommended & contraindicated MUST be 0
+        # Pemeriksaan pelanggaran keselamatan: irisan latihan rekomendasi & kontraindikasi WAJIB 0
         safety_violations = len(inf_rec & inf_contra)
         rows.append(
             {
@@ -450,7 +478,10 @@ def run_task_based_proxy_evaluation(g_core: Graph, g_inferred: Graph) -> dict:
 
 
 def write_markdown_report(results: dict, out_path: Path) -> None:
-    """Write a readable Markdown Validation & CQ Report."""
+    """
+    Menyusun dan menulis laporan validasi CQ, SHACL, dan evaluasi empiris
+    berformat Markdown (`02-validation-cq-report.md`).
+    """
     cq_block = results["cq_and_violations"]
     cqs = cq_block["cq_results"]
     vchecks = cq_block["violation_checks"]
@@ -580,6 +611,7 @@ def write_markdown_report(results: dict, out_path: Path) -> None:
 
 
 def main():
+    """Menjalankan 4 tahap validasi CASTO dan menuliskan laporan hasil ke JSON & Markdown."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     g_core = Graph()

@@ -1,22 +1,36 @@
 """
-CASTO — SWRL Rule Injection, Pellet Reasoning & CWA Post-Reasoning Pipeline
-===========================================================================
-Single source of truth for all 14 conceptual DL-Safe SWRL rules (22 clauses)
-and 2 post-reasoning Closed-World Assumption (CWA) SPARQL CONSTRUCT rules.
+CASTO — Pipeline Injeksi Aturan SWRL, Penalaran Pellet & Pascapenalaran CWA
+==========================================================================
+Sumber kebenaran tunggal (*Single Source of Truth*) bagi seluruh 14 aturan
+konseptual DL-Safe SWRL (22 klausa) serta kueri pascapenalaran berbasis
+Closed-World Assumption (CWA) menggunakan SPARQL CONSTRUCT.
 
-Pipeline workflow:
-  1. Build core OWL 2 DL ontology (casto.owl / casto.ttl).
-  2. Auto-generate human-readable SWRL specification (rules/casto_rules.swrl)
-     directly from SWRL_RULES so code and documentation never drift (T-05).
-  3. Inject all 22 DL-Safe SWRL clauses -> artifacts/casto-with-rules.{owl,ttl}.
-  4. Run Pellet (OWL 2 DL + SWRL) to materialize Open-World deductions.
-  5. Sanitize blank-node IDs to valid XML NCNames (T-01), apply sound RDFS
-     subclass closure, and execute 2 explicit CWA SPARQL CONSTRUCT passes:
-       - P1: Equipment unavailability -> isSpatiallyIncompatibleWith +
-             contextual substitute propagation (T-02).
-       - P2: Contraindication filtering -> isRecommendedExerciseFor /
-             hasRecommendedExercise for Stage 2 Recommender consumption (T-03).
-  6. Export valid RDF/XML & Turtle -> artifacts/casto-inferred.{owl,ttl}.
+Mengapa perlu pemisahan OWL 2 DL inti, SWRL, dan pascapenalaran CWA?
+  1. Inti `casto.owl` dijaga murni OWL 2 DL agar tetap 100% kompatibel dengan
+     reasoner HermiT. Perbandingan numerik antar dua properti berbeda (mis.
+     `requiredFloorAreaSqm <= usableFloorAreaSqm`) tidak dapat diekspresikan
+     dalam OWL 2 DL murni tanpa melanggar *tree-model property*, sehingga
+     dimodelkan sebagai aturan DL-Safe SWRL dan dinalar oleh Pellet.
+  2. Aturan tertentu membutuhkan *negation-as-failure* (mis. alat tidak
+     tersedia di lingkungan, atau menyaring latihan kandidat yang tidak
+     terkontraindikasi cedera). Di bawah Open-World Assumption (OWA) bawaan
+     OWL/SWRL, ketiadaan relasi tidak berarti salah; oleh karena itu proses
+     tersebut dijalankan secara eksplisit pada tahap pascapenalaran CWA.
+
+Alur Eksekusi Pipeline:
+  1. Bangun ontologi inti OWL 2 DL (`casto.owl` / `casto.ttl`) bila belum ada.
+  2. Hasilkan otomatis berkas `rules/casto_rules.swrl` langsung dari
+     `SWRL_RULE_SPECS` agar kode dan dokumentasi aturan selalu sinkron (T-05).
+  3. Suntikkan 22 klausa DL-Safe SWRL -> `artifacts/casto-with-rules.{owl,ttl}`.
+  4. Jalankan Pellet (OWL 2 DL + SWRL) untuk mematerialisasikan deduksi OWA.
+  5. Sanitasi ID blank-node ke XML NCName valid (T-01), lakukan penutupan
+     hierarki `rdfs:subClassOf`, lalu jalankan kueri CWA SPARQL CONSTRUCT:
+       - P1a/P1b: Ketidaktersediaan alat -> `isSpatiallyIncompatibleWith` +
+                  propagasi substitusi kontekstual (T-02).
+       - P2:      Penapisan kontraindikasi -> `isRecommendedExerciseFor` /
+                  `hasRecommendedExercise` untuk konsumsi Sistem Rekomendasi
+                  Tahap 2 (T-03).
+  6. Ekspor graf termaterialisasi akhir -> `artifacts/casto-inferred.{owl,ttl}`.
 """
 
 import re
@@ -29,6 +43,8 @@ from owlready2 import Imp, sync_reasoner_pellet
 from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import OWL, RDF, RDFS
 
+# Pastikan direktori induk src/ontology berada di sys.path agar import config dan
+# build_ontology tetap berjalan baik saat dipanggil langsung maupun lewat run_all.py.
 ROOT_ONTOLOGY_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_ONTOLOGY_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_ONTOLOGY_DIR))
@@ -56,8 +72,10 @@ from config import (
 )
 
 # ---------------------------------------------------------------------------
-# Formal DL-Safe SWRL Rules — Single Source of Truth (14 conceptual / 22 clauses)
-# Tuple schema: (rule_id, group_label, description_id, owlready2_rule_str)
+# Spesifikasi Aturan DL-Safe SWRL — Sumber Kebenaran Tunggal (14 aturan / 22 klausa)
+# Skema tuple: (rule_id, group_label, description_id, owlready2_rule_str)
+# Catatan: Seluruh klausa bersifat DL-Safe (variabel hanya terikat pada individu
+# eksplisit di ABox) sehingga penalaran Pellet tetap terjamin decidable.
 # ---------------------------------------------------------------------------
 SWRL_RULE_SPECS = [
     # --- GROUP A: SPATIAL, EQUIPMENT, & ACOUSTIC-IMPACT REASONING (GENERAL) ---
@@ -265,13 +283,16 @@ SWRL_RULE_SPECS = [
     ),
 ]
 
-# Backward-compatible (name, rule_str) tuple list used by verification scripts
+# Daftar tuple ringkas (nama, rule_str) untuk kompatibilitas modul verifikasi
 SWRL_RULES = [(rid, rule_str) for rid, _, _, rule_str in SWRL_RULE_SPECS]
 
 # ---------------------------------------------------------------------------
-# Post-Reasoning Closed-World Assumption (CWA) SPARQL CONSTRUCT Rules
-# Expresses Negation-as-Failure (FILTER NOT EXISTS) cleanly outside OWA SWRL
+# Aturan Pascapenalaran Closed-World Assumption (CWA) Berbasis SPARQL CONSTRUCT
+# Mengekspresikan Negation-as-Failure (FILTER NOT EXISTS) secara jujur dan
+# terpisah di luar logika Open-World (OWA) milik OWL 2 DL / SWRL.
 # ---------------------------------------------------------------------------
+# P1a: Menandai ketidakcocokan alat jika latihan membutuhkan alat yang tidak
+# terdaftar pada hasAvailableEquipment milik lingkungan (butuh CWA).
 CWA_EQUIPMENT_INCOMPATIBILITY_QUERY = f"""
 PREFIX {ONTOLOGY_PREFIX}: <{BASE_IRI}>
 
@@ -285,6 +306,8 @@ WHERE {{
 }}
 """
 
+# P1b: Menyebarkan relasi substitusi kontekstual untuk pasangan latihan yang baru
+# terdeteksi tidak kompatibel secara alat pada langkah P1a di atas.
 CWA_SUBSTITUTE_PROPAGATION_QUERY = f"""
 PREFIX {ONTOLOGY_PREFIX}: <{BASE_IRI}>
 
@@ -307,6 +330,8 @@ WHERE {{
 }}
 """
 
+# P2: Menurunkan rekomendasi akhir yang aman dengan mengurangkan himpunan kandidat
+# mentah (OWA R14) terhadap latihan yang terkontraindikasi cedera sendi.
 CWA_SAFE_RECOMMENDATION_QUERY = f"""
 PREFIX {ONTOLOGY_PREFIX}: <{BASE_IRI}>
 
@@ -324,11 +349,17 @@ WHERE {{
 
 
 def _format_human_readable_swrl(rule_str: str) -> str:
-    """Convert Owlready2 rule string to canonical human-readable SWRL with swrlb: prefixes."""
+    """
+    Mengubah string aturan format Owlready2 menjadi format SWRL kanonik yang
+    mudah dibaca manusia dengan prefix `swrlb:` pada setiap atom built-in.
+
+    Input:  rule_str (string aturan Owlready2 satu baris `body -> head`).
+    Output: string SWRL multi-baris dengan pemisah konjungsi `^`.
+    """
     body, head = [part.strip() for part in rule_str.split("->", 1)]
     for builtin in ("lessThanOrEqual", "greaterThanOrEqual", "greaterThan", "lessThan"):
         body = re.sub(rf"\b{builtin}\(", f"swrlb:{builtin}(", body)
-    # Split atoms on "), " boundary so commas inside atom arguments stay intact
+    # Pecah atom tepat pada batas "), " agar koma di dalam argumen atom tidak ikut terpotong
     atoms = [a.strip() for a in re.split(r"\),\s*", body)]
     atoms = [a if a.endswith(")") else a + ")" for a in atoms]
     formatted_body = " ^\n".join(atoms)
@@ -336,7 +367,13 @@ def _format_human_readable_swrl(rule_str: str) -> str:
 
 
 def export_swrl_text(output_path: Path = SWRL_TEXT_PATH) -> None:
-    """Auto-generate casto_rules.swrl directly from SWRL_RULE_SPECS (Single Source of Truth)."""
+    """
+    Menghasilkan berkas dokumentasi aturan `casto_rules.swrl` secara otomatis
+    dari `SWRL_RULE_SPECS` agar spesifikasi tertulis dan kode selalu sinkron (T-05).
+
+    Input:  output_path (target file `.swrl`, default ke `SWRL_TEXT_PATH`).
+    Output: File teks UTF-8 berisi seluruh aturan SWRL terkelompok beserta deskripsi.
+    """
     lines = [
         "# =============================================================================",
         f"# {ONTOLOGY_ACRONYM} — {ONTOLOGY_TITLE_EN}",
@@ -372,7 +409,10 @@ def export_swrl_text(output_path: Path = SWRL_TEXT_PATH) -> None:
 
 
 def inject_swrl_rules(onto) -> None:
-    """Attach all 22 DL-Safe SWRL rule clauses into the given Owlready2 ontology."""
+    """
+    Menyuntikkan seluruh 22 klausa aturan DL-Safe SWRL ke dalam objek ontologi
+    Owlready2 sebagai entitas `Imp` (implication rule) untuk dieksekusi Pellet.
+    """
     with onto:
         for rule_name, rule_str in SWRL_RULES:
             imp = Imp()
@@ -384,11 +424,16 @@ def save_rdflib_graph(
     g: Graph, owl_path: Path, ttl_path: Path, keep_existing_owl: bool = False
 ) -> None:
     """
-    Serialize an RDFLib graph cleanly with bound prefixes to Turtle and RDF/XML.
-    When keep_existing_owl=True, Owlready2's native RDF/XML export is preserved so
-    swrl:AtomList blank-node types remain 100% intact for Protégé and Pellet.
+    Menyimpan graf RDFLib dengan prefix terikat rapi ke format Turtle dan RDF/XML.
+
+    Alasan parameter `keep_existing_owl`:
+      Pada artefak `casto-with-rules.owl`, ekspor RDF/XML bawaan Owlready2
+      dipertahankan (`keep_existing_owl=True`) agar tipe blank-node `swrl:AtomList`
+      tetap utuh dikenali oleh Protégé dan Pellet tanpa disederhanakan ulang
+      oleh serializer RDFLib.
     """
     bind_standard_prefixes(g)
+    # Pastikan node owl:Ontology menyertakan owl:versionIRI demi kepatuhan metadata FAIR
     for s in list(g.subjects(RDF.type, OWL.Ontology)):
         g.add((s, OWL.versionIRI, URIRef(VERSION_IRI)))
     if not keep_existing_owl:
@@ -400,9 +445,17 @@ def save_rdflib_graph(
 
 def _materialize_rdfs_subclass_closure(g: Graph) -> int:
     """
-    Materialize sound RDFS/OWL subclass type closure (x rdf:type C & C subClassOf* D
-    => x rdf:type D) for named CASTO classes so SPARQL and closed-world SHACL
-    targetClass checks observe complete class membership without runtime expansion.
+    Mematerialisasikan penutupan transitif `rdfs:subClassOf` yang sah untuk seluruh
+    kelas bernama CASTO (jika `x rdf:type C` dan `C rdfs:subClassOf* D`, maka
+    tambahkan `x rdf:type D`).
+
+    Alasan Teknis:
+      Pellet melalui Owlready2 umumnya hanya mengembalikan tipe spesifik langsung
+      atau sebagian superkelas; dengan mematerialisasikan penutupan `rdf:type` ke
+      superkelasnya, kueri SPARQL 1.1 dan pengecekan `sh:targetClass` SHACL
+      (yang berjalan tanpa inferensi runtime) dapat melihat keanggotaan penuh.
+
+    Output: Jumlah tripel `rdf:type` baru yang ditambahkan ke graf `g`.
     """
     subclass_edges: dict[URIRef, set[URIRef]] = {}
     for sub, _, sup in g.triples((None, RDFS.subClassOf, None)):
@@ -437,27 +490,29 @@ def _materialize_rdfs_subclass_closure(g: Graph) -> int:
 
 def _materialize_cwa_post_reasoning(g: Graph) -> dict[str, int]:
     """
-    Execute Closed-World Assumption (CWA) SPARQL CONSTRUCT passes over the
-    Pellet-materialized graph to derive negation-as-failure relations cleanly:
-      - P1a: Missing-equipment spatial incompatibility (T-02)
-      - P1b: Contextual substitution propagation for P1a incompatibilities (T-02)
-      - P2:  Injury-filtered safe recommendations (T-03)
+    Menjalankan pass SPARQL CONSTRUCT berbasis Closed-World Assumption (CWA) di atas
+    graf hasil penalaran Pellet untuk menurunkan relasi *negation-as-failure*:
+      - P1a: Ketidakcocokan spasial akibat peralatan yang tidak tersedia (T-02).
+      - P1b: Propagasi substitusi kontekstual atas ketidakcocokan baru dari P1a (T-02).
+      - P2:  Rekomendasi akhir aman setelah menyingkirkan kontraindikasi cedera (T-03).
+
+    Output: Dictionary berisi jumlah tripel baru yang ditambahkan pada tiap sub-langkah.
     """
     cwa_stats: dict[str, int] = {}
 
-    # P1a: Equipment unavailability -> isSpatiallyIncompatibleWith
+    # P1a: Ketidaktersediaan alat -> isSpatiallyIncompatibleWith
     before = len(g)
     for triple in g.query(CWA_EQUIPMENT_INCOMPATIBILITY_QUERY):
         g.add(triple)
     cwa_stats["cwa_equipment_incompatibility_added"] = len(g) - before
 
-    # P1b: Propagate contextual substitutes for newly detected incompatibilities
+    # P1b: Propagasi substitusi kontekstual untuk ketidakcocokan baru akibat alat
     before = len(g)
     for triple in g.query(CWA_SUBSTITUTE_PROPAGATION_QUERY):
         g.add(triple)
     cwa_stats["cwa_substitute_propagation_added"] = len(g) - before
 
-    # P2: Candidate minus injury contraindication -> isRecommendedExerciseFor
+    # P2: Kandidat mentah (OWA) dikurangi kontraindikasi cedera -> isRecommendedExerciseFor
     before = len(g)
     for triple in g.query(CWA_SAFE_RECOMMENDATION_QUERY):
         g.add(triple)
@@ -467,7 +522,17 @@ def _materialize_cwa_post_reasoning(g: Graph) -> dict[str, int]:
 
 
 def run_rules_and_materialize():
-    """Build core ontology, export SWRL text, run Pellet + CWA pass, and export artifacts."""
+    """
+    Orkestrator penuh tahap penalaran:
+      1. Mengekspor teks SWRL ke `casto_rules.swrl`.
+      2. Membangun ontologi inti (`casto.owl`/`casto.ttl` jika belum ada).
+      3. Menyuntikkan 22 klausa SWRL -> menyimpan `casto-with-rules.{owl,ttl}`.
+      4. Menjalankan Pellet untuk penalaran OWA (OWL 2 DL + SWRL).
+      5. Melakukan sanitasi blank-node, penutupan RDFS, dan pass CWA SPARQL.
+      6. Mengekspor graf final `casto-inferred.{owl,ttl}` beserta metrik statistik.
+
+    Output: Tuple `(world, onto, g_inferred, stats)`.
+    """
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     export_swrl_text(SWRL_TEXT_PATH)
 
@@ -479,11 +544,11 @@ def run_rules_and_materialize():
     g_core.parse(str(CORE_OWL_PATH), format="xml")
     core_triples = len(g_core)
 
-    # Inject SWRL rules and export casto-with-rules
+    # Suntikkan aturan SWRL dan ekspor casto-with-rules
     inject_swrl_rules(onto)
     onto.save(file=str(WITH_RULES_OWL_PATH), format="rdfxml")
-    # Inject owl:versionIRI as a proper rdf:resource into Owlready2's native RDF/XML
-    # so casto-with-rules.owl and casto-with-rules.ttl are 100% graph-equivalent (KNF-05).
+    # Sisipkan owl:versionIRI sebagai rdf:resource pada RDF/XML bawaan Owlready2
+    # agar casto-with-rules.owl dan casto-with-rules.ttl 100% setara secara graf (KNF-05).
     xml_text = WITH_RULES_OWL_PATH.read_text(encoding="utf-8")
     if "owl:versionIRI" not in xml_text:
         xml_text = xml_text.replace(
@@ -499,7 +564,7 @@ def run_rules_and_materialize():
         g_rules, WITH_RULES_OWL_PATH, WITH_RULES_TTL_PATH, keep_existing_owl=True
     )
 
-    # Run Pellet reasoner for full OWL 2 DL + SWRL materialization (OWA)
+    # Jalankan reasoner Pellet untuk materialisasi penuh OWL 2 DL + SWRL (OWA)
     t0 = time.perf_counter()
     sync_reasoner_pellet(
         world,
@@ -508,15 +573,15 @@ def run_rules_and_materialize():
     )
     elapsed = time.perf_counter() - t0
 
-    # Sanitize blank nodes from Owlready2 world graph (resolves T-01 invalid nodeIDs)
+    # Sanitasi blank-node dari graf world Owlready2 (mencegah rdf:nodeID numerik ilegal T-01)
     g_inferred = sanitize_blank_nodes(world.as_rdflib_graph())
     pellet_triples = len(g_inferred)
 
-    # Materialize sound RDFS subclass closure and CWA post-reasoning relations
+    # Materialisasikan penutupan subkelas RDFS serta relasi pascapenalaran CWA
     rdfs_added = _materialize_rdfs_subclass_closure(g_inferred)
     cwa_stats = _materialize_cwa_post_reasoning(g_inferred)
 
-    # Export fully materialized graph to valid RDF/XML (.owl) and Turtle (.ttl)
+    # Ekspor graf termaterialisasi lengkap ke RDF/XML (.owl) dan Turtle (.ttl)
     save_rdflib_graph(g_inferred, INFERRED_OWL_PATH, INFERRED_TTL_PATH)
 
     inconsistent = list(world.inconsistent_classes())
@@ -539,6 +604,7 @@ def run_rules_and_materialize():
 
 
 def main():
+    """Menjalankan pipeline penalaran dan mencetak ringkasan sampel inferensi ke konsol."""
     world, onto, g_inferred, stats = run_rules_and_materialize()
     casto = Namespace(BASE_IRI)
 

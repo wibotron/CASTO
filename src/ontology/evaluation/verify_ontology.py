@@ -1,19 +1,25 @@
 """
-CASTO — Comprehensive Ontology Verification Suite
-=================================================
-Verifies CASTO ("Building the ontology right") across all automated technical,
-logical, structural, and FAIR dimensions defined in docs/01-context/01-requirements.md:
-  1. Syntax, Well-Formedness, & Round-Trip Equivalence (all 6 .owl/.ttl files, NCName check — T-01, KNF-05).
-  2. OWL 2 DL Profile Compliance (SROIQ(D) static checks, 0 owl:imports — KNF-02, KNF-03).
-  3. Consistency, Satisfiability, & Defined-Class Realization via HermiT (Core) & Pellet (Full + 22 SWRL).
-  4. Negative Consistency Unit Tests (6 intentional contradictions, incl. DisjointObjectProperties — T-07).
-  5. Context Neutrality (KNF-01) & SoC Modularity / Maintainability Experiment (KNF-07).
-  6. Structural Metrics (depth, branching, RR/AR/IR, annotation richness) & OOPS!-Aligned Pitfall Audit.
-  7. FAIR Metadata & Bilingual Documentation Compliance (FOOPS!-aligned — KNF-04).
+CASTO — Rangkaian Verifikasi Ontologi Komprehensif ("Building the Ontology Right")
+===================================================================================
+Memverifikasi kebenaran teknis, logis, struktural, dan kepatuhan FAIR atas
+artefak yang dihasilkan `build_ontology.py` dan `rules/apply_rules.py`:
+  1. Sintaks, *Well-Formedness*, & Kesetaraan *Round-Trip* (6 berkas .owl/.ttl,
+     pemeriksaan XML NCName `rdf:nodeID` — T-01, KNF-05).
+  2. Kepatuhan Profil OWL 2 DL (`SROIQ(D)`, tanpa `owl:imports` — KNF-02, KNF-03).
+  3. Konsistensi, Satisfiability, & Realisasi *Defined Classes* lewat HermiT
+     (ontologi inti) dan Pellet (OWL 2 DL + 22 klausa DL-Safe SWRL + CWA).
+  4. Uji Kontradiksi Negatif (6 skenario pelanggaran disengaja termasuk
+     `DisjointObjectProperties` — T-07) untuk membuktikan aksioma non-vacuous.
+  5. Netralitas Konteks (KNF-01) & Eksperimen Modularitas SoC (KNF-07).
+  6. Metrik Struktural (kedalaman, branching, RR/AR/IR, anotasi) & Audit
+     *Pitfall* selaras OOPS! (P04, P06, P08, P11, P13, P22, P36).
+  7. Kesiapan Metadata FAIR & Dokumentasi Dwibahasa (selaras FOOPS! — KNF-04).
 
-Outputs:
-  - docs/03-reports/verification_results.json
-  - docs/03-reports/01-verification-report.md
+Kaitan Pipeline:
+  Berjalan setelah `apply_rules.py` dan sebelum `validate_ontology.py`.
+  Menghasilkan laporan terstruktur:
+    - `docs/03-reports/verification_results.json`
+    - `docs/03-reports/01-verification-report.md`
 """
 
 import json
@@ -32,6 +38,8 @@ from owlready2 import (
 from rdflib import BNode, Graph, Namespace, URIRef
 from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, SKOS
 
+# Pastikan folder `src/ontology` dan `src/ontology/rules` masuk ke sys.path
+# agar import `config`, `build_ontology`, dan `apply_rules` berjalan konsisten.
 EVAL_DIR = Path(__file__).resolve().parent
 ROOT_ONTOLOGY_DIR = EVAL_DIR.parent
 if str(ROOT_ONTOLOGY_DIR) not in sys.path:
@@ -66,6 +74,10 @@ SCHEMA = Namespace("https://schema.org/")
 
 
 def _ground_triples(g: Graph) -> set:
+    """
+    Mengambil himpunan tripel *ground* (tripel tanpa Blank Node pada posisi
+    subjek maupun objek) untuk pembandingan kesetaraan eksak antar serialisasi.
+    """
     return {
         (s, p, o)
         for s, p, o in g
@@ -74,6 +86,13 @@ def _ground_triples(g: Graph) -> set:
 
 
 def _bnode_predicate_signature(g: Graph) -> Counter:
+    """
+    Menghitung distribusi frekuensi predikat yang melibatkan Blank Node.
+
+    Alasan: ID BNode berbeda antar serialisasi (`.owl` vs `.ttl`), sehingga
+    perbandingan kesetaraan struktur anonim (seperti `owl:equivalentClass` dan
+    `swrl:AtomList`) dilakukan lewat tanda tangan predikatnya.
+    """
     return Counter(
         p for s, p, o in g if isinstance(s, BNode) or isinstance(o, BNode)
     )
@@ -81,8 +100,10 @@ def _bnode_predicate_signature(g: Graph) -> Counter:
 
 def verify_syntax_and_roundtrip() -> dict:
     """
-    Verify syntax, XML NCName validity of rdf:nodeIDs (T-01), and round-trip
-    equivalence between RDF/XML (.owl) and Turtle (.ttl) pairs (KNF-05).
+    Memverifikasi validitas sintaks RDF/XML dan Turtle, keabsahan XML NCName
+    pada `rdf:nodeID` (mencegah nodeID berawalan angka, T-01), serta kesetaraan
+    *round-trip* antara pasangan berkas `.owl` dan `.ttl` pada ketiga tahap
+    artefak (`core`, `with_rules`, `inferred`) sesuai KNF-05.
     """
     pairs = [
         ("core", CORE_OWL_PATH, CORE_TTL_PATH),
@@ -144,8 +165,12 @@ def verify_syntax_and_roundtrip() -> dict:
 
 def verify_owl2_dl_profile() -> dict:
     """
-    Static structural verification of OWL 2 DL (SROIQ(D)) profile compliance
-    on casto.ttl (KNF-02) and controlled soft-reuse compliance (KNF-03).
+    Pemeriksaan statis kesesuaian profil OWL 2 DL (`SROIQ(D)`) pada `casto.ttl`
+    (KNF-02) serta kepatuhan kebijakan *soft reuse* tanpa `owl:imports` (KNF-03).
+
+    Pemeriksaan meliputi pemisahan jenis properti (object/data/annotation),
+    larangan punning kelas-individu, aturan *non-simple properties* (properti
+    rantai/transitif tidak boleh Functional), serta keberadaan `owl:versionIRI`.
     """
     g = Graph()
     g.parse(str(CORE_TTL_PATH), format="turtle")
@@ -161,17 +186,17 @@ def verify_owl2_dl_profile() -> dict:
 
     violations = []
 
-    # 1. Check strict property-type separation (OWL 2 DL forbids object/data/annotation overlap)
+    # 1. Periksa pemisahan tipe properti secara ketat (OWL 2 DL melarang tumpang tindih peran)
     prop_overlap = (obj_props & data_props) | (obj_props & ann_props) | (data_props & ann_props)
     if prop_overlap:
         violations.append(f"Property role punning overlap: {[str(x) for x in prop_overlap]}")
 
-    # 2. Check class/individual punning (not used in CASTO)
+    # 2. Periksa tidak adanya punning kelas/individu pada CASTO
     cls_ind_overlap = classes & indivs
     if cls_ind_overlap:
         violations.append(f"Class/Individual punning: {[str(x) for x in cls_ind_overlap]}")
 
-    # 3. Check non-simple properties (property chains / transitive) are NOT declared Functional or Disjoint
+    # 3. Periksa properti non-sederhana (property chain / transitive) TIDAK dideklarasikan Functional
     non_simple = {
         p for p in obj_props
         if (p, OWL.propertyChainAxiom, None) in g or (p, RDF.type, OWL.TransitiveProperty) in g
@@ -180,10 +205,10 @@ def verify_owl2_dl_profile() -> dict:
     if functional_non_simple:
         violations.append(f"Non-simple property declared Functional: {[str(x) for x in functional_non_simple]}")
 
-    # 4. Check zero owl:imports (soft reuse policy KNF-03)
+    # 4. Pastikan nol owl:imports (kebijakan soft reuse KNF-03 mencegah ontology bloat)
     imports = list(g.objects(None, OWL.imports))
 
-    # 5. Confirm ontology has explicit owl:Ontology & owl:versionIRI
+    # 5. Pastikan node owl:Ontology memiliki owl:versionIRI eksplisit
     onto_nodes = list(g.subjects(RDF.type, OWL.Ontology))
     has_version_iri = any((n, OWL.versionIRI, None) in g for n in onto_nodes)
     if not has_version_iri:
@@ -201,7 +226,11 @@ def verify_owl2_dl_profile() -> dict:
 
 
 def verify_hermit_core() -> dict:
-    """Run HermiT on the pure OWL 2 DL core ontology (no SWRL built-ins)."""
+    """
+    Menjalankan reasoner HermiT pada ontologi inti OWL 2 DL murni (`casto.owl`,
+    tanpa built-in SWRL) untuk membuktikan konsistensi global, nol kelas
+    *unsatisfiable*, serta realisasi otomatis seluruh 21 Defined Classes.
+    """
     world, onto = build_core_ontology()
     t0 = time.perf_counter()
     consistent = True
@@ -255,7 +284,11 @@ def verify_hermit_core() -> dict:
 
 
 def verify_pellet_full() -> dict:
-    """Run Pellet on OWL 2 DL + all 22 DL-Safe SWRL clauses and inspect materialized artifacts."""
+    """
+    Menjalankan reasoner Pellet pada OWL 2 DL + 22 klausa DL-Safe SWRL serta
+    mengaudit jumlah pasangan relasi deduktif pada artefak akhir `casto-inferred.ttl`
+    (gabungan inferensi OWA Pellet dan pass pascapenalaran CWA).
+    """
     world, onto = build_core_ontology()
     inject_swrl_rules(onto)
 
@@ -275,7 +308,7 @@ def verify_pellet_full() -> dict:
 
     unsat = [c.name for c in world.inconsistent_classes()]
 
-    # Inspect both Pellet OWA graph and final materialized (Pellet + CWA) graph
+    # Periksa jumlah tripel lintas 3 tahap artefak (inti, beraturan, & termaterialisasi Pellet+CWA)
     g_core = Graph()
     g_core.parse(str(CORE_TTL_PATH), format="turtle")
     g_rules = Graph()
@@ -327,12 +360,17 @@ def verify_pellet_full() -> dict:
 
 def run_negative_consistency_tests() -> list:
     """
-    Inject 6 intentional logical contradictions into isolated temporary ontology worlds
-    and verify that HermiT actively catches EVERY contradiction (non-vacuous axioms).
+    Menyuntikkan 6 kontradiksi logis secara sengaja ke salinan World terisolasi
+    dan memastikan HermiT aktif menangkap SETIAP kontradiksi.
+
+    Alasan: Membuktikan aksioma pembatas (`AllDisjoint`, `AllDisjointProperties`,
+    `FunctionalProperty`, `AllDifferent`, serta *datatype facets*) bekerja nyata
+    dan tidak sekadar konsisten secara hampa (*non-vacuous consistency*).
     """
     tests = []
 
     def run_case(test_id: str, title: str, description: str, mutate_fn):
+        """Membangun salinan ontologi, menjalankan `mutate_fn`, lalu memverifikasi HermiT mendeteksi inkonsistensi."""
         world, onto = build_core_ontology()
         with onto:
             mutate_fn(onto)
@@ -395,7 +433,7 @@ def run_negative_consistency_tests() -> list:
         "Mengasersikan Phys_NormalFedHydrated (isFastingState=false, allowsFluidIntake=true) sebagai DryFastingDaytimeContext.",
         lambda o: o.Phys_NormalFedHydrated.is_a.append(o.DryFastingDaytimeContext),
     )
-    # NEG-06 (T-07): DisjointObjectProperties on muscle functional roles
+    # NEG-06 (T-07): Pelanggaran DisjointObjectProperties pada peran fungsional otot
     run_case(
         "NEG-06",
         "Pelanggaran DisjointObjectProperties Peran Otot (Synergist ⊓ Antagonist) [T-07]",
@@ -408,24 +446,27 @@ def run_negative_consistency_tests() -> list:
 
 def verify_soc_neutrality_and_modularity() -> dict:
     """
-    Verify KNF-01 (Context Neutrality of core TBox/RBox via SPARQL) and
-    KNF-07 (Modularity & Generalization Experiment: adding an unseen context
-    without modifying any core TBox/RBox axioms).
+    Memverifikasi dua aspek Separation of Concerns (SoC):
+      - KNF-01: Netralitas konteks TBox/RBox inti lewat kueri `knf01_neutrality.rq`
+        (memastikan tidak ada kelas inti yang bias ke istilah "Kos" atau "Ramadan").
+      - KNF-07: Eksperimen modularitas dengan menambahkan konteks baru yang belum
+        pernah dilihat (Apartemen Studio + Puasa Kering Non-Ramadan) hanya di ABox,
+        lalu memverifikasi 0 perubahan TBox/RBox serta inferensi otomatis penuh.
     """
     g_core = Graph()
     g_core.parse(str(CORE_TTL_PATH), format="turtle")
 
-    # KNF-01 SPARQL check
+    # Pemeriksaan KNF-01 melalui SPARQL
     knf01_query = (SPARQL_DIR / "knf01_neutrality.rq").read_text(encoding="utf-8")
     neutrality_violations = [
         {"entity": str(row[0]), "label": str(row[1]) if row[1] else ""}
         for row in g_core.query(knf01_query)
     ]
 
-    # KNF-07 Modularity experiment: snapshot TBox/RBox axioms, add brand-new unseen context
-    # (Studio Apartment + Non-Ramadan Dry Fast), run HermiT & Pellet, verify 0 core TBox diff
-    # and automatic classification/suitability/adaptation deduction.
+    # Eksperimen modularitas KNF-07: ambil snapshot aksioma skema inti sebelum dan
+    # sesudah menambahkan individu konteks baru agar terbukti tidak menyentuh TBox/RBox.
     def _tbox_rbox_triples(g: Graph) -> set:
+        """Mengekstrak tripel skema (TBox/RBox) non-BNode sebagai pembanding integritas."""
         schema_preds = {
             RDFS.subClassOf,
             OWL.equivalentClass,
@@ -471,7 +512,7 @@ def verify_soc_neutrality_and_modularity() -> dict:
     except OwlReadyInconsistentOntologyError:
         consistent = False
 
-    # Compare pre-reasoning TBox/RBox by building fresh graph with the added ABox individuals only
+    # Bandingkan TBox/RBox pra-penalaran dengan membangun graf baru berisi tambahan ABox saja
     world_check, onto_check = build_core_ontology()
     with onto_check:
         e_chk = onto_check.IndoorEnvironment("Env_StudioApartment_Test")
@@ -522,9 +563,9 @@ def verify_soc_neutrality_and_modularity() -> dict:
 
 def run_structural_oops_and_fair_audit() -> dict:
     """
-    Extract rich structural metrics (OntoMetrics-aligned), run OOPS!-aligned
-    pitfall scanning (P04, P08, P11, P13, P22, P36), and evaluate FAIR metadata
-    readiness (FOOPS!-aligned) on casto.ttl.
+    Mengekstrak metrik struktural ontologi (selaras OntoMetrics/OntoQA),
+    memindai *pitfall* pemodelan selaras OOPS! (P04, P06, P08, P11, P13, P22, P36),
+    serta mengevaluasi kesiapan metadata FAIR (selaras FOOPS!) pada `casto.ttl`.
     """
     g = Graph()
     g.parse(str(CORE_TTL_PATH), format="turtle")
@@ -553,7 +594,7 @@ def run_structural_oops_and_fair_audit() -> dict:
     skos_broad = sum(1 for _ in g.triples((None, SKOS.broadMatch, None)))
     skos_total = skos_exact + skos_close + skos_broad
 
-    # Taxonomy depth & branching factor
+    # Perhitungan kedalaman taksonomi & branching factor hierarki kelas
     parents: dict[URIRef, list[URIRef]] = {}
     children: dict[URIRef, list[URIRef]] = {}
     for c in classes:
@@ -566,9 +607,10 @@ def run_structural_oops_and_fair_audit() -> dict:
             children.setdefault(sup, []).append(c)
 
     def depth_of(c: URIRef, seen=None) -> int:
+        """Menghitung kedalaman taksonomi kelas `c` dari akar `owl:Thing` (kedalaman 1)."""
         seen = seen or set()
         if not parents.get(c):
-            return 1  # direct child of owl:Thing
+            return 1  # anak langsung dari owl:Thing
         return 1 + max(depth_of(p, seen | {c}) for p in parents[c] if p not in seen)
 
     depths = [depth_of(c) for c in classes]
@@ -576,7 +618,7 @@ def run_structural_oops_and_fair_audit() -> dict:
     branching_factors = [len(children[c]) for c in internal_nodes]
     subclass_rel_count = sum(len(v) for v in parents.values())
 
-    # Standard OntoQA / OntoMetrics ratios
+    # Rasio standar OntoQA / OntoMetrics (kekayaan relasi, atribut, dan pewarisan)
     relationship_richness = round(
         len(obj_props) / (len(obj_props) + subclass_rel_count), 3
     )
@@ -592,8 +634,8 @@ def run_structural_oops_and_fair_audit() -> dict:
     )
     annotation_richness = round(total_annotations / total_schema_entities, 2)
 
-    # Pitfall checks (OOPS!-aligned)
-    # P08: Missing bilingual annotations
+    # Pemindaian pitfall struktural selaras taksonomi OOPS!
+    # P08: Anotasi dwibahasa wajib yang hilang (label @en/@id, prefLabel, comment, description)
     missing_annotations = []
     for ent in classes + obj_props + data_props:
         labels_en = [l for l in g.objects(ent, RDFS.label) if getattr(l, "language", None) == "en"]
@@ -603,21 +645,21 @@ def run_structural_oops_and_fair_audit() -> dict:
         if not (labels_en and labels_id and has_pref and has_desc):
             missing_annotations.append(local_name(ent))
 
-    # P11: Missing domain or range
+    # P11: Properti yang tidak memiliki rdfs:domain atau rdfs:range eksplisit
     missing_domain_range = [
         local_name(p)
         for p in obj_props + data_props
         if not ((p, RDFS.domain, None) in g and (p, RDFS.range, None) in g)
     ]
 
-    # P13: Inverse relationships not explicitly declared (informational / triaged)
+    # P13: Properti tanpa invers eksplisit (bersifat informasional; dinilai per kasus)
     no_inverse_props = [local_name(p) for p in obj_props if p not in inverse_props]
 
-    # P22: Naming conventions
+    # P22: Ketidakkonsistenan konvensi penamaan (UpperCamelCase kelas, lowerCamelCase properti)
     bad_class_names = [local_name(c) for c in classes if not re.match(r"^[A-Z][A-Za-z0-9]+$", local_name(c))]
     bad_prop_names = [local_name(p) for p in obj_props + data_props if not re.match(r"^[a-z][A-Za-z0-9]+$", local_name(p))]
 
-    # P04: Unconnected classes
+    # P04: Kelas terisolasi (tidak terhubung lewat subClassOf, equivalentClass, domain/range, maupun rdf:type)
     unconnected_classes = []
     for c in classes:
         connected = (
@@ -631,15 +673,16 @@ def run_structural_oops_and_fair_audit() -> dict:
         if not connected:
             unconnected_classes.append(local_name(c))
 
-    # P36: URI contains file extension
+    # P36: URI entitas mengandung ekstensi berkas (.owl, .rdf, .ttl, .xml)
     uri_with_ext = [
         local_name(e)
         for e in classes + obj_props + data_props + indivs
         if re.search(r"\.(owl|rdf|ttl|xml)$", str(e), re.IGNORECASE)
     ]
 
-    # P06: Cycles in class hierarchy
+    # P06: Siklus pada hierarki kelas (DAG verification)
     def has_cycle(node: URIRef, visiting: set) -> bool:
+        """Mendeteksi siklus pewarisan `rdfs:subClassOf` secara rekursif (DFS)."""
         for p in parents.get(node, []):
             if p in visiting or has_cycle(p, visiting | {p}):
                 return True
@@ -717,7 +760,7 @@ def run_structural_oops_and_fair_audit() -> dict:
         },
     ]
 
-    # FAIR / FOOPS!-aligned metadata readiness checklist
+    # Daftar periksa kesiapan metadata FAIR (selaras indikator FOOPS!)
     onto_node = next(iter(g.subjects(RDF.type, OWL.Ontology)), None)
     fair_checks = {
         "persistent_purl_iri": BASE_IRI.startswith("https://purl.org/"),
@@ -772,7 +815,10 @@ def run_structural_oops_and_fair_audit() -> dict:
 
 
 def write_markdown_report(results: dict, out_path: Path) -> None:
-    """Write a clear, structured Markdown Verification Report aligned with CASTO docs."""
+    """
+    Menyusun dan menulis laporan verifikasi resmi berformat Markdown
+    (`01-verification-report.md`) dari kamus hasil evaluasi `results`.
+    """
     rt = results["syntax_roundtrip"]
     prof = results["owl2_dl_profile"]
     h = results["hermit_core"]
@@ -940,6 +986,7 @@ def write_markdown_report(results: dict, out_path: Path) -> None:
 
 
 def main():
+    """Menjalankan 6 tahap verifikasi ontologi CASTO serta menyimpan output JSON & Markdown."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     print("[1/6] Running Syntax, Well-Formedness, & Round-Trip Verification (KNF-05 / T-01)...")
