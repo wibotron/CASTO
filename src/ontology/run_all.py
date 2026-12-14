@@ -1,13 +1,17 @@
 """
-STCO — End-to-End Stage 1 Ontology Pipeline Runner
-===================================================
+CASTO — End-to-End Stage 1 Ontology Pipeline Runner
+====================================================
 Executes the full reproducible Stage 1 ontology engineering workflow:
-  1. Build core OWL 2 DL ontology        -> artifacts/stco.owl & stco.ttl
-  2. Inject 20 DL-Safe SWRL clauses &    -> artifacts/stco-with-rules.{owl,ttl}
-     materialize via Pellet                 artifacts/stco-inferred.{owl,ttl}
-  3. Run Verification Suite              -> HermiT + Pellet + 5 Negative Tests + OOPS! Audit
-  4. Run Validation Suite                -> 18 SPARQL CQs + pySHACL Validation
-  5. (Optional --with-pdfs) Build PDFs   -> docs/03-reports/*.pdf
+  1. Build core OWL 2 DL ontology        -> artifacts/casto.owl & casto.ttl
+  2. Export casto_rules.swrl, inject     -> artifacts/casto-with-rules.{owl,ttl}
+     22 DL-Safe SWRL clauses, run Pellet    artifacts/casto-inferred.{owl,ttl}
+     + 2 CWA SPARQL CONSTRUCT passes
+  3. Run Verification Suite              -> Round-trip, OWL 2 DL profile, HermiT,
+                                            Pellet, 6 Negative Tests, KNF-01/07,
+                                            OOPS! Pitfalls, Structural Metrics, FAIR
+  4. Run CQ, SHACL & Proxy Validation    -> 17 SPARQL CQs, Violation Queries,
+                                            pySHACL (+2 Neg), Gold-Standard, Proxy
+  5. (Optional --with-pdfs) Build PDFs   -> docs/03-reports/*-CASTO.pdf
 
 Usage:
   python src/ontology/run_all.py
@@ -20,12 +24,17 @@ import sys
 from pathlib import Path
 
 ONTOLOGY_DIR = Path(__file__).resolve().parent
+if str(ONTOLOGY_DIR) not in sys.path:
+    sys.path.insert(0, str(ONTOLOGY_DIR))
+
+from config import ONTOLOGY_ACRONYM
 
 
 def run_step(title: str, script_path: Path) -> None:
-    print("\n" + "=" * 72)
+    """Execute one pipeline stage as a subprocess and abort immediately on failure."""
+    print("\n" + "=" * 76)
     print(f"STEP: {title}")
-    print("=" * 72)
+    print("=" * 76)
     res = subprocess.run([sys.executable, str(script_path)], check=False)
     if res.returncode != 0:
         print(f"[ERROR] Step failed with exit code {res.returncode}: {script_path}")
@@ -33,7 +42,9 @@ def run_step(title: str, script_path: Path) -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run end-to-end STCO Stage 1 ontology pipeline.")
+    parser = argparse.ArgumentParser(
+        description=f"Run end-to-end {ONTOLOGY_ACRONYM} Stage 1 ontology pipeline."
+    )
     parser.add_argument(
         "--with-pdfs",
         action="store_true",
@@ -41,21 +52,33 @@ def main():
     )
     args = parser.parse_args()
 
-    run_step("1. Build Core OWL 2 DL Ontology (RDF/XML & Turtle)", ONTOLOGY_DIR / "build_ontology.py")
-    run_step("2. Inject DL-Safe SWRL Rules & Materialize via Pellet", ONTOLOGY_DIR / "rules" / "apply_rules.py")
-    run_step("3. Verify Ontology (HermiT + Pellet + Negative Tests + OOPS! Audit)", ONTOLOGY_DIR / "evaluation" / "verify_ontology.py")
-    run_step("4. Validate Ontology (18 SPARQL CQs + SHACL Shapes)", ONTOLOGY_DIR / "evaluation" / "validate_ontology.py")
+    run_step(
+        f"1. Build Core {ONTOLOGY_ACRONYM} OWL 2 DL Ontology (RDF/XML & Turtle)",
+        ONTOLOGY_DIR / "build_ontology.py",
+    )
+    run_step(
+        "2. Export SWRL, Run Pellet (22 Clauses) & CWA Post-Reasoning Materialization",
+        ONTOLOGY_DIR / "rules" / "apply_rules.py",
+    )
+    run_step(
+        "3. Run Verification Suite (Round-Trip, Profile, HermiT, Pellet, 6 Neg Tests, KNF-01/07, OOPS!, FAIR)",
+        ONTOLOGY_DIR / "evaluation" / "verify_ontology.py",
+    )
+    run_step(
+        "4. Run CQ, SHACL & Empirical Validation Suite (17 CQs, SHACL+T-08, Gold-Standard, Task Proxy)",
+        ONTOLOGY_DIR / "evaluation" / "validate_ontology.py",
+    )
 
     if args.with_pdfs:
         pdf_script = ONTOLOGY_DIR / "generate_reports.py"
         if pdf_script.exists():
-            run_step("5. Generate Official Stage 1 PDF Deliverables", pdf_script)
+            run_step(f"5. Generate Official {ONTOLOGY_ACRONYM} Stage 1 PDF Deliverables", pdf_script)
         else:
             print(f"[WARN] PDF generator not found at {pdf_script}")
 
-    print("\n" + "=" * 72)
-    print("ALL STCO STAGE 1 PIPELINE STEPS COMPLETED SUCCESSFULLY!")
-    print("=" * 72)
+    print("\n" + "=" * 76)
+    print(f"ALL {ONTOLOGY_ACRONYM} STAGE 1 PIPELINE STEPS COMPLETED SUCCESSFULLY!")
+    print("=" * 76)
 
 
 if __name__ == "__main__":
