@@ -1,12 +1,71 @@
 {
-  "timestamp": "2026-12-08 00:02:40",
+  "timestamp": "2026-12-14 09:48:37",
+  "ontology": "CASTO",
+  "version": "1.0.0",
   "overall_pass": true,
+  "syntax_roundtrip": {
+    "all_passed": true,
+    "artifacts": [
+      {
+        "artifact": "core",
+        "owl_file": "src/ontology/artifacts/casto.owl",
+        "ttl_file": "src/ontology/artifacts/casto.ttl",
+        "parse_ok": true,
+        "parse_error": null,
+        "invalid_numeric_node_ids": 0,
+        "owl_triples": 4184,
+        "ttl_triples": 4184,
+        "ground_triples_equal": true,
+        "bnode_signature_equal": true,
+        "status": "PASS"
+      },
+      {
+        "artifact": "with_rules",
+        "owl_file": "src/ontology/artifacts/casto-with-rules.owl",
+        "ttl_file": "src/ontology/artifacts/casto-with-rules.ttl",
+        "parse_ok": true,
+        "parse_error": null,
+        "invalid_numeric_node_ids": 0,
+        "owl_triples": 5226,
+        "ttl_triples": 5226,
+        "ground_triples_equal": true,
+        "bnode_signature_equal": true,
+        "status": "PASS"
+      },
+      {
+        "artifact": "inferred",
+        "owl_file": "src/ontology/artifacts/casto-inferred.owl",
+        "ttl_file": "src/ontology/artifacts/casto-inferred.ttl",
+        "parse_ok": true,
+        "parse_error": null,
+        "invalid_numeric_node_ids": 0,
+        "owl_triples": 7323,
+        "ttl_triples": 7323,
+        "ground_triples_equal": true,
+        "bnode_signature_equal": true,
+        "status": "PASS"
+      }
+    ]
+  },
+  "owl2_dl_profile": {
+    "target_profile": "OWL 2 DL (SROIQ(D))",
+    "owl_imports_count": 0,
+    "non_simple_object_properties": [
+      "hasContraindicatedExercise",
+      "sessionContainsExerciseType",
+      "targetsBodyRegion"
+    ],
+    "property_disjointness_checked": true,
+    "has_version_iri": true,
+    "violations": [],
+    "status": "PASS"
+  },
   "hermit_core": {
     "reasoner": "HermiT (OWL 2 DL)",
-    "target_artifact": "src/ontology/artifacts/stco.owl",
+    "target_artifact": "src/ontology/artifacts/casto.owl",
     "consistent": true,
     "unsatisfiable_classes": [],
-    "elapsed_sec": 3.09,
+    "elapsed_sec": 3.672,
     "error": null,
     "defined_class_realizations": {
       "StrengthExercise": {
@@ -59,7 +118,7 @@
           "Ex_StandardPushUp"
         ]
       },
-      "WeightedStrengthExercise": {
+      "EquipmentAssistedStrengthExercise": {
         "count": 20,
         "instances": [
           "Ex_BarbellBackSquat",
@@ -324,33 +383,36 @@
     }
   },
   "pellet_full": {
-    "reasoner": "Pellet 2.3.1 (OWL 2 DL + DL-Safe SWRL)",
-    "target_artifact": "src/ontology/artifacts/stco-with-rules.owl",
+    "reasoner": "Pellet 2.3.1 (OWL 2 DL + DL-Safe SWRL) + CWA SPARQL CONSTRUCT",
+    "target_artifact": "src/ontology/artifacts/casto-with-rules.owl",
     "consistent": true,
     "unsatisfiable_classes": [],
-    "elapsed_sec": 56.964,
+    "elapsed_sec": 34.169,
     "error": null,
-    "swrl_rule_clauses": 20,
-    "triples_core": 4092,
-    "triples_with_rules": 5046,
-    "triples_inferred": 6961,
-    "newly_inferred_triples": 1915,
+    "conceptual_swrl_rules": 14,
+    "swrl_rule_clauses": 22,
+    "cwa_post_reasoning_rules": 2,
+    "triples_core": 4184,
+    "triples_with_rules": 5226,
+    "triples_inferred": 7323,
+    "newly_inferred_triples": 2097,
     "inferred_relation_counts": {
       "targetsBodyRegion": 31,
       "sessionContainsExerciseType": 7,
       "satisfiesSpatialDimensionsOf": 149,
-      "satisfiesEquipmentOf": 117,
+      "satisfiesEquipmentOf": 116,
       "satisfiesAcousticImpactOf": 149,
-      "isSpatiallyCompatibleWith": 108,
-      "isSpatiallyIncompatibleWith": 35,
+      "isSpatiallyCompatibleWith": 107,
+      "isSpatiallyIncompatibleWith": 73,
       "isPhysiologicallyCompatibleWith": 120,
       "isPhysiologicallyContraindicatedIn": 22,
       "isSuitableForContext": 94,
       "recommendsAdaptation": 12,
-      "hasContextualSubstitute": 17,
+      "hasContextualSubstitute": 26,
       "isSkillAppropriateFor": 94,
       "isContraindicatedForPractitioner": 13,
-      "isCandidateExerciseFor": 62
+      "isCandidateExerciseFor": 62,
+      "isRecommendedExerciseFor": 59
     },
     "all_inferred_relations_nonzero": true
   },
@@ -399,21 +461,72 @@
       "detected_contradiction": true,
       "status": "PASS",
       "detail": "HermiT raised OwlReadyInconsistentOntologyError as expected."
+    },
+    {
+      "id": "NEG-06",
+      "title": "Pelanggaran DisjointObjectProperties Peran Otot (Synergist ⊓ Antagonist) [T-07]",
+      "description": "Menetapkan otot yang sama (Muscle_Hamstrings) sebagai targetsSynergistMuscle sekaligus targetsAntagonistMuscle pada Ex_BodyweightSquat.",
+      "expected": "INCONSISTENT / UNSATISFIABLE",
+      "detected_contradiction": true,
+      "status": "PASS",
+      "detail": "HermiT raised OwlReadyInconsistentOntologyError as expected."
     }
   ],
+  "soc_verification": {
+    "knf01_neutrality": {
+      "violations_count": 0,
+      "violations": [],
+      "status": "PASS"
+    },
+    "knf07_modularity_experiment": {
+      "test_context": "Ctx_Studio_ClinicalDryFast_Test (Env_StudioApartment_Test 2.2 m2 + Phys_DryFast_ClinicalTest 4h to rehydration)",
+      "core_tbox_rbox_axioms_changed": 0,
+      "pellet_consistent": true,
+      "auto_classified_env": [
+        "ConstrainedIndoorEnvironment"
+      ],
+      "auto_classified_phys": [
+        "DryFastingDaytimeContext"
+      ],
+      "auto_classified_ctx": [
+        "DualConstraintTrainingContext"
+      ],
+      "auto_inferred_suitable_exercises": 12,
+      "auto_inferred_adaptations": [
+        "Adapt_AvoidHighSweatMiddayWindow",
+        "Adapt_CapRPEAt7",
+        "Adapt_ControlledTempoLowNoise",
+        "Adapt_ExtendRestInterval120s",
+        "Adapt_ReduceVolume30Pct"
+      ],
+      "status": "PASS"
+    }
+  },
   "structural_audit": {
     "metrics": {
       "total_classes": 59,
       "defined_classes": 21,
       "primitive_classes": 38,
-      "object_properties": 54,
-      "object_properties_with_inverse": 18,
+      "max_taxonomy_depth": 4,
+      "avg_taxonomy_depth": 2.42,
+      "avg_branching_factor": 3.25,
+      "object_properties": 56,
+      "object_properties_with_inverse": 20,
+      "inverse_pairs": 10,
       "property_chain_axioms": 3,
-      "datatype_properties": 25,
+      "datatype_properties": 26,
       "named_individuals": 146,
-      "all_disjoint_axioms": 7,
-      "all_different_axioms": 17,
-      "skos_external_alignments": 84
+      "all_disjoint_class_axioms": 7,
+      "all_disjoint_property_axioms": 1,
+      "all_different_axioms": 22,
+      "skos_exact_matches": 22,
+      "skos_close_matches": 59,
+      "skos_broad_matches": 3,
+      "skos_external_alignments": 84,
+      "relationship_richness": 0.519,
+      "attribute_richness": 0.441,
+      "inheritance_richness": 0.881,
+      "annotation_richness": 6.0
     },
     "pitfalls": [
       {
@@ -422,14 +535,25 @@
         "severity": "Minor",
         "findings_count": 0,
         "findings": [],
+        "decision": "Nihil — seluruh 59 kelas terhubung dalam 7 modul.",
+        "status": "PASS"
+      },
+      {
+        "code": "P06",
+        "name": "Including cycles in a class hierarchy",
+        "severity": "Critical",
+        "findings_count": 0,
+        "findings": [],
+        "decision": "Nihil — hierarki subClassOf merupakan DAG asiklik murni.",
         "status": "PASS"
       },
       {
         "code": "P08",
-        "name": "Missing annotations (rdfs:label, skos:prefLabel, description)",
+        "name": "Missing annotations (rdfs:label @en/@id, skos:prefLabel, schema:description)",
         "severity": "Minor",
         "findings_count": 0,
         "findings": [],
+        "decision": "Nihil — 100% kelas dan properti beranotasi dwibahasa lengkap.",
         "status": "PASS"
       },
       {
@@ -438,6 +562,53 @@
         "severity": "Important",
         "findings_count": 0,
         "findings": [],
+        "decision": "Nihil — 100% properti objek dan data memiliki domain dan range eksplisit.",
+        "status": "PASS"
+      },
+      {
+        "code": "P13",
+        "name": "Inverse relationships not explicitly declared",
+        "severity": "Minor",
+        "findings_count": 36,
+        "findings": [
+          "affectsAnatomicalJoint",
+          "designedForContext",
+          "hasAvailableEquipment",
+          "hasDifficultyLevel",
+          "hasExperienceLevel",
+          "hasHydrationRisk",
+          "hasImpactLevel",
+          "hasInjuryCondition",
+          "hasIntendedOutcome",
+          "hasMetabolicDemand",
+          "hasModality",
+          "hasMovementComplexity",
+          "hasMovementPattern",
+          "hasMuscleAction",
+          "hasNoiseLevel",
+          "hasPhysiologicalContext",
+          "hasPrescribedExercise",
+          "hasSpatialContext",
+          "hasTrainingGoal",
+          "isPhysiologicallyCompatibleWith",
+          "isPhysiologicallyContraindicatedIn",
+          "isSkillAppropriateFor",
+          "isSpatiallyCompatibleWith",
+          "isSpatiallyIncompatibleWith",
+          "operatesInContext",
+          "prescribesExerciseType",
+          "recommendsAdaptation",
+          "satisfiesAcousticImpactOf",
+          "satisfiesEquipmentOf",
+          "satisfiesSpatialDimensionsOf",
+          "sessionContainsExerciseType",
+          "supportsTrainingGoal",
+          "targetsAntagonistMuscle",
+          "targetsBodyRegion",
+          "targetsPrimaryMuscle",
+          "targetsSynergistMuscle"
+        ],
+        "decision": "Diterima secara sadar (justified exception): 10 pasang properti navigasi dua arah memiliki owl:inverseOf; properti fungsional satu-arah (atribut biomekanika/konteks dan relasi antara SWRL) sengaja tanpa invers untuk mencegah ledakan tripel redundan.",
         "status": "PASS"
       },
       {
@@ -446,6 +617,7 @@
         "severity": "Minor",
         "findings_count": 0,
         "findings": [],
+        "decision": "Nihil — seluruh pengenal mengikuti konvensi penamaan seragam.",
         "status": "PASS"
       },
       {
@@ -454,9 +626,27 @@
         "severity": "Minor",
         "findings_count": 0,
         "findings": [],
+        "decision": "Nihil — IRI memakai skema persisten PURL tanpa ekstensi berkas.",
         "status": "PASS"
       }
     ],
-    "all_pitfalls_passed": true
+    "all_pitfalls_passed": true,
+    "fair_readiness": {
+      "checks": {
+        "persistent_purl_iri": true,
+        "has_version_iri": true,
+        "has_dcterms_title": true,
+        "has_dcterms_creator": true,
+        "has_dcterms_license": true,
+        "has_dcterms_created": true,
+        "bilingual_labels_100pct": true,
+        "standard_w3c_serializations": true,
+        "external_skos_alignments": true,
+        "controlled_soft_reuse_no_imports": true
+      },
+      "passed_count": 10,
+      "total_checks": 10,
+      "score_pct": 100.0
+    }
   }
 }

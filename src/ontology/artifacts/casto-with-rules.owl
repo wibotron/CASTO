@@ -3,20 +3,21 @@
          xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
          xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
          xmlns:owl="http://www.w3.org/2002/07/owl#"
-         xml:base="https://purl.org/stco/ontology"
-         xmlns="https://purl.org/stco/ontology#"
+         xml:base="https://purl.org/casto/ontology"
+         xmlns="https://purl.org/casto/ontology#"
          xmlns:swrl="http://www.w3.org/2003/11/swrl#"
          xmlns:term="http://purl.org/dc/terms/"
          xmlns:core="http://www.w3.org/2004/02/skos/core#"
          xmlns:sche="https://schema.org/">
 
-<owl:Ontology rdf:about="https://purl.org/stco/ontology">
-  <term:title xml:lang="en">Strength Training Context-Aware Ontology (STCO)</term:title>
-  <term:title xml:lang="id">Ontologi Latihan Kekuatan Sadar-Konteks (STCO)</term:title>
-  <rdfs:comment xml:lang="id">Ontologi OWL 2 DL domain latihan kekuatan yang dirancang secara general dengan lapisan konteks modular (spasial-akustik-peralatan dan fisiologis-temporal) untuk mendukung penalaran adaptif pada kondisi normal maupun lingkungan terbatas (seperti kamar kos) dan kondisi puasa kering (seperti siang hari bulan Ramadan).</rdfs:comment>
-  <term:creator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Tim Pengembang Ontologi KRR — STCO</term:creator>
+<owl:Ontology rdf:about="https://purl.org/casto/ontology">
+  <term:title xml:lang="en">Context-Aware Strength Training Ontology (CASTO)</term:title>
+  <term:title xml:lang="id">Ontologi Latihan Kekuatan Peka Konteks (CASTO)</term:title>
+  <rdfs:comment xml:lang="id">Ontologi OWL 2 DL domain latihan kekuatan yang dirancang secara umum dengan lapisan konteks modular (spasial-akustik-peralatan dan fisiologis-temporal) untuk mendukung penalaran adaptif pada kondisi normal maupun lingkungan terbatas (seperti kamar indekos) dan kondisi puasa kering (seperti siang hari bulan Ramadan).</rdfs:comment>
+  <term:creator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Tim Pengembang Ontologi KRR — CASTO</term:creator>
   <term:license rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://creativecommons.org/licenses/by/4.0/</term:license>
   <term:created rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2026-12-07</term:created>
+  <owl:versionIRI rdf:resource="https://purl.org/casto/ontology/1.0.0"/>
 </owl:Ontology>
 
 <owl:ObjectProperty rdf:about="#targetsMuscle">
@@ -402,8 +403,8 @@
   <rdfs:label xml:lang="id">tidak kompatibel secara spasial dengan</rdfs:label>
   <core:prefLabel xml:lang="en">is spatially incompatible with</core:prefLabel>
   <core:prefLabel xml:lang="id">tidak kompatibel secara spasial dengan</core:prefLabel>
-  <rdfs:comment xml:lang="id">Dinferensikan via SWRL R6/R6b bila melampaui dimensi atau batas akustik/benturan ruang.</rdfs:comment>
-  <sche:description xml:lang="id">Dinferensikan via SWRL R6/R6b bila melampaui dimensi atau batas akustik/benturan ruang.</sche:description>
+  <rdfs:comment xml:lang="id">Diinferensikan via SWRL R6a–R6d (luas, benturan, plafon, kebisingan) serta pascapenalaran CWA untuk ketidaktersediaan peralatan.</rdfs:comment>
+  <sche:description xml:lang="id">Diinferensikan via SWRL R6a–R6d (luas, benturan, plafon, kebisingan) serta pascapenalaran CWA untuk ketidaktersediaan peralatan.</sche:description>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#isPhysiologicallyCompatibleWith">
@@ -592,8 +593,8 @@
   <rdfs:label xml:lang="id">merupakan latihan kandidat bagi</rdfs:label>
   <core:prefLabel xml:lang="en">is candidate exercise for</core:prefLabel>
   <core:prefLabel xml:lang="id">merupakan latihan kandidat bagi</core:prefLabel>
-  <rdfs:comment xml:lang="id">Dinferensikan via SWRL R14 untuk konsumsi sistem rekomendasi Tahap 2.</rdfs:comment>
-  <sche:description xml:lang="id">Dinferensikan via SWRL R14 untuk konsumsi sistem rekomendasi Tahap 2.</sche:description>
+  <rdfs:comment xml:lang="id">Diinferensikan via SWRL R14 (kandidat mentah OWA berdasarkan tujuan, kelayakan konteks, dan kemahiran sebelum penyaringan cedera).</rdfs:comment>
+  <sche:description xml:lang="id">Diinferensikan via SWRL R14 (kandidat mentah OWA berdasarkan tujuan, kelayakan konteks, dan kemahiran sebelum penyaringan cedera).</sche:description>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasCandidateExercise">
@@ -604,8 +605,32 @@
   <rdfs:label xml:lang="id">memiliki latihan kandidat</rdfs:label>
   <core:prefLabel xml:lang="en">has candidate exercise</core:prefLabel>
   <core:prefLabel xml:lang="id">memiliki latihan kandidat</core:prefLabel>
-  <rdfs:comment xml:lang="id">Relasi invers dari isCandidateExerciseFor.</rdfs:comment>
-  <sche:description xml:lang="id">Relasi invers dari isCandidateExerciseFor.</sche:description>
+  <rdfs:comment xml:lang="id">Relasi invers dari isCandidateExerciseFor (kandidat mentah OWA).</rdfs:comment>
+  <sche:description xml:lang="id">Relasi invers dari isCandidateExerciseFor (kandidat mentah OWA).</sche:description>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#isRecommendedExerciseFor">
+  <rdfs:domain rdf:resource="#ExerciseType"/>
+  <rdfs:range rdf:resource="#Practitioner"/>
+  <owl:inverseOf rdf:resource="#hasRecommendedExercise"/>
+  <rdfs:label xml:lang="en">is recommended exercise for</rdfs:label>
+  <rdfs:label xml:lang="id">merupakan latihan direkomendasikan bagi</rdfs:label>
+  <core:prefLabel xml:lang="en">is recommended exercise for</core:prefLabel>
+  <core:prefLabel xml:lang="id">merupakan latihan direkomendasikan bagi</core:prefLabel>
+  <rdfs:comment xml:lang="id">Dimaterialisasi pascapenalaran (CWA SPARQL CONSTRUCT): latihan kandidat yang telah disaring dari seluruh kontraindikasi cedera untuk konsumsi langsung sistem rekomendasi Tahap 2.</rdfs:comment>
+  <sche:description xml:lang="id">Dimaterialisasi pascapenalaran (CWA SPARQL CONSTRUCT): latihan kandidat yang telah disaring dari seluruh kontraindikasi cedera untuk konsumsi langsung sistem rekomendasi Tahap 2.</sche:description>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasRecommendedExercise">
+  <rdfs:domain rdf:resource="#Practitioner"/>
+  <rdfs:range rdf:resource="#ExerciseType"/>
+  <owl:inverseOf rdf:resource="#isRecommendedExerciseFor"/>
+  <rdfs:label xml:lang="en">has recommended exercise</rdfs:label>
+  <rdfs:label xml:lang="id">memiliki latihan direkomendasikan</rdfs:label>
+  <core:prefLabel xml:lang="en">has recommended exercise</core:prefLabel>
+  <core:prefLabel xml:lang="id">memiliki latihan direkomendasikan</core:prefLabel>
+  <rdfs:comment xml:lang="id">Relasi invers dari isRecommendedExerciseFor (rekomendasi aman tersaring untuk Tahap 2).</rdfs:comment>
+  <sche:description xml:lang="id">Relasi invers dari isRecommendedExerciseFor (rekomendasi aman tersaring untuk Tahap 2).</sche:description>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#hasTrainingSession">
@@ -961,8 +986,20 @@
   <rdfs:label xml:lang="id">tempo gerakan diresepkan</rdfs:label>
   <core:prefLabel xml:lang="en">prescribed tempo</core:prefLabel>
   <core:prefLabel xml:lang="id">tempo gerakan diresepkan</core:prefLabel>
-  <rdfs:comment xml:lang="id">Notasi tempo eksentrik-jeda-konsentrik-jeda (mis. 3-1-1-0).</rdfs:comment>
-  <sche:description xml:lang="id">Notasi tempo eksentrik-jeda-konsentrik-jeda (mis. 3-1-1-0).</sche:description>
+  <rdfs:comment xml:lang="id">Notasi tempo eksentrik-jeda-konsentrik-jeda (mis. 3-1-1-0) atau 'isometric' untuk kontraksi statis.</rdfs:comment>
+  <sche:description xml:lang="id">Notasi tempo eksentrik-jeda-konsentrik-jeda (mis. 3-1-1-0) atau 'isometric' untuk kontraksi statis.</sche:description>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#prescribedHoldDurationSec">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#ExercisePrescription"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  <rdfs:label xml:lang="en">prescribed isometric hold duration (sec)</rdfs:label>
+  <rdfs:label xml:lang="id">durasi tahan isometrik (detik)</rdfs:label>
+  <core:prefLabel xml:lang="en">prescribed isometric hold duration (sec)</core:prefLabel>
+  <core:prefLabel xml:lang="id">durasi tahan isometrik (detik)</core:prefLabel>
+  <rdfs:comment xml:lang="id">Durasi penahanan kontraksi statis dalam detik untuk preskripsi latihan isometrik.</rdfs:comment>
+  <sche:description xml:lang="id">Durasi penahanan kontraksi statis dalam detik untuk preskripsi latihan isometrik.</sche:description>
 </owl:DatatypeProperty>
 
 <owl:DatatypeProperty rdf:about="#hasSessionDurationMin">
@@ -1027,7 +1064,7 @@
 
 <owl:Class rdf:about="#BodyweightStrengthExercise">
   <rdfs:subClassOf rdf:resource="#StrengthExercise"/>
-  <owl:disjointWith rdf:resource="#WeightedStrengthExercise"/>
+  <owl:disjointWith rdf:resource="#EquipmentAssistedStrengthExercise"/>
   <owl:equivalentClass>
     <owl:Class>
       <owl:intersectionOf rdf:parseType="Collection">
@@ -1048,7 +1085,7 @@
   <core:closeMatch rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://purl.obolibrary.org/obo/EXMO_0000207</core:closeMatch>
 </owl:Class>
 
-<owl:Class rdf:about="#WeightedStrengthExercise">
+<owl:Class rdf:about="#EquipmentAssistedStrengthExercise">
   <rdfs:subClassOf rdf:resource="#StrengthExercise"/>
   <owl:equivalentClass>
     <owl:Class>
@@ -1065,8 +1102,8 @@
   <rdfs:label xml:lang="id">Latihan Kekuatan Menggunakan Alat</rdfs:label>
   <core:prefLabel xml:lang="en">Equipment-Assisted Strength Exercise</core:prefLabel>
   <core:prefLabel xml:lang="id">Latihan Kekuatan Menggunakan Alat</core:prefLabel>
-  <rdfs:comment xml:lang="id">Kelas terdefinisi bagi latihan kekuatan yang memerlukan peralatan eksternal.</rdfs:comment>
-  <sche:description xml:lang="id">Kelas terdefinisi bagi latihan kekuatan yang memerlukan peralatan eksternal.</sche:description>
+  <rdfs:comment xml:lang="id">Kelas terdefinisi bagi latihan kekuatan yang memerlukan peralatan eksternal (beban, pita resistensi, mesin, maupun alat bantu berat badan).</rdfs:comment>
+  <sche:description xml:lang="id">Kelas terdefinisi bagi latihan kekuatan yang memerlukan peralatan eksternal (beban, pita resistensi, mesin, maupun alat bantu berat badan).</sche:description>
 </owl:Class>
 
 <owl:Class rdf:about="#CompoundStrengthExercise">
@@ -2394,7 +2431,7 @@
   <core:prefLabel xml:lang="id">Deltoid Anterior (Bahu Depan)</core:prefLabel>
   <rdfs:comment xml:lang="id">Kelompok otot rangka Anterior Deltoid pada regio Region_UpperBody.</rdfs:comment>
   <sche:description xml:lang="id">Kelompok otot rangka Anterior Deltoid pada regio Region_UpperBody.</sche:description>
-  <core:exactMatch rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447</core:exactMatch>
+  <core:broadMatch rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447</core:broadMatch>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Muscle_LateralDeltoid">
@@ -2406,7 +2443,7 @@
   <core:prefLabel xml:lang="id">Deltoid Lateral (Bahu Samping)</core:prefLabel>
   <rdfs:comment xml:lang="id">Kelompok otot rangka Lateral Deltoid pada regio Region_UpperBody.</rdfs:comment>
   <sche:description xml:lang="id">Kelompok otot rangka Lateral Deltoid pada regio Region_UpperBody.</sche:description>
-  <core:exactMatch rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447</core:exactMatch>
+  <core:broadMatch rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447</core:broadMatch>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Muscle_PosteriorDeltoid">
@@ -2418,7 +2455,7 @@
   <core:prefLabel xml:lang="id">Deltoid Posterior (Bahu Belakang)</core:prefLabel>
   <rdfs:comment xml:lang="id">Kelompok otot rangka Posterior Deltoid pada regio Region_UpperBody.</rdfs:comment>
   <sche:description xml:lang="id">Kelompok otot rangka Posterior Deltoid pada regio Region_UpperBody.</sche:description>
-  <core:exactMatch rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447</core:exactMatch>
+  <core:broadMatch rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447</core:broadMatch>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Muscle_TricepsBrachii">
@@ -2745,14 +2782,14 @@
   <core:closeMatch rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://purl.obolibrary.org/obo/EXMO_0000221</core:closeMatch>
 </owl:NamedIndividual>
 
-<owl:NamedIndividual rdf:about="#Equip_FlatWeightBench">
+<owl:NamedIndividual rdf:about="#Equip_BenchPressStation">
   <rdf:type rdf:resource="#BarbellSystemEquipment"/>
-  <rdfs:label xml:lang="en">Flat Weight Bench &amp; Barbell</rdfs:label>
-  <rdfs:label xml:lang="id">Bangku Beban Datar dan Barbel</rdfs:label>
-  <core:prefLabel xml:lang="en">Flat Weight Bench &amp; Barbell</core:prefLabel>
-  <core:prefLabel xml:lang="id">Bangku Beban Datar dan Barbel</core:prefLabel>
-  <rdfs:comment xml:lang="id">Bangku bench press standar gym dengan penyangga barbel.</rdfs:comment>
-  <sche:description xml:lang="id">Bangku bench press standar gym dengan penyangga barbel.</sche:description>
+  <rdfs:label xml:lang="en">Bench Press Station (Flat Bench, Barbell &amp; Rack)</rdfs:label>
+  <rdfs:label xml:lang="id">Stasiun Bench Press (Bangku Datar, Barbel, dan Rak)</rdfs:label>
+  <core:prefLabel xml:lang="en">Bench Press Station (Flat Bench, Barbell &amp; Rack)</core:prefLabel>
+  <core:prefLabel xml:lang="id">Stasiun Bench Press (Bangku Datar, Barbel, dan Rak)</core:prefLabel>
+  <rdfs:comment xml:lang="id">Stasiun bench press standar gym yang terdiri atas bangku datar, batang barbel, dan penyangga rak.</rdfs:comment>
+  <sche:description xml:lang="id">Stasiun bench press standar gym yang terdiri atas bangku datar, batang barbel, dan penyangga rak.</sche:description>
   <core:closeMatch rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://purl.obolibrary.org/obo/EXMO_0000222</core:closeMatch>
 </owl:NamedIndividual>
 
@@ -2865,7 +2902,7 @@
   <hasMuscleAction rdf:resource="#MuscleAction_Isotonic"/>
   <hasMovementComplexity rdf:resource="#Complexity_MultiJoint"/>
   <hasModality rdf:resource="#Modality_FreeWeight"/>
-  <requiresPrimaryEquipment rdf:resource="#Equip_FlatWeightBench"/>
+  <requiresPrimaryEquipment rdf:resource="#Equip_BenchPressStation"/>
   <hasDifficultyLevel rdf:resource="#Difficulty_Intermediate"/>
   <hasNoiseLevel rdf:resource="#Level_Moderate"/>
   <hasImpactLevel rdf:resource="#Level_Low"/>
@@ -3009,7 +3046,7 @@
   <hasHydrationRisk rdf:resource="#Level_Moderate"/>
   <targetsPrimaryMuscle rdf:resource="#Muscle_Quadriceps"/>
   <targetsSynergistMuscle rdf:resource="#Muscle_GluteusMaximus"/>
-  <targetsSynergistMuscle rdf:resource="#Muscle_Hamstrings"/>
+  <targetsSynergistMuscle rdf:resource="#Muscle_GastrocnemiusSoleus"/>
   <targetsAntagonistMuscle rdf:resource="#Muscle_Hamstrings"/>
   <placesHighStressOnJoint rdf:resource="#Joint_Knee"/>
   <supportsTrainingGoal rdf:resource="#Goal_MaximalStrength"/>
@@ -3244,7 +3281,8 @@
   <hasHydrationRisk rdf:resource="#Level_Low"/>
   <targetsPrimaryMuscle rdf:resource="#Muscle_Quadriceps"/>
   <targetsPrimaryMuscle rdf:resource="#Muscle_GluteusMaximus"/>
-  <targetsSynergistMuscle rdf:resource="#Muscle_Hamstrings"/>
+  <targetsSynergistMuscle rdf:resource="#Muscle_ErectorSpinae"/>
+  <targetsSynergistMuscle rdf:resource="#Muscle_GastrocnemiusSoleus"/>
   <targetsAntagonistMuscle rdf:resource="#Muscle_Hamstrings"/>
   <placesHighStressOnJoint rdf:resource="#Joint_Knee"/>
   <supportsTrainingGoal rdf:resource="#Goal_MuscularEndurance"/>
@@ -3375,7 +3413,8 @@
   <hasHydrationRisk rdf:resource="#Level_Moderate"/>
   <targetsPrimaryMuscle rdf:resource="#Muscle_Quadriceps"/>
   <targetsPrimaryMuscle rdf:resource="#Muscle_GluteusMaximus"/>
-  <targetsSynergistMuscle rdf:resource="#Muscle_Hamstrings"/>
+  <targetsSynergistMuscle rdf:resource="#Muscle_ErectorSpinae"/>
+  <targetsSynergistMuscle rdf:resource="#Muscle_GastrocnemiusSoleus"/>
   <targetsAntagonistMuscle rdf:resource="#Muscle_Hamstrings"/>
   <placesHighStressOnJoint rdf:resource="#Joint_Knee"/>
   <supportsTrainingGoal rdf:resource="#Goal_MuscleHypertrophy"/>
@@ -3795,17 +3834,17 @@
 
 <owl:NamedIndividual rdf:about="#Env_CommercialGym">
   <rdf:type rdf:resource="#IndoorEnvironment"/>
+  <hasAvailableEquipment rdf:resource="#Equip_ResistanceBand"/>
+  <hasAvailableEquipment rdf:resource="#Equip_BenchPressStation"/>
+  <hasAvailableEquipment rdf:resource="#Equip_SturdyChairOrBedEdge"/>
+  <hasAvailableEquipment rdf:resource="#Equip_LegPressMachine"/>
+  <hasAvailableEquipment rdf:resource="#Equip_BarbellAndRack"/>
+  <hasAvailableEquipment rdf:resource="#Equip_ExerciseMat"/>
+  <hasAvailableEquipment rdf:resource="#Equip_Kettlebell"/>
   <hasAvailableEquipment rdf:resource="#Equip_AdjustableDumbbell"/>
   <hasAvailableEquipment rdf:resource="#Equip_PlyometricBox"/>
   <hasAvailableEquipment rdf:resource="#Equip_DoorframePullUpBar"/>
   <hasAvailableEquipment rdf:resource="#Equip_CableMachine"/>
-  <hasAvailableEquipment rdf:resource="#Equip_ResistanceBand"/>
-  <hasAvailableEquipment rdf:resource="#Equip_FlatWeightBench"/>
-  <hasAvailableEquipment rdf:resource="#Equip_SturdyChairOrBedEdge"/>
-  <hasAvailableEquipment rdf:resource="#Equip_ExerciseMat"/>
-  <hasAvailableEquipment rdf:resource="#Equip_BarbellAndRack"/>
-  <hasAvailableEquipment rdf:resource="#Equip_LegPressMachine"/>
-  <hasAvailableEquipment rdf:resource="#Equip_Kettlebell"/>
   <rdfs:label xml:lang="en">Commercial Fitness Center</rdfs:label>
   <rdfs:label xml:lang="id">Pusat Kebugaran Komersial (Gym)</rdfs:label>
   <core:prefLabel xml:lang="en">Commercial Fitness Center</core:prefLabel>
@@ -3820,19 +3859,18 @@
 
 <owl:NamedIndividual rdf:about="#Env_HomeGymGarage">
   <rdf:type rdf:resource="#IndoorEnvironment"/>
-  <hasAvailableEquipment rdf:resource="#Equip_AdjustableDumbbell"/>
-  <hasAvailableEquipment rdf:resource="#Equip_FlatWeightBench"/>
-  <hasAvailableEquipment rdf:resource="#Equip_SturdyChairOrBedEdge"/>
-  <hasAvailableEquipment rdf:resource="#Equip_ExerciseMat"/>
-  <hasAvailableEquipment rdf:resource="#Equip_DoorframePullUpBar"/>
   <hasAvailableEquipment rdf:resource="#Equip_ResistanceBand"/>
+  <hasAvailableEquipment rdf:resource="#Equip_SturdyChairOrBedEdge"/>
+  <hasAvailableEquipment rdf:resource="#Equip_AdjustableDumbbell"/>
+  <hasAvailableEquipment rdf:resource="#Equip_DoorframePullUpBar"/>
+  <hasAvailableEquipment rdf:resource="#Equip_ExerciseMat"/>
   <hasAvailableEquipment rdf:resource="#Equip_Kettlebell"/>
   <rdfs:label xml:lang="en">Home Gym / Garage</rdfs:label>
   <rdfs:label xml:lang="id">Home Gym Menengah</rdfs:label>
   <core:prefLabel xml:lang="en">Home Gym / Garage</core:prefLabel>
   <core:prefLabel xml:lang="id">Home Gym Menengah</core:prefLabel>
-  <rdfs:comment xml:lang="id">Ruang latihan rumah ukuran sedang dengan peralatan bebas portabel dan bangku.</rdfs:comment>
-  <sche:description xml:lang="id">Ruang latihan rumah ukuran sedang dengan peralatan bebas portabel dan bangku.</sche:description>
+  <rdfs:comment xml:lang="id">Ruang latihan rumah ukuran sedang dengan peralatan bebas portabel tanpa stasiun barbel komersial.</rdfs:comment>
+  <sche:description xml:lang="id">Ruang latihan rumah ukuran sedang dengan peralatan bebas portabel tanpa stasiun barbel komersial.</sche:description>
   <usableFloorAreaSqm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">16.0</usableFloorAreaSqm>
   <ceilingHeightM rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">2.8</ceilingHeightM>
   <maxAllowedNoiseRank rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</maxAllowedNoiseRank>
@@ -3841,10 +3879,10 @@
 
 <owl:NamedIndividual rdf:about="#Env_BoardingRoom_Minimal">
   <rdf:type rdf:resource="#IndoorEnvironment"/>
-  <hasAvailableEquipment rdf:resource="#Equip_AdjustableDumbbell"/>
   <hasAvailableEquipment rdf:resource="#Equip_ResistanceBand"/>
-  <hasAvailableEquipment rdf:resource="#Equip_SturdyChairOrBedEdge"/>
   <hasAvailableEquipment rdf:resource="#Equip_ExerciseMat"/>
+  <hasAvailableEquipment rdf:resource="#Equip_AdjustableDumbbell"/>
+  <hasAvailableEquipment rdf:resource="#Equip_SturdyChairOrBedEdge"/>
   <rdfs:label xml:lang="en">Constrained Boarding Room (3x3m, Minimal Portable Gear)</rdfs:label>
   <rdfs:label xml:lang="id">Kamar Kos 3x3 m (Alat Portabel Minimal)</rdfs:label>
   <core:prefLabel xml:lang="en">Constrained Boarding Room (3x3m, Minimal Portable Gear)</core:prefLabel>
@@ -3859,8 +3897,8 @@
 
 <owl:NamedIndividual rdf:about="#Env_BoardingRoom_BodyweightOnly">
   <rdf:type rdf:resource="#IndoorEnvironment"/>
-  <hasAvailableEquipment rdf:resource="#Equip_SturdyChairOrBedEdge"/>
   <hasAvailableEquipment rdf:resource="#Equip_ExerciseMat"/>
+  <hasAvailableEquipment rdf:resource="#Equip_SturdyChairOrBedEdge"/>
   <rdfs:label xml:lang="en">Ultra-Compact Boarding Room (2.5x3m, Bodyweight Only)</rdfs:label>
   <rdfs:label xml:lang="id">Kamar Kos Sangat Sempit (Tanpa Alat Beban)</rdfs:label>
   <core:prefLabel xml:lang="en">Ultra-Compact Boarding Room (2.5x3m, Bodyweight Only)</core:prefLabel>
@@ -3890,8 +3928,8 @@
 
 <owl:NamedIndividual rdf:about="#Env_OutdoorCalisthenicsPark">
   <rdf:type rdf:resource="#OutdoorEnvironment"/>
-  <hasAvailableEquipment rdf:resource="#Equip_DoorframePullUpBar"/>
   <hasAvailableEquipment rdf:resource="#Equip_ResistanceBand"/>
+  <hasAvailableEquipment rdf:resource="#Equip_DoorframePullUpBar"/>
   <rdfs:label xml:lang="en">Outdoor Calisthenics Park</rdfs:label>
   <rdfs:label xml:lang="id">Taman Kalistenik Terbuka</rdfs:label>
   <core:prefLabel xml:lang="en">Outdoor Calisthenics Park</core:prefLabel>
@@ -4225,8 +4263,8 @@
   <rdf:type rdf:resource="#TrainingSession"/>
   <designedForContext rdf:resource="#Ctx_Gym_NormalFed"/>
   <hasPrescribedExercise rdf:resource="#Rx_Normal_Row"/>
-  <hasPrescribedExercise rdf:resource="#Rx_Normal_Bench"/>
   <hasPrescribedExercise rdf:resource="#Rx_Normal_Squat"/>
+  <hasPrescribedExercise rdf:resource="#Rx_Normal_Bench"/>
   <rdfs:label xml:lang="en">Normal Gym Session — Day A (Compound Focus)</rdfs:label>
   <rdfs:label xml:lang="id">Sesi Gym Normal — Hari A</rdfs:label>
   <core:prefLabel xml:lang="en">Normal Gym Session — Day A (Compound Focus)</core:prefLabel>
@@ -4302,10 +4340,10 @@
 <owl:NamedIndividual rdf:about="#Session_KosRamadan_MiddayA">
   <rdf:type rdf:resource="#TrainingSession"/>
   <designedForContext rdf:resource="#Ctx_BoardingRoom_RamadanMidday"/>
-  <hasPrescribedExercise rdf:resource="#Rx_KosRamadan_BandRow"/>
-  <hasPrescribedExercise rdf:resource="#Rx_KosRamadan_GluteBridge"/>
   <hasPrescribedExercise rdf:resource="#Rx_KosRamadan_DeadBug"/>
+  <hasPrescribedExercise rdf:resource="#Rx_KosRamadan_GluteBridge"/>
   <hasPrescribedExercise rdf:resource="#Rx_KosRamadan_FloorPress"/>
+  <hasPrescribedExercise rdf:resource="#Rx_KosRamadan_BandRow"/>
   <rdfs:label xml:lang="en">Boarding Room Ramadan Midday Maintenance Session</rdfs:label>
   <rdfs:label xml:lang="id">Sesi Pemeliharaan Kamar Kos — Siang Ramadan</rdfs:label>
   <core:prefLabel xml:lang="en">Boarding Room Ramadan Midday Maintenance Session</core:prefLabel>
@@ -4373,14 +4411,15 @@
   <rdfs:label xml:lang="id">Resep: Dead Bug Isometric Hold</rdfs:label>
   <core:prefLabel xml:lang="en">Prescription: Dead Bug Isometric Hold (2x30s)</core:prefLabel>
   <core:prefLabel xml:lang="id">Resep: Dead Bug Isometric Hold</core:prefLabel>
-  <rdfs:comment xml:lang="id">Resep FITT-VP untuk Ex_DeadBugCoreHold: 2 set x 1-1 rep @ RPE 5.5, istirahat 90 dtk, tempo isometric-30s.</rdfs:comment>
-  <sche:description xml:lang="id">Resep FITT-VP untuk Ex_DeadBugCoreHold: 2 set x 1-1 rep @ RPE 5.5, istirahat 90 dtk, tempo isometric-30s.</sche:description>
+  <rdfs:comment xml:lang="id">Resep FITT-VP untuk Ex_DeadBugCoreHold: 2 set x 1-1 rep @ RPE 5.0, istirahat 120 dtk, tempo isometric, tahan isometrik 30 dtk.</rdfs:comment>
+  <sche:description xml:lang="id">Resep FITT-VP untuk Ex_DeadBugCoreHold: 2 set x 1-1 rep @ RPE 5.0, istirahat 120 dtk, tempo isometric, tahan isometrik 30 dtk.</sche:description>
   <prescribedSets rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</prescribedSets>
   <prescribedRepsMin rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</prescribedRepsMin>
   <prescribedRepsMax rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</prescribedRepsMax>
-  <prescribedTargetRPE rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">5.5</prescribedTargetRPE>
-  <prescribedRestSec rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">90</prescribedRestSec>
-  <prescribedTempo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">isometric-30s</prescribedTempo>
+  <prescribedTargetRPE rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">5.0</prescribedTargetRPE>
+  <prescribedRestSec rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">120</prescribedRestSec>
+  <prescribedTempo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">isometric</prescribedTempo>
+  <prescribedHoldDurationSec rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">30</prescribedHoldDurationSec>
 </owl:NamedIndividual>
 
 <swrl:Variable rdf:about="urn:swrl#e"/>
@@ -5615,6 +5654,175 @@
             <rdf:Description>
               <rdf:first>
                 <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#hasNoiseLevel"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#e"/>
+                  <swrl:argument2 rdf:resource="urn:swrl#nl"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest>
+                <rdf:Description>
+                  <rdf:first>
+                    <swrl:DatavaluedPropertyAtom>
+                      <swrl:propertyPredicate rdf:resource="#hasSeverityRank"/>
+                      <swrl:argument1 rdf:resource="urn:swrl#nl"/>
+                      <swrl:argument2 rdf:resource="urn:swrl#eNoise"/>
+                    </swrl:DatavaluedPropertyAtom>
+                  </rdf:first>
+                  <rdf:rest>
+                    <rdf:Description>
+                      <rdf:first>
+                        <swrl:DatavaluedPropertyAtom>
+                          <swrl:propertyPredicate rdf:resource="#maxAllowedNoiseRank"/>
+                          <swrl:argument1 rdf:resource="urn:swrl#env"/>
+                          <swrl:argument2 rdf:resource="urn:swrl#maxNoise"/>
+                        </swrl:DatavaluedPropertyAtom>
+                      </rdf:first>
+                      <rdf:rest>
+                        <rdf:Description>
+                          <rdf:first>
+                            <swrl:BuiltinAtom>
+                              <swrl:builtin rdf:resource="http://www.w3.org/2003/11/swrlb#greaterThan"/>
+                              <swrl:arguments>
+                                <rdf:Description>
+                                  <rdf:first rdf:resource="urn:swrl#eNoise"/>
+                                  <rdf:rest>
+                                    <rdf:Description>
+                                      <rdf:first rdf:resource="urn:swrl#maxNoise"/>
+                                      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                    </rdf:Description>
+                                  </rdf:rest>
+                                </rdf:Description>
+                              </swrl:arguments>
+                            </swrl:BuiltinAtom>
+                          </rdf:first>
+                          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                        </rdf:Description>
+                      </rdf:rest>
+                    </rdf:Description>
+                  </rdf:rest>
+                </rdf:Description>
+              </rdf:rest>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#isSpatiallyIncompatibleWith"/>
+          <swrl:argument1 rdf:resource="urn:swrl#e"/>
+          <swrl:argument2 rdf:resource="urn:swrl#env"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">R6d_SpatialIncompatibility_NoiseOverflow</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#StrengthExercise"/>
+          <swrl:argument1 rdf:resource="urn:swrl#e"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:ClassAtom>
+              <swrl:classPredicate rdf:resource="#SpatialEnvironmentContext"/>
+              <swrl:argument1 rdf:resource="urn:swrl#env"/>
+            </swrl:ClassAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:DatavaluedPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#requiredCeilingClearanceM"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#e"/>
+                  <swrl:argument2 rdf:resource="urn:swrl#reqCeil"/>
+                </swrl:DatavaluedPropertyAtom>
+              </rdf:first>
+              <rdf:rest>
+                <rdf:Description>
+                  <rdf:first>
+                    <swrl:DatavaluedPropertyAtom>
+                      <swrl:propertyPredicate rdf:resource="#ceilingHeightM"/>
+                      <swrl:argument1 rdf:resource="urn:swrl#env"/>
+                      <swrl:argument2 rdf:resource="urn:swrl#availCeil"/>
+                    </swrl:DatavaluedPropertyAtom>
+                  </rdf:first>
+                  <rdf:rest>
+                    <rdf:Description>
+                      <rdf:first>
+                        <swrl:BuiltinAtom>
+                          <swrl:builtin rdf:resource="http://www.w3.org/2003/11/swrlb#greaterThan"/>
+                          <swrl:arguments>
+                            <rdf:Description>
+                              <rdf:first rdf:resource="urn:swrl#reqCeil"/>
+                              <rdf:rest>
+                                <rdf:Description>
+                                  <rdf:first rdf:resource="urn:swrl#availCeil"/>
+                                  <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                </rdf:Description>
+                              </rdf:rest>
+                            </rdf:Description>
+                          </swrl:arguments>
+                        </swrl:BuiltinAtom>
+                      </rdf:first>
+                      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                    </rdf:Description>
+                  </rdf:rest>
+                </rdf:Description>
+              </rdf:rest>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#isSpatiallyIncompatibleWith"/>
+          <swrl:argument1 rdf:resource="urn:swrl#e"/>
+          <swrl:argument2 rdf:resource="urn:swrl#env"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">R6c_SpatialIncompatibility_CeilingOverflow</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#StrengthExercise"/>
+          <swrl:argument1 rdf:resource="urn:swrl#e"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:ClassAtom>
+              <swrl:classPredicate rdf:resource="#SpatialEnvironmentContext"/>
+              <swrl:argument1 rdf:resource="urn:swrl#env"/>
+            </swrl:ClassAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
                   <swrl:propertyPredicate rdf:resource="#hasImpactLevel"/>
                   <swrl:argument1 rdf:resource="urn:swrl#e"/>
                   <swrl:argument2 rdf:resource="urn:swrl#il"/>
@@ -6186,6 +6394,52 @@
 
 <owl:AllDifferent>
   <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Rx_Normal_Squat"/>
+    <rdf:Description rdf:about="#Rx_Normal_Bench"/>
+    <rdf:Description rdf:about="#Rx_Normal_Row"/>
+    <rdf:Description rdf:about="#Rx_KosRamadan_FloorPress"/>
+    <rdf:Description rdf:about="#Rx_KosRamadan_BandRow"/>
+    <rdf:Description rdf:about="#Rx_KosRamadan_GluteBridge"/>
+    <rdf:Description rdf:about="#Rx_KosRamadan_DeadBug"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Session_NormalGym_DayA"/>
+    <rdf:Description rdf:about="#Session_KosRamadan_MiddayA"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Program_GeneralFullBody_Normal"/>
+    <rdf:Description rdf:about="#Program_KosRamadan_Maintenance"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Adapt_ReduceVolume30Pct"/>
+    <rdf:Description rdf:about="#Adapt_CapRPEAt7"/>
+    <rdf:Description rdf:about="#Adapt_ExtendRestInterval120s"/>
+    <rdf:Description rdf:about="#Adapt_AvoidHighSweatMiddayWindow"/>
+    <rdf:Description rdf:about="#Adapt_PreIftarModerateWindow"/>
+    <rdf:Description rdf:about="#Adapt_ControlledTempoLowNoise"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Outcome_IncreasedMuscleStrength"/>
+    <rdf:Description rdf:about="#Outcome_MuscleHypertrophy"/>
+    <rdf:Description rdf:about="#Outcome_IncreasedBoneDensity"/>
+    <rdf:Description rdf:about="#Outcome_CoreStabilityEnhancement"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
     <rdf:Description rdf:about="#Practitioner_Budi_GymNormal"/>
     <rdf:Description rdf:about="#Practitioner_Rina_GymKneeInjury"/>
     <rdf:Description rdf:about="#Practitioner_Andi_KosRamadanMidday"/>
@@ -6243,7 +6497,7 @@
     <rdf:Description rdf:about="#Equip_AdjustableDumbbell"/>
     <rdf:Description rdf:about="#Equip_Kettlebell"/>
     <rdf:Description rdf:about="#Equip_BarbellAndRack"/>
-    <rdf:Description rdf:about="#Equip_FlatWeightBench"/>
+    <rdf:Description rdf:about="#Equip_BenchPressStation"/>
     <rdf:Description rdf:about="#Equip_PlyometricBox"/>
     <rdf:Description rdf:about="#Equip_CableMachine"/>
     <rdf:Description rdf:about="#Equip_LegPressMachine"/>
@@ -6393,6 +6647,14 @@
     <rdf:Description rdf:about="#Ex_DumbbellOneArmRow"/>
   </owl:distinctMembers>
 </owl:AllDifferent>
+
+<owl:AllDisjointProperties>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#targetsPrimaryMuscle"/>
+    <rdf:Description rdf:about="#targetsSynergistMuscle"/>
+    <rdf:Description rdf:about="#targetsAntagonistMuscle"/>
+  </owl:members>
+</owl:AllDisjointProperties>
 
 <owl:AllDisjointClasses>
   <owl:members rdf:parseType="Collection">

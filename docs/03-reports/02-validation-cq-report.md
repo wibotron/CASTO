@@ -1,67 +1,65 @@
-# Laporan Validasi Ontologi STCO (*Competency Questions & SHACL Validation Report*)
+# Laporan Pengujian CQ, SHACL, dan Validasi Empiris CASTO
 
-- **Tanggal Eksekusi:** 2026-12-08 00:02:44
-- **Pemenuhan *Competency Questions* (SPARQL 1.1):** **18/18 LULUS (100%)** *(termasuk 10/10 Gap CQs yang tidak terjawab oleh 4 ontologi referensi)*
-- **Ketergantungan pada Penalaran OWL 2 DL + SWRL:** **16/18 CQs** secara eksklusif mendapatkan hasil/tambahan hasil dari inferensi *reasoner* (0 baris pada graf mentah tanpa penalaran untuk mayoritas CQ deduktif).
-- **Konformansi SHACL (*Closed-World Data Integrity*):** **CONFORMS (PASS — 0 Pelanggaran)**
-
----
-
-## 1. Rekapitulasi Pengujian 18 *Competency Questions* (SPARQL 1.1)
-
-| ID | Grup | Gap CQ? | Deskripsi Singkat | Baris (Tanpa Reasoning) | Baris (Setelah Pellet) | Status |
-| :--- | :---: | :---: | :--- | ---: | ---: | :---: |
-| **CQ01** | CQG1 | Normal | Latihan yang menargetkan otot primer Pectoralis Major beserta sinergis & pola gerak | 0 | **6** | **PASS** |
-| **CQ02** | CQG1 | Normal | Klasifikasi otomatis Compound vs Isolation & Isometric melalui OWL 2 DL Defined Classes | 0 | **33** | **PASS** |
-| **CQ03** | CQG1 | Normal | Inferensi regio tubuh (Property Chain targetsPrimaryMuscle o isPartOfBodyRegion) & peralatan | 0 | **31** | **PASS** |
-| **CQ04** | CQG1 | Normal | Struktur program latihan dan peresepan FITT-VP (sets, reps, RPE, rest, tempo) | 7 | **7** | **PASS** |
-| **CQ05** | CQG2 | Normal | Kesesuaian latihan terhadap tingkat kemahiran praktisi (SWRL R12: Beginner vs Intermediate) | 0 | **4** | **PASS** |
-| **CQ06** | CQG2 | Normal | Inferensi otomatis kontraindikasi latihan akibat cedera sendi praktisi (Property Chain + SWRL R13) | 0 | **13** | **PASS** |
-| **CQ07** | CQG2 | Normal | Kandidat latihan aman di gym normal bagi praktisi dengan cedera lutut (Rina) | 0 | **14** | **PASS** |
-| **CQ08** | CQG3 | **YA** | [GAP] Klasifikasi otomatis CompactSpaceExercise (<= 2.5 m2, plafon <= 2.2 m, low noise & impact) | 0 | **19** | **PASS** |
-| **CQ09** | CQG3 | **YA** | [GAP] Kompatibilitas spasial, akustik, & ketersediaan alat pada dua varian kamar kos | 0 | **28** | **PASS** |
-| **CQ10** | CQG3 | **YA** | [GAP] Substitusi kontekstual otomatis dari latihan gym tak kompatibel ke pengganti kamar kos (SWRL R11) | 0 | **16** | **PASS** |
-| **CQ11** | CQG3 | **YA** | [GAP] Deteksi otomatis latihan tidak kompatibel secara spasial dengan kamar kos (SWRL R6a/R6b) | 0 | **10** | **PASS** |
-| **CQ12** | CQG4 | **YA** | [GAP] Latihan ramah puasa kering siang hari Ramadan (FastingFriendlyExercise + SWRL R7, RPE <= 6.5) | 0 | **17** | **PASS** |
-| **CQ13** | CQG4 | **YA** | [GAP] Kontraindikasi fisiologis pada puasa kering siang Ramadan akibat risiko dehidrasi (SWRL R8) | 0 | **11** | **PASS** |
-| **CQ14** | CQG4 | **YA** | [GAP] Inferensi strategi adaptasi FITT-VP otomatis (tengah hari >3j vs pra-berbuka <=1.5j) | 0 | **10** | **PASS** |
-| **CQ15** | CQG4 | **YA** | [GAP] Perbandingan jumlah latihan layak di kamar kos saat siang Ramadan vs malam pasca-berbuka | 0 | **2** | **PASS** |
-| **CQ16** | CQG5 | **YA** | [GAP] Irisan kendala ganda (MultiConstraintSafeExercise & layak di kamar kos + siang Ramadan) | 0 | **17** | **PASS** |
-| **CQ17** | CQG5 | **YA** | [GAP] Kueri rekomendasi siap-pakai Tahap 2 bagi Andi (kamar kos + siang Ramadan + nyeri punggung bawah) | 0 | **16** | **PASS** |
-| **CQ18** | CQG5 | Normal | Penyelarasan semantik SKOS (exactMatch/closeMatch) ke LiFT, OPE, PACO, EXMO, NCIt, UBERON, GO | 84 | **84** | **PASS** |
+- **Tanggal Eksekusi:** 2026-12-14 09:48:44
+- **Ontologi Target:** `casto:` versi `1.0.0`
+- **Pemenuhan *Competency Questions* (SPARQL 1.1):** **17/17 LULUS (100%)** *(termasuk 10/10 Gap CQs; rata-rata latensi kueri `110.94 ms`)*
+- **Ketergantungan pada Penalaran OWL 2 DL + SWRL + CWA:** **15/17 CQs** memperoleh hasil baru dari graf termaterialisasi.
+- **Kueri Pelanggaran Anomali (`verify_no_anomalies.rq`):** **`0` pelanggaran (PASS)**
+- **Konformansi SHACL (*Closed-World* + T-08 SHACL-SPARQL):** **CONFORMS (PASS — 0 Pelanggaran)**
+- **Cakupan *Gold Standard* Domain (24 Konsep):** **Precision `1.0`, Recall `0.9167`, F1 `0.9565`**
+- **Evaluasi Proksi Berbasis Tugas (4 Persona):** **Tingkat Pelanggaran Keselamatan `0.0%` (PASS)**
 
 ---
 
-## 2. Cuplikan Bukti Keluaran Kueri SPARQL pada Graf Termaterialisasi (`stco-inferred.ttl`)
+## 1. Rekapitulasi 17 *Competency Questions* (SPARQL 1.1)
 
-### CQ01 (CQG1) — Latihan yang menargetkan otot primer Pectoralis Major beserta sinergis & pola gerak
-- Berkas kueri: `src/ontology/evaluation/sparql/cq01.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`6`** | Status: **PASS**
+| ID | KF | Gap? | Deskripsi Singkat | Tanpa Reasoning | Setelah Pellet+CWA | Latensi (ms) | Status |
+| :--- | :---: | :---: | :--- | ---: | ---: | ---: | :---: |
+| **CQ-01** | KF-01 | Normal | Otot agonis, sinergis, dan antagonis pada sebuah latihan beserta pola geraknya | 0 | **30** | 528.8 | **PASS** |
+| **CQ-02** | KF-01 | Normal | Regio tubuh yang ditargetkan sebuah latihan, dihitung dari otot primernya (Property Chain 1) | 0 | **31** | 71.2 | **PASS** |
+| **CQ-03** | KF-01 | Normal | Latihan berkontraksi isometrik (IsometricStrengthExercise) beserta pola gerak dan alat | 0 | **3** | 27.71 | **PASS** |
+| **CQ-04** | KF-02 | Normal | Sesi dalam program dan preskripsi FITT-VP tiap latihan (set, rep, RPE, istirahat, tempo, durasi tahan) | 7 | **7** | 47.07 | **PASS** |
+| **CQ-05** | KF-02 | Normal | Kesesuaian latihan terhadap tingkat pengalaman praktisi (SWRL R12: Pemula vs Menengah) | 0 | **4** | 73.78 | **PASS** |
+| **CQ-06** | KF-02 | Normal | Kontraindikasi latihan akibat cedera sendi praktisi (Property Chain 2 + SWRL R13) | 0 | **13** | 67.67 | **PASS** |
+| **CQ-07** | KF-02 | Normal | Sendi terdampak cedera (Rina: lutut) dan latihan rekomendasi aman yang tidak membebani sendi tersebut | 0 | **14** | 183.12 | **PASS** |
+| **CQ-08** | KF-03 | **YA** | [GAP] Latihan yang memenuhi dimensi spasial (luas lantai & plafon) kamar kos 3x3m (SWRL R1) | 0 | **20** | 33.26 | **PASS** |
+| **CQ-09** | KF-03 | **YA** | [GAP] Latihan tidak kompatibel secara spasial dengan kamar kos & batas yang dilampaui (R6a-R6d + CWA alat) | 0 | **11** | 75.32 | **PASS** |
+| **CQ-10** | KF-03 | **YA** | [GAP] Latihan memenuhi batas kebisingan, benturan lantai, dan ketersediaan alat pada dua varian kamar kos | 0 | **28** | 269.98 | **PASS** |
+| **CQ-11** | KF-03 | **YA** | [GAP] Pengganti otomatis latihan tak cocok ruang dengan pola gerak & otot primer sama (SWRL R11) | 0 | **23** | 208.04 | **PASS** |
+| **CQ-12** | KF-04 | **YA** | [GAP] Latihan dikontraindikasikan secara fisiologis pada puasa kering siang Ramadan (SWRL R8) | 0 | **11** | 35.51 | **PASS** |
+| **CQ-13** | KF-04 | **YA** | [GAP] Latihan kompatibel secara fisiologis pada puasa kering tengah hari (FastingFriendly + SWRL R7) | 0 | **17** | 44.5 | **PASS** |
+| **CQ-14** | KF-04 | **YA** | [GAP] Strategi adaptasi FITT-VP otomatis pada puasa kering: tengah hari (>3j) vs pra-berbuka (<=1.5j) | 0 | **10** | 20.82 | **PASS** |
+| **CQ-15** | KF-04 | **YA** | [GAP] Perubahan batas RPE, risiko dehidrasi, durasi sesi, & jumlah latihan kompatibel (tengah hari vs pra- vs pasca-berbuka) | 3 | **3** | 45.96 | **PASS** |
+| **CQ-16** | KF-05 | **YA** | [GAP] Latihan layak sekaligus untuk ruang sempit dan puasa kering tengah hari (MultiConstraintSafe + R9) | 0 | **17** | 48.23 | **PASS** |
+| **CQ-17** | KF-05 | **YA** | [GAP] Latihan rekomendasi akhir bagi Andi (kamar kos + siang Ramadan + cedera lumbal) siap konsumsi Tahap 2 | 0 | **16** | 104.96 | **PASS** |
 
-| exerciseLabel | patternLabel | synergists |
-| --- | --- | --- |
-| Barbell Bench Press | Horizontal Push | Anterior Deltoid, Triceps Brachii |
-| Dumbbell Floor Press | Horizontal Push | Anterior Deltoid, Triceps Brachii |
-| High-Intensity Burpee | Explosive Plyometric | Anterior Deltoid, Rectus Abdominis |
-| Incline Push-Up (Elevated Surface) | Horizontal Push | Anterior Deltoid, Triceps Brachii |
-| Resistance Band Chest Press | Horizontal Push | Anterior Deltoid, Triceps Brachii |
+### Kueri Verifikasi KNF dan Anomali (Gaya `robot verify`)
 
-*... menampilkan 5 dari 6 total baris hasil.*
+| Pemeriksaan | Berkas Kueri | Hasil | Status |
+| :--- | :--- | :--- | :---: |
+| Bebas Anomali Keselamatan & Logika | `src/ontology/evaluation/sparql/verify_no_anomalies.rq` | 0 pelanggaran | **PASS** |
+| Kelengkapan Label Dwibahasa (KNF-04) | `src/ontology/evaluation/sparql/knf04_bilingual_labels.rq` | 0 entitas belum lengkap | **PASS** |
+| Penyelarasan SKOS Eksternal (KNF-03) | `src/ontology/evaluation/sparql/knf03_skos_alignment.rq` | 84 pemetaan (22 exact, 59 close, 3 broad) | **PASS** |
 
-### CQ02 (CQG1) — Klasifikasi otomatis Compound vs Isolation & Isometric melalui OWL 2 DL Defined Classes
-- Berkas kueri: `src/ontology/evaluation/sparql/cq02.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`33`** | Status: **PASS**
+---
 
-| category | exerciseLabel |
-| --- | --- |
-| Compound (Multi-Joint) | 45-Degree Leg Press |
-| Compound (Multi-Joint) | Barbell Back Squat |
-| Compound (Multi-Joint) | Barbell Bench Press |
-| Compound (Multi-Joint) | Barbell Bent-Over Row |
-| Compound (Multi-Joint) | Bodyweight Glute Bridge |
+## 2. Cuplikan Bukti Keluaran SPARQL (`casto-inferred.ttl`)
 
-*... menampilkan 5 dari 33 total baris hasil.*
+### CQ-01 (KF-01) — Otot agonis, sinergis, dan antagonis pada sebuah latihan beserta pola geraknya
+- Berkas: `src/ontology/evaluation/sparql/cq01.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`30`** (`528.8 ms`) | Status: **PASS**
 
-### CQ03 (CQG1) — Inferensi regio tubuh (Property Chain targetsPrimaryMuscle o isPartOfBodyRegion) & peralatan
-- Berkas kueri: `src/ontology/evaluation/sparql/cq03.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`31`** | Status: **PASS**
+| exerciseLabel | patternLabel | agonists | synergists | antagonists |
+| --- | --- | --- | --- | --- |
+| 45-Degree Leg Press | Squat / Knee-Dominant | Quadriceps Femoris | Gastrocnemius & Soleus, Gluteus Maximus | Hamstrings |
+| Barbell Back Squat | Squat / Knee-Dominant | Gluteus Maximus, Quadriceps Femoris | Erector Spinae, Hamstrings | Rectus Abdominis |
+| Barbell Bench Press | Horizontal Push | Pectoralis Major | Anterior Deltoid, Triceps Brachii | Latissimus Dorsi, Rhomboids |
+| Barbell Bent-Over Row | Horizontal Pull | Latissimus Dorsi, Rhomboids | Biceps Brachii, Erector Spinae | Pectoralis Major |
+| Bodyweight Glute Bridge | Hip Hinge | Gluteus Maximus, Hamstrings | Erector Spinae | Quadriceps Femoris |
+
+*... menampilkan 5 dari 30 total baris.*
+
+### CQ-02 (KF-01) — Regio tubuh yang ditargetkan sebuah latihan, dihitung dari otot primernya (Property Chain 1)
+- Berkas: `src/ontology/evaluation/sparql/cq02.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`31`** (`71.2 ms`) | Status: **PASS**
 
 | regionLabel | exerciseLabel | equipLabel |
 | --- | --- | --- |
@@ -71,23 +69,32 @@
 | Lower Body Region | Barbell Back Squat | Barbell & Squat Rack |
 | Lower Body Region | Bodyweight Glute Bridge | No External Equipment (Bodyweight Only) |
 
-*... menampilkan 5 dari 31 total baris hasil.*
+*... menampilkan 5 dari 31 total baris.*
 
-### CQ04 (CQG1) — Struktur program latihan dan peresepan FITT-VP (sets, reps, RPE, rest, tempo)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq04.rq` | Baris tanpa penalaran: `7` → Setelah penalaran Pellet: **`7`** | Status: **PASS**
+### CQ-03 (KF-01) — Latihan berkontraksi isometrik (IsometricStrengthExercise) beserta pola gerak dan alat
+- Berkas: `src/ontology/evaluation/sparql/cq03.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`3`** (`27.71 ms`) | Status: **PASS**
 
-| programLabel | freq | sessionLabel | durationMin | exerciseLabel | sets | repsMin | repsMax | rpe | restSec | tempo |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Constrained-Space Ramadan Maintenance Program | 3 | Boarding Room Ramadan Midday Maintenance Session | 30 | Bodyweight Glute Bridge | 2 | 12 | 15 | 5.5 | 120 | 3-1-1-1 |
-| Constrained-Space Ramadan Maintenance Program | 3 | Boarding Room Ramadan Midday Maintenance Session | 30 | Dead Bug Isometric Hold | 2 | 1 | 1 | 5.5 | 90 | isometric-30s |
-| Constrained-Space Ramadan Maintenance Program | 3 | Boarding Room Ramadan Midday Maintenance Session | 30 | Dumbbell Floor Press | 2 | 8 | 10 | 6.5 | 120 | 3-1-1-0 |
-| Constrained-Space Ramadan Maintenance Program | 3 | Boarding Room Ramadan Midday Maintenance Session | 30 | Resistance Band Seated Row | 2 | 10 | 12 | 6.0 | 120 | 3-1-1-1 |
-| General Full-Body Strength Program (Normal Fed) | 3 | Normal Gym Session — Day A (Compound Focus) | 60 | Barbell Back Squat | 4 | 6 | 8 | 8.0 | 150 | 2-0-1-0 |
+| exerciseLabel | patternLabel | equipLabel | floorArea | rpe |
+| --- | --- | --- | --- | --- |
+| Dead Bug Isometric Hold | Core Stability | No External Equipment (Bodyweight Only) | 1.8 | 5.0 |
+| Forearm Plank | Core Stability | No External Equipment (Bodyweight Only) | 1.8 | 6.0 |
+| Isometric Wall Sit | Squat / Knee-Dominant | No External Equipment (Bodyweight Only) | 1.2 | 6.0 |
 
-*... menampilkan 5 dari 7 total baris hasil.*
+### CQ-04 (KF-02) — Sesi dalam program dan preskripsi FITT-VP tiap latihan (set, rep, RPE, istirahat, tempo, durasi tahan)
+- Berkas: `src/ontology/evaluation/sparql/cq04.rq` | Tanpa penalaran: `7` → Termaterialisasi: **`7`** (`47.07 ms`) | Status: **PASS**
 
-### CQ05 (CQG2) — Kesesuaian latihan terhadap tingkat kemahiran praktisi (SWRL R12: Beginner vs Intermediate)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq05.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`4`** | Status: **PASS**
+| programLabel | freq | sessionLabel | durationMin | exerciseLabel | sets | repsMin | repsMax | rpe | restSec | tempo | holdSec |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Constrained-Space Ramadan Maintenance Program | 3 | Boarding Room Ramadan Midday Maintenance Session | 30 | Bodyweight Glute Bridge | 2 | 12 | 15 | 5.5 | 120 | 3-1-1-1 |  |
+| Constrained-Space Ramadan Maintenance Program | 3 | Boarding Room Ramadan Midday Maintenance Session | 30 | Dead Bug Isometric Hold | 2 | 1 | 1 | 5.0 | 120 | isometric | 30 |
+| Constrained-Space Ramadan Maintenance Program | 3 | Boarding Room Ramadan Midday Maintenance Session | 30 | Dumbbell Floor Press | 2 | 8 | 10 | 6.5 | 120 | 3-1-1-0 |  |
+| Constrained-Space Ramadan Maintenance Program | 3 | Boarding Room Ramadan Midday Maintenance Session | 30 | Resistance Band Seated Row | 2 | 10 | 12 | 6.0 | 120 | 3-1-1-1 |  |
+| General Full-Body Strength Program (Normal Fed) | 3 | Normal Gym Session — Day A (Compound Focus) | 60 | Barbell Back Squat | 4 | 6 | 8 | 8.0 | 150 | 2-0-1-0 |  |
+
+*... menampilkan 5 dari 7 total baris.*
+
+### CQ-05 (KF-02) — Kesesuaian latihan terhadap tingkat pengalaman praktisi (SWRL R12: Pemula vs Menengah)
+- Berkas: `src/ontology/evaluation/sparql/cq05.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`4`** (`73.78 ms`) | Status: **PASS**
 
 | practitionerLabel | expLabel | appropriateExerciseCount |
 | --- | --- | --- |
@@ -96,8 +103,8 @@
 | Fajar (Intermediate Student, Bodyweight Kos, Ramadan Pre-Iftar) | Intermediate | 29 |
 | Rina (Beginner Gym Practitioner with Knee Pain) | Beginner | 18 |
 
-### CQ06 (CQG2) — Inferensi otomatis kontraindikasi latihan akibat cedera sendi praktisi (Property Chain + SWRL R13)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq06.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`13`** | Status: **PASS**
+### CQ-06 (KF-02) — Kontraindikasi latihan akibat cedera sendi praktisi (Property Chain 2 + SWRL R13)
+- Berkas: `src/ontology/evaluation/sparql/cq06.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`13`** (`67.67 ms`) | Status: **PASS**
 
 | practitionerLabel | injuryLabel | jointLabel | exerciseLabel |
 | --- | --- | --- | --- |
@@ -107,88 +114,75 @@
 | Andi (Student in 3x3m Boarding Room, Ramadan Midday, Lumbar Strain) | Lumbar Lower Back Strain | Lumbar Spine | Standing Barbell Overhead Press |
 | Rina (Beginner Gym Practitioner with Knee Pain) | Patellofemoral Knee Pain | Knee Joint (Tibiofemoral/Patellofemoral) | 45-Degree Leg Press |
 
-*... menampilkan 5 dari 13 total baris hasil.*
+*... menampilkan 5 dari 13 total baris.*
 
-### CQ07 (CQG2) — Kandidat latihan aman di gym normal bagi praktisi dengan cedera lutut (Rina)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq07.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`14`** | Status: **PASS**
+### CQ-07 (KF-02) — Sendi terdampak cedera (Rina: lutut) dan latihan rekomendasi aman yang tidak membebani sendi tersebut
+- Berkas: `src/ontology/evaluation/sparql/cq07.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`14`** (`183.12 ms`) | Status: **PASS**
 
-| exerciseLabel | patternLabel | equipLabel | rpe |
+| injuryLabel | jointLabel | exerciseLabel | patternLabel | equipLabel | rpe |
+| --- | --- | --- | --- | --- | --- |
+| Patellofemoral Knee Pain | Knee Joint (Tibiofemoral/Patellofemoral) | Resistance Band Biceps Curl | Arm Isolation | Resistance Band | 5.5 |
+| Patellofemoral Knee Pain | Knee Joint (Tibiofemoral/Patellofemoral) | Standing Dumbbell Hammer Curl | Arm Isolation | Adjustable Dumbbell | 5.5 |
+| Patellofemoral Knee Pain | Knee Joint (Tibiofemoral/Patellofemoral) | Dead Bug Isometric Hold | Core Stability | No External Equipment (Bodyweight Only) | 5.0 |
+| Patellofemoral Knee Pain | Knee Joint (Tibiofemoral/Patellofemoral) | Forearm Plank | Core Stability | No External Equipment (Bodyweight Only) | 6.0 |
+| Patellofemoral Knee Pain | Knee Joint (Tibiofemoral/Patellofemoral) | Bodyweight Glute Bridge | Hip Hinge | No External Equipment (Bodyweight Only) | 5.5 |
+
+*... menampilkan 5 dari 14 total baris.*
+
+### CQ-08 (KF-03) — [GAP] Latihan yang memenuhi dimensi spasial (luas lantai & plafon) kamar kos 3x3m (SWRL R1)
+- Berkas: `src/ontology/evaluation/sparql/cq08.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`20`** (`33.26 ms`) | Status: **PASS**
+
+| exerciseLabel | floorArea | ceilingM | isCompactClass |
 | --- | --- | --- | --- |
-| Resistance Band Biceps Curl | Arm Isolation | Resistance Band | 5.5 |
-| Standing Dumbbell Hammer Curl | Arm Isolation | Adjustable Dumbbell | 5.5 |
-| Dead Bug Isometric Hold | Core Stability | No External Equipment (Bodyweight Only) | 5.0 |
-| Forearm Plank | Core Stability | No External Equipment (Bodyweight Only) | 6.0 |
-| Bodyweight Glute Bridge | Hip Hinge | No External Equipment (Bodyweight Only) | 5.5 |
+| Isometric Wall Sit | 1.2 | 2.0 | true |
+| Resistance Band Biceps Curl | 1.2 | 2.0 | true |
+| Standing Dumbbell Hammer Curl | 1.2 | 2.1 | true |
+| Doorframe Pull-Up | 1.5 | 2.3 | false |
+| Tempo Bodyweight Squat | 1.5 | 2.1 | true |
 
-*... menampilkan 5 dari 14 total baris hasil.*
+*... menampilkan 5 dari 20 total baris.*
 
-### CQ08 (CQG3) — [GAP] Klasifikasi otomatis CompactSpaceExercise (<= 2.5 m2, plafon <= 2.2 m, low noise & impact)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq08.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`19`** | Status: **PASS**
+### CQ-09 (KF-03) — [GAP] Latihan tidak kompatibel secara spasial dengan kamar kos & batas yang dilampaui (R6a-R6d + CWA alat)
+- Berkas: `src/ontology/evaluation/sparql/cq09.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`11`** (`75.32 ms`) | Status: **PASS**
 
-| exerciseLabel | floorArea | ceilingM | noiseLabel | impactLabel |
+| exerciseLabel | floorArea | ceilingM | noiseRank | impactRank | violatedBounds |
+| --- | --- | --- | --- | --- | --- |
+| Barbell Back Squat | 6.5 | 2.4 | 2 | 2 | FloorArea; Noise; Impact; MissingEquipment |
+| Conventional Barbell Deadlift | 6.0 | 2.2 | 3 | 3 | FloorArea; Noise; Impact; MissingEquipment |
+| Barbell Bench Press | 5.5 | 2.2 | 2 | 1 | FloorArea; Noise; MissingEquipment |
+| 45-Degree Leg Press | 5.0 | 2.2 | 2 | 1 | FloorArea; Noise; MissingEquipment |
+| Barbell Bent-Over Row | 5.0 | 2.2 | 2 | 1 | FloorArea; Noise; MissingEquipment |
+
+*... menampilkan 5 dari 11 total baris.*
+
+### CQ-10 (KF-03) — [GAP] Latihan memenuhi batas kebisingan, benturan lantai, dan ketersediaan alat pada dua varian kamar kos
+- Berkas: `src/ontology/evaluation/sparql/cq10.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`28`** (`269.98 ms`) | Status: **PASS**
+
+| envLabel | exerciseLabel | equipLabel | floorArea | noiseLabel | impactLabel |
+| --- | --- | --- | --- | --- | --- |
+| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Bodyweight Glute Bridge | No External Equipment (Bodyweight Only) | 1.8 | Low Level | Low Level |
+| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Bulgarian Split Squat | Sturdy Chair or Elevated Surface | 2.2 | Low Level | Low Level |
+| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Dead Bug Isometric Hold | No External Equipment (Bodyweight Only) | 1.8 | Low Level | Low Level |
+| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Dumbbell Floor Press | Adjustable Dumbbell | 2.0 | Low Level | Low Level |
+| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Dumbbell Goblet Squat | Adjustable Dumbbell | 1.8 | Low Level | Low Level |
+
+*... menampilkan 5 dari 28 total baris.*
+
+### CQ-11 (KF-03) — [GAP] Pengganti otomatis latihan tak cocok ruang dengan pola gerak & otot primer sama (SWRL R11)
+- Berkas: `src/ontology/evaluation/sparql/cq11.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`23`** (`208.04 ms`) | Status: **PASS**
+
+| incompatibleLabel | patternLabel | primaryMuscleLabel | substituteLabel | subEquipLabel |
 | --- | --- | --- | --- | --- |
-| Isometric Wall Sit | 1.2 | 2.0 | Low Level | Low Level |
-| Resistance Band Biceps Curl | 1.2 | 2.0 | Low Level | Low Level |
-| Standing Dumbbell Hammer Curl | 1.2 | 2.1 | Low Level | Low Level |
-| Tempo Bodyweight Squat | 1.5 | 2.1 | Low Level | Low Level |
-| Half-Kneeling Band Overhead Press | 1.6 | 2.0 | Low Level | Low Level |
+| 45-Degree Leg Press | Squat / Knee-Dominant | Quadriceps Femoris | Dumbbell Goblet Squat | Adjustable Dumbbell |
+| 45-Degree Leg Press | Squat / Knee-Dominant | Quadriceps Femoris | Isometric Wall Sit | No External Equipment (Bodyweight Only) |
+| 45-Degree Leg Press | Squat / Knee-Dominant | Quadriceps Femoris | Tempo Bodyweight Squat | No External Equipment (Bodyweight Only) |
+| Barbell Back Squat | Squat / Knee-Dominant | Gluteus Maximus | Dumbbell Goblet Squat | Adjustable Dumbbell |
+| Barbell Back Squat | Squat / Knee-Dominant | Quadriceps Femoris | Dumbbell Goblet Squat | Adjustable Dumbbell |
 
-*... menampilkan 5 dari 19 total baris hasil.*
+*... menampilkan 5 dari 23 total baris.*
 
-### CQ09 (CQG3) — [GAP] Kompatibilitas spasial, akustik, & ketersediaan alat pada dua varian kamar kos
-- Berkas kueri: `src/ontology/evaluation/sparql/cq09.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`28`** | Status: **PASS**
-
-| envLabel | exerciseLabel | equipLabel | floorArea |
-| --- | --- | --- | --- |
-| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Bodyweight Glute Bridge | No External Equipment (Bodyweight Only) | 1.8 |
-| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Bulgarian Split Squat | Sturdy Chair or Elevated Surface | 2.2 |
-| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Dead Bug Isometric Hold | No External Equipment (Bodyweight Only) | 1.8 |
-| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Dumbbell Floor Press | Adjustable Dumbbell | 2.0 |
-| Constrained Boarding Room (3x3m, Minimal Portable Gear) | Dumbbell Goblet Squat | Adjustable Dumbbell | 1.8 |
-
-*... menampilkan 5 dari 28 total baris hasil.*
-
-### CQ10 (CQG3) — [GAP] Substitusi kontekstual otomatis dari latihan gym tak kompatibel ke pengganti kamar kos (SWRL R11)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq10.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`16`** | Status: **PASS**
-
-| incompatibleLabel | patternLabel | substituteLabel | subEquipLabel |
-| --- | --- | --- | --- |
-| 45-Degree Leg Press | Squat / Knee-Dominant | Dumbbell Goblet Squat | Adjustable Dumbbell |
-| 45-Degree Leg Press | Squat / Knee-Dominant | Isometric Wall Sit | No External Equipment (Bodyweight Only) |
-| 45-Degree Leg Press | Squat / Knee-Dominant | Tempo Bodyweight Squat | No External Equipment (Bodyweight Only) |
-| Barbell Back Squat | Squat / Knee-Dominant | Dumbbell Goblet Squat | Adjustable Dumbbell |
-| Barbell Back Squat | Squat / Knee-Dominant | Isometric Wall Sit | No External Equipment (Bodyweight Only) |
-
-*... menampilkan 5 dari 16 total baris hasil.*
-
-### CQ11 (CQG3) — [GAP] Deteksi otomatis latihan tidak kompatibel secara spasial dengan kamar kos (SWRL R6a/R6b)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq11.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`10`** | Status: **PASS**
-
-| exerciseLabel | floorArea | impactLabel | noiseLabel |
-| --- | --- | --- | --- |
-| Barbell Back Squat | 6.5 | Moderate Level | Moderate Level |
-| Conventional Barbell Deadlift | 6.0 | High Level | High Level |
-| Barbell Bench Press | 5.5 | Low Level | Moderate Level |
-| 45-Degree Leg Press | 5.0 | Low Level | Moderate Level |
-| Barbell Bent-Over Row | 5.0 | Low Level | Moderate Level |
-
-*... menampilkan 5 dari 10 total baris hasil.*
-
-### CQ12 (CQG4) — [GAP] Latihan ramah puasa kering siang hari Ramadan (FastingFriendlyExercise + SWRL R7, RPE <= 6.5)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq12.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`17`** | Status: **PASS**
-
-| exerciseLabel | rpe | metabLabel | hydLabel |
-| --- | --- | --- | --- |
-| Dead Bug Isometric Hold | 5.0 | Low Level | Low Level |
-| Bodyweight Glute Bridge | 5.5 | Low Level | Low Level |
-| Incline Push-Up (Elevated Surface) | 5.5 | Low Level | Low Level |
-| Resistance Band Biceps Curl | 5.5 | Low Level | Low Level |
-| Standing Dumbbell Hammer Curl | 5.5 | Low Level | Low Level |
-
-*... menampilkan 5 dari 17 total baris hasil.*
-
-### CQ13 (CQG4) — [GAP] Kontraindikasi fisiologis pada puasa kering siang Ramadan akibat risiko dehidrasi (SWRL R8)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq13.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`11`** | Status: **PASS**
+### CQ-12 (KF-04) — [GAP] Latihan dikontraindikasikan secara fisiologis pada puasa kering siang Ramadan (SWRL R8)
+- Berkas: `src/ontology/evaluation/sparql/cq12.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`11`** (`35.51 ms`) | Status: **PASS**
 
 | exerciseLabel | rpe | hydLabel | metabLabel |
 | --- | --- | --- | --- |
@@ -198,10 +192,23 @@
 | Conventional Barbell Deadlift | 8.5 | High Level | High Level |
 | Plyometric Box Jump | 8.5 | High Level | High Level |
 
-*... menampilkan 5 dari 11 total baris hasil.*
+*... menampilkan 5 dari 11 total baris.*
 
-### CQ14 (CQG4) — [GAP] Inferensi strategi adaptasi FITT-VP otomatis (tengah hari >3j vs pra-berbuka <=1.5j)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq14.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`10`** | Status: **PASS**
+### CQ-13 (KF-04) — [GAP] Latihan kompatibel secara fisiologis pada puasa kering tengah hari (FastingFriendly + SWRL R7)
+- Berkas: `src/ontology/evaluation/sparql/cq13.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`17`** (`44.5 ms`) | Status: **PASS**
+
+| exerciseLabel | rpe | metabLabel | hydLabel |
+| --- | --- | --- | --- |
+| Dead Bug Isometric Hold | 5.0 | Low Level | Low Level |
+| Bodyweight Glute Bridge | 5.5 | Low Level | Low Level |
+| Incline Push-Up (Elevated Surface) | 5.5 | Low Level | Low Level |
+| Resistance Band Biceps Curl | 5.5 | Low Level | Low Level |
+| Standing Dumbbell Hammer Curl | 5.5 | Low Level | Low Level |
+
+*... menampilkan 5 dari 17 total baris.*
+
+### CQ-14 (KF-04) — [GAP] Strategi adaptasi FITT-VP otomatis pada puasa kering: tengah hari (>3j) vs pra-berbuka (<=1.5j)
+- Berkas: `src/ontology/evaluation/sparql/cq14.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`10`** (`20.82 ms`) | Status: **PASS**
 
 | contextLabel | hoursUntilRehyd | adaptLabel |
 | --- | --- | --- |
@@ -211,18 +218,19 @@
 | Boarding Room (Minimal Gear) — Ramadan Midday Dry Fasting | 5.0 | Extend Inter-Set Rest to 120-180s |
 | Boarding Room (Minimal Gear) — Ramadan Midday Dry Fasting | 5.0 | Reduce Total Set Volume by 25-35% |
 
-*... menampilkan 5 dari 10 total baris hasil.*
+*... menampilkan 5 dari 10 total baris.*
 
-### CQ15 (CQG4) — [GAP] Perbandingan jumlah latihan layak di kamar kos saat siang Ramadan vs malam pasca-berbuka
-- Berkas kueri: `src/ontology/evaluation/sparql/cq15.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`2`** | Status: **PASS**
+### CQ-15 (KF-04) — [GAP] Perubahan batas RPE, risiko dehidrasi, durasi sesi, & jumlah latihan kompatibel (tengah hari vs pra- vs pasca-berbuka)
+- Berkas: `src/ontology/evaluation/sparql/cq15.rq` | Tanpa penalaran: `3` → Termaterialisasi: **`3`** (`45.96 ms`) | Status: **PASS**
 
-| contextLabel | maxRPE | suitableCount |
-| --- | --- | --- |
-| Boarding Room (Minimal Gear) — Ramadan Midday Dry Fasting | 6.5 | 17 |
-| Boarding Room (Minimal Gear) — Ramadan Post-Iftar | 8.5 | 19 |
+| physLabel | hoursUntilRehyd | maxRPE | maxHydRank | maxDurMin | compatibleExerciseCount |
+| --- | --- | --- | --- | --- | --- |
+| Ramadan Daytime Dry Fasting (Midday Window) | 5.0 | 6.5 | 1 | 35 | 17 |
+| Ramadan Daytime Dry Fasting (Pre-Iftar Window) | 1.0 | 7.0 | 1 | 40 | 19 |
+| Ramadan Post-Iftar Evening (Fed & Rehydrated) | 0.0 | 8.5 | 3 | 60 | 29 |
 
-### CQ16 (CQG5) — [GAP] Irisan kendala ganda (MultiConstraintSafeExercise & layak di kamar kos + siang Ramadan)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq16.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`17`** | Status: **PASS**
+### CQ-16 (KF-05) — [GAP] Latihan layak sekaligus untuk ruang sempit dan puasa kering tengah hari (MultiConstraintSafe + R9)
+- Berkas: `src/ontology/evaluation/sparql/cq16.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`17`** (`48.23 ms`) | Status: **PASS**
 
 | exerciseLabel | patternLabel | equipLabel | floorArea | rpe |
 | --- | --- | --- | --- | --- |
@@ -232,10 +240,10 @@
 | Forearm Plank | Core Stability | No External Equipment (Bodyweight Only) | 1.8 | 6.0 |
 | Bodyweight Glute Bridge | Hip Hinge | No External Equipment (Bodyweight Only) | 1.8 | 5.5 |
 
-*... menampilkan 5 dari 17 total baris hasil.*
+*... menampilkan 5 dari 17 total baris.*
 
-### CQ17 (CQG5) — [GAP] Kueri rekomendasi siap-pakai Tahap 2 bagi Andi (kamar kos + siang Ramadan + nyeri punggung bawah)
-- Berkas kueri: `src/ontology/evaluation/sparql/cq17.rq` | Baris tanpa penalaran: `0` → Setelah penalaran Pellet: **`16`** | Status: **PASS**
+### CQ-17 (KF-05) — [GAP] Latihan rekomendasi akhir bagi Andi (kamar kos + siang Ramadan + cedera lumbal) siap konsumsi Tahap 2
+- Berkas: `src/ontology/evaluation/sparql/cq17.rq` | Tanpa penalaran: `0` → Termaterialisasi: **`16`** (`104.96 ms`) | Status: **PASS**
 
 | exerciseLabel | regionLabel | patternLabel | equipLabel | floorArea | rpe |
 | --- | --- | --- | --- | --- | --- |
@@ -245,31 +253,45 @@
 | Resistance Band Romanian Deadlift | Lower Body Region | Hip Hinge | Resistance Band | 1.6 | 6.5 |
 | Dumbbell Goblet Squat | Lower Body Region | Squat / Knee-Dominant | Adjustable Dumbbell | 1.8 | 6.5 |
 
-*... menampilkan 5 dari 16 total baris hasil.*
-
-### CQ18 (CQG5) — Penyelarasan semantik SKOS (exactMatch/closeMatch) ke LiFT, OPE, PACO, EXMO, NCIt, UBERON, GO
-- Berkas kueri: `src/ontology/evaluation/sparql/cq18.rq` | Baris tanpa penalaran: `84` → Setelah penalaran Pellet: **`84`** | Status: **PASS**
-
-| entityLabel | matchType | externalIRI |
-| --- | --- | --- |
-| Adjustable Dumbbell | skos:closeMatch | http://purl.obolibrary.org/obo/EXMO_0000225 |
-| Anatomical Structure | skos:closeMatch | http://www.semanticweb.org/ontologies/2013/2/OPE.owl#Musculoskeletal_System_Part |
-| Barbell & Squat Rack | skos:closeMatch | http://purl.obolibrary.org/obo/EXMO_0000221 |
-| Biomechanical & Qualitative Attribute | skos:closeMatch | http://www.semanticweb.org/hyk038/ontologies/2018/7/untitled-ontology-17#Modifier |
-| Body Region | skos:closeMatch | https://purl.archive.org/domain/lift/BodyPart |
-
-*... menampilkan 5 dari 84 total baris hasil.*
+*... menampilkan 5 dari 16 total baris.*
 
 ---
 
-## 3. Validasi Integritas Data Tertutup (*SHACL Validation*) untuk Tahap 2
+## 3. Validasi Integritas Data Tertutup (SHACL — KNF-06 & T-08)
 
-- **Berkas SHACL Shapes:** `src/ontology/evaluation/shapes/stco_shapes.shacl.ttl`
-- **Graf Target:** `src/ontology/artifacts/stco-inferred.ttl`
+- **Berkas Shapes:** `src/ontology/evaluation/shapes/casto_shapes.shacl.ttl`
+- **Graf Target:** `src/ontology/artifacts/casto-inferred.ttl` (waktu validasi: `264.56 ms`)
 - **Hasil Konformansi:** **PASS (`Conforms: True`, 0 pelanggaran)**
-- **Uji Negatif SHACL (*Malformed Record Injection*):** **PASS** — Menyisipkan Ex_Malformed_Test tanpa atribut wajib dan defaultRPE=15.0 (di luar skala 1-10).
+
+| Uji Negatif SHACL | Skenario Pelanggaran | Status |
+| :--- | :--- | :---: |
+| **SHACL-NEG-01** | Menyisipkan Ex_Malformed_Test tanpa atribut wajib dan defaultRPE=15.0 (di luar skala 1-10). | **PASS** |
+| **SHACL-NEG-02** | Menyisipkan Rx_RamadanViolation_Test pada sesi Ramadan dengan rest=60 dtk (<120 dtk), RPE=8.5 (>6.5), dan tanpa prescribedHoldDurationSec (T-08). | **PASS** |
 
 ```text
 Validation Report
 Conforms: True
 ```
+
+---
+
+## 4. Validasi Berbasis *Gold Standard* Referensi (4 Ontologi & Literatur Domain)
+
+- **Cakupan Konsep Inti:** 14/16 (87.5%) | **Cakupan Konsep Kontekstual:** 8/8 (100.0%)
+- **Precision:** `1.0` | **Recall:** `0.9167` | **F1-Score:** `0.9565` (22/24 konsep)
+
+| Konsep Belum Tercakup (*Gap*) | Sumber Referensi | Justifikasi |
+| :--- | :--- | :--- |
+| Stabilizer Muscle Role | NSCA, ACSM | Gap sengaja: di luar 3 peran dasar; dicatat untuk tinjauan pakar (T-07) |
+| Long-Term Periodization (Block/Week/Progression) | LiFT, EXMO, NSCA | Di luar ruang lingkup eksplisit Tahap 1 (ORSD bagian 2) |
+
+---
+
+## 5. Evaluasi Proksi Berbasis Tugas (*Task-Based Proxy* — 4 Persona)
+
+| Skenario Praktisi | Baseline Tanpa Penalaran | Kandidat Mentah (OWA) | Kontraindikasi Terdeteksi | Rekomendasi Aman (CWA) | Pelanggaran Keselamatan | Adaptasi FITT-VP |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Budi — Gym Komersial, Normal, Hipertrofi | 0 | 23 | 0 | **23** | **0** | 0 |
+| Rina — Gym Komersial, Cedera Lutut, Pemula | 0 | 17 | 9 | **14** | **0** | 0 |
+| Andi — Kamar Kos 3x3m, Siang Ramadan, Cedera Lumbal | 0 | 16 | 4 | **16** | **0** | 5 |
+| Fajar — Kamar Kos Tanpa Alat, Pra-Berbuka, Hipertrofi | 0 | 6 | 0 | **6** | **0** | 5 |
