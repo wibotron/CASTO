@@ -1,15 +1,15 @@
-# CQ05 [CQG2 — Normal]: Latihan kekuatan yang sesuai dengan tingkat kemahiran praktisi (SWRL R12)
-# membandingkan profil Beginner (Rina) vs Intermediate (Budi).
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# CQ-05 [KF-02 — Normal]: Kesesuaian latihan kekuatan terhadap tingkat pengalaman praktisi
+# melalui inferensi SWRL R12 (hasLevelRank pengalaman >= hasLevelRank kesulitan latihan).
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?practitionerLabel ?expLabel (COUNT(DISTINCT ?ex) AS ?appropriateExerciseCount)
 WHERE {
-  ?p a stco:Practitioner ;
+  ?p a casto:Practitioner ;
      rdfs:label ?practitionerLabel ;
-     stco:hasExperienceLevel ?exp .
+     casto:hasExperienceLevel ?exp .
   ?exp rdfs:label ?expLabel .
-  ?ex stco:isSkillAppropriateFor ?p .
+  ?ex casto:isSkillAppropriateFor ?p .
   FILTER(LANG(?practitionerLabel) = "en" && LANG(?expLabel) = "en")
 }
 GROUP BY ?practitionerLabel ?expLabel

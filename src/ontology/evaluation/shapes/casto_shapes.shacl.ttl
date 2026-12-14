@@ -1,0 +1,413 @@
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix casto:  <https://purl.org/casto/ontology#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix schema: <https://schema.org/> .
+
+# =============================================================================
+# CASTO — SHACL Shapes Graph (Closed-World Data Integrity & Stage 2 Contract)
+# =============================================================================
+# Purpose:
+#   While OWL 2 DL operates under the Open-World Assumption (OWA) for sound
+#   deductive reasoning, downstream consumers (Stage 2 Recommender System)
+#   require strict Closed-World Assumption (CWA) completeness and cross-entity
+#   consistency guarantees (KNF-06 & T-08):
+#     - No missing biomechanics, spatial dimensions, or physiological attributes.
+#     - All numeric values within domain-valid physiological/physical bounds.
+#     - Every TrainingSession & ExercisePrescription complies with its target
+#       TrainingContext's RPE cap, session duration ceiling, extended rest
+#       adaptation (>= 120s), and isometric hold duration specification.
+# =============================================================================
+
+casto:Prefixes
+    a owl:Ontology ;
+    sh:declare [
+        sh:prefix "casto" ;
+        sh:namespace "https://purl.org/casto/ontology#"^^xsd:anyURI ;
+    ] .
+
+casto:StrengthExerciseShape
+    a sh:NodeShape ;
+    sh:targetClass casto:StrengthExercise ;
+    sh:name "StrengthExercise Completeness Shape"@en ;
+    sh:description "Menjamin setiap individu StrengthExercise memiliki seluruh atribut biomekanika, spasial, dan fisiologis yang dibutuhkan oleh sistem rekomendasi Tahap 2."@id ;
+
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki minimal satu rdfs:label." ;
+    ] ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki skos:prefLabel." ;
+    ] ;
+    sh:property [
+        sh:path schema:description ;
+        sh:minCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki schema:description." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasMovementPattern ;
+        sh:class casto:MovementPattern ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 MovementPattern." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasMuscleAction ;
+        sh:class casto:MuscleActionType ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 MuscleActionType." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasMovementComplexity ;
+        sh:class casto:MovementComplexity ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 MovementComplexity." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasModality ;
+        sh:class casto:ExerciseModality ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 ExerciseModality." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasDifficultyLevel ;
+        sh:class casto:DifficultyLevel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 DifficultyLevel." ;
+    ] ;
+    sh:property [
+        sh:path casto:requiresPrimaryEquipment ;
+        sh:class casto:ExerciseEquipment ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 requiresPrimaryEquipment." ;
+    ] ;
+    sh:property [
+        sh:path casto:targetsPrimaryMuscle ;
+        sh:class casto:MuscleGroup ;
+        sh:minCount 1 ;
+        sh:message "Setiap StrengthExercise wajib menargetkan minimal 1 otot primer (agonist)." ;
+    ] ;
+    sh:property [
+        sh:path casto:supportsTrainingGoal ;
+        sh:class casto:TrainingGoal ;
+        sh:minCount 1 ;
+        sh:message "Setiap StrengthExercise wajib mendukung minimal 1 TrainingGoal." ;
+    ] ;
+    sh:property [
+        sh:path casto:requiredFloorAreaSqm ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minExclusive 0.0 ;
+        sh:maxInclusive 30.0 ;
+        sh:message "requiredFloorAreaSqm wajib bernilai numerik dalam rentang (0.0, 30.0] m2." ;
+    ] ;
+    sh:property [
+        sh:path casto:requiredCeilingClearanceM ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minExclusive 0.5 ;
+        sh:maxInclusive 5.0 ;
+        sh:message "requiredCeilingClearanceM wajib bernilai numerik dalam rentang (0.5, 5.0] m." ;
+    ] ;
+    sh:property [
+        sh:path casto:defaultRPE ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1.0 ;
+        sh:maxInclusive 10.0 ;
+        sh:message "defaultRPE wajib berada pada skala Borg CR-10 [1.0, 10.0]." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasNoiseLevel ;
+        sh:class casto:SeverityOrIntensityLevel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 hasNoiseLevel." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasImpactLevel ;
+        sh:class casto:SeverityOrIntensityLevel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 hasImpactLevel." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasMetabolicDemand ;
+        sh:class casto:SeverityOrIntensityLevel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 hasMetabolicDemand." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasHydrationRisk ;
+        sh:class casto:SeverityOrIntensityLevel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap StrengthExercise wajib memiliki tepat 1 hasHydrationRisk." ;
+    ] .
+
+
+casto:SpatialEnvironmentContextShape
+    a sh:NodeShape ;
+    sh:targetClass casto:SpatialEnvironmentContext ;
+    sh:name "SpatialEnvironmentContext Completeness Shape"@en ;
+
+    sh:property [
+        sh:path casto:usableFloorAreaSqm ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minExclusive 0.0 ;
+        sh:message "usableFloorAreaSqm wajib > 0.0 m2." ;
+    ] ;
+    sh:property [
+        sh:path casto:ceilingHeightM ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minExclusive 1.0 ;
+        sh:message "ceilingHeightM wajib > 1.0 m." ;
+    ] ;
+    sh:property [
+        sh:path casto:maxAllowedNoiseRank ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 3 ;
+        sh:message "maxAllowedNoiseRank wajib integer dalam rentang [1, 3]." ;
+    ] ;
+    sh:property [
+        sh:path casto:maxAllowedImpactRank ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 3 ;
+        sh:message "maxAllowedImpactRank wajib integer dalam rentang [1, 3]." ;
+    ] .
+
+
+casto:PhysiologicalTemporalContextShape
+    a sh:NodeShape ;
+    sh:targetClass casto:PhysiologicalTemporalContext ;
+    sh:name "PhysiologicalTemporalContext Completeness Shape"@en ;
+
+    sh:property [
+        sh:path casto:isFastingState ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:message "isFastingState wajib boolean." ;
+    ] ;
+    sh:property [
+        sh:path casto:allowsFluidIntake ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:message "allowsFluidIntake wajib boolean." ;
+    ] ;
+    sh:property [
+        sh:path casto:recommendedMaxRPE ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1.0 ;
+        sh:maxInclusive 10.0 ;
+        sh:message "recommendedMaxRPE wajib dalam rentang [1.0, 10.0]." ;
+    ] ;
+    sh:property [
+        sh:path casto:maxAllowedHydrationRiskRank ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 3 ;
+        sh:message "maxAllowedHydrationRiskRank wajib integer dalam rentang [1, 3]." ;
+    ] .
+
+
+casto:TrainingContextShape
+    a sh:NodeShape ;
+    sh:targetClass casto:TrainingContext ;
+    sh:name "Composite TrainingContext Completeness Shape"@en ;
+
+    sh:property [
+        sh:path casto:hasSpatialContext ;
+        sh:class casto:SpatialEnvironmentContext ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap TrainingContext wajib memiliki tepat 1 hasSpatialContext." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasPhysiologicalContext ;
+        sh:class casto:PhysiologicalTemporalContext ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap TrainingContext wajib memiliki tepat 1 hasPhysiologicalContext." ;
+    ] .
+
+
+casto:PractitionerShape
+    a sh:NodeShape ;
+    sh:targetClass casto:Practitioner ;
+    sh:name "Practitioner Profile Completeness Shape"@en ;
+
+    sh:property [
+        sh:path casto:hasExperienceLevel ;
+        sh:class casto:DifficultyLevel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap Practitioner wajib memiliki tepat 1 hasExperienceLevel." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasTrainingGoal ;
+        sh:class casto:TrainingGoal ;
+        sh:minCount 1 ;
+        sh:message "Setiap Practitioner wajib memiliki minimal 1 hasTrainingGoal." ;
+    ] ;
+    sh:property [
+        sh:path casto:operatesInContext ;
+        sh:class casto:TrainingContext ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap Practitioner wajib memiliki tepat 1 operatesInContext." ;
+    ] .
+
+
+casto:ExercisePrescriptionShape
+    a sh:NodeShape ;
+    sh:targetClass casto:ExercisePrescription ;
+    sh:name "FITT-VP ExercisePrescription Completeness & Safety Shape"@en ;
+
+    sh:property [
+        sh:path casto:prescribesExerciseType ;
+        sh:class casto:StrengthExercise ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap ExercisePrescription wajib merujuk tepat 1 StrengthExercise." ;
+    ] ;
+    sh:property [
+        sh:path casto:prescribedSets ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 12 ;
+        sh:message "prescribedSets wajib berada dalam [1, 12]." ;
+    ] ;
+    sh:property [
+        sh:path casto:prescribedTargetRPE ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 1.0 ;
+        sh:maxInclusive 10.0 ;
+        sh:message "prescribedTargetRPE wajib berada dalam [1.0, 10.0]." ;
+    ] ;
+    sh:property [
+        sh:path casto:prescribedRestSec ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 15 ;
+        sh:maxInclusive 600 ;
+        sh:message "prescribedRestSec wajib berada dalam [15, 600] detik." ;
+    ] ;
+    sh:property [
+        sh:path casto:prescribedHoldDurationSec ;
+        sh:maxCount 1 ;
+        sh:minInclusive 5 ;
+        sh:maxInclusive 300 ;
+        sh:message "Jika diisi, prescribedHoldDurationSec wajib berada dalam [5, 300] detik." ;
+    ] ;
+    # SHACL-SPARQL (T-08): Isometric prescriptions must specify prescribedHoldDurationSec > 0
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Preskripsi latihan isometrik wajib mencantumkan prescribedHoldDurationSec > 0 detik (T-08)." ;
+        sh:prefixes casto:Prefixes ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this casto:prescribesExerciseType ?ex .
+                ?ex a casto:IsometricStrengthExercise .
+                FILTER NOT EXISTS {
+                    $this casto:prescribedHoldDurationSec ?hold .
+                    FILTER(?hold > 0)
+                }
+            }
+        """ ;
+    ] .
+
+
+casto:TrainingSessionShape
+    a sh:NodeShape ;
+    sh:targetClass casto:TrainingSession ;
+    sh:name "TrainingSession Contextual Compliance Shape (T-08)"@en ;
+
+    sh:property [
+        sh:path casto:designedForContext ;
+        sh:class casto:TrainingContext ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Setiap TrainingSession wajib memiliki tepat 1 designedForContext." ;
+    ] ;
+    sh:property [
+        sh:path casto:hasSessionDurationMin ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 10 ;
+        sh:maxInclusive 180 ;
+        sh:message "hasSessionDurationMin wajib berada dalam [10, 180] menit." ;
+    ] ;
+    # SHACL-SPARQL (T-08): Session duration <= physiological context max duration
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Durasi sesi (hasSessionDurationMin) melebihi batas recommendedMaxSessionDurationMin konteks fisiologisnya (T-08)." ;
+        sh:prefixes casto:Prefixes ;
+        sh:select """
+            SELECT $this ?dur ?maxDur
+            WHERE {
+                $this casto:hasSessionDurationMin ?dur ;
+                      casto:designedForContext ?ctx .
+                ?ctx casto:hasPhysiologicalContext ?phys .
+                ?phys casto:recommendedMaxSessionDurationMin ?maxDur .
+                FILTER(?dur > ?maxDur)
+            }
+        """ ;
+    ] ;
+    # SHACL-SPARQL (T-08): Prescription target RPE <= physiological context recommendedMaxRPE
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Target RPE preskripsi melebihi recommendedMaxRPE konteks fisiologis sesi (T-08)." ;
+        sh:prefixes casto:Prefixes ;
+        sh:select """
+            SELECT $this ?rx ?rpe ?maxRpe
+            WHERE {
+                $this casto:hasPrescribedExercise ?rx ;
+                      casto:designedForContext ?ctx .
+                ?rx casto:prescribedTargetRPE ?rpe .
+                ?ctx casto:hasPhysiologicalContext ?phys .
+                ?phys casto:recommendedMaxRPE ?maxRpe .
+                FILTER(?rpe > ?maxRpe)
+            }
+        """ ;
+    ] ;
+    # SHACL-SPARQL (T-08): If context triggers Adapt_ExtendRestInterval120s, rest >= 120s
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Preskripsi pada konteks yang memicu Adapt_ExtendRestInterval120s wajib memiliki prescribedRestSec >= 120 detik (T-08)." ;
+        sh:prefixes casto:Prefixes ;
+        sh:select """
+            SELECT $this ?rx ?rest
+            WHERE {
+                $this casto:hasPrescribedExercise ?rx ;
+                      casto:designedForContext ?ctx .
+                ?ctx casto:recommendsAdaptation casto:Adapt_ExtendRestInterval120s .
+                ?rx casto:prescribedRestSec ?rest .
+                FILTER(?rest < 120)
+            }
+        """ ;
+    ] .

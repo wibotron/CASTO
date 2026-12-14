@@ -1,20 +1,29 @@
-# CQ07 [CQG2 — Normal]: Kandidat latihan aman pada kondisi gym normal untuk praktisi dengan nyeri lutut (Rina)
-# menggunakan negasi tertutup (FILTER NOT EXISTS) atas relasi kontraindikasi.
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# CQ-07 [KF-02 — Normal]: Sendi yang terdampak oleh cedera praktisi (Rina: nyeri lutut)
+# serta latihan yang direkomendasikan aman dan TIDAK membebani sendi tersebut.
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?exerciseLabel ?patternLabel ?equipLabel ?rpe
+SELECT ?injuryLabel ?jointLabel ?exerciseLabel ?patternLabel ?equipLabel ?rpe
 WHERE {
-  stco:Practitioner_Rina_GymKneeInjury stco:hasCandidateExercise ?ex .
-  FILTER NOT EXISTS {
-    stco:Practitioner_Rina_GymKneeInjury stco:hasContraindicatedExercise ?ex .
-  }
+  casto:Practitioner_Rina_GymKneeInjury
+      casto:hasInjuryCondition ?inj ;
+      casto:hasRecommendedExercise ?ex .
+  ?inj rdfs:label ?injuryLabel ;
+       casto:affectsAnatomicalJoint ?j .
+  ?j rdfs:label ?jointLabel .
+  FILTER NOT EXISTS { ?ex casto:placesHighStressOnJoint ?j . }
   ?ex rdfs:label ?exerciseLabel ;
-      stco:hasMovementPattern ?pat ;
-      stco:requiresPrimaryEquipment ?eq ;
-      stco:defaultRPE ?rpe .
+      casto:hasMovementPattern ?pat ;
+      casto:requiresPrimaryEquipment ?eq ;
+      casto:defaultRPE ?rpe .
   ?pat rdfs:label ?patternLabel .
-  ?eq rdfs:label ?equipLabel .
-  FILTER(LANG(?exerciseLabel) = "en" && LANG(?patternLabel) = "en" && LANG(?equipLabel) = "en")
+  ?eq  rdfs:label ?equipLabel .
+  FILTER(
+    LANG(?injuryLabel) = "en" &&
+    LANG(?jointLabel) = "en" &&
+    LANG(?exerciseLabel) = "en" &&
+    LANG(?patternLabel) = "en" &&
+    LANG(?equipLabel) = "en"
+  )
 }
 ORDER BY ?patternLabel ?exerciseLabel

@@ -1,0 +1,40 @@
+# ROBOT-verify-style Violation Query [Expected 0 rows]:
+# Memastikan tidak ada pelanggaran keselamatan atau anomali logika pascapenalaran:
+#   1) Tidak ada latihan pada hasRecommendedExercise yang sekaligus berstatus kontraindikasi.
+#   2) Tidak ada latihan yang secara bersamaan kompatibel DAN tidak kompatibel pada ruang sama.
+#   3) Tidak ada latihan yang kompatibel fisiologis sekaligus dikontraindikasikan pada kondisi sama.
+#   4) Tidak ada pasangan (latihan, otot) yang memegang lebih dari satu peran otot sekaligus.
+PREFIX casto: <https://purl.org/casto/ontology#>
+
+SELECT ?violationType ?subject ?object
+WHERE {
+  {
+    BIND("RecommendedButContraindicated" AS ?violationType)
+    ?subject casto:isRecommendedExerciseFor ?object ;
+             casto:isContraindicatedForPractitioner ?object .
+  }
+  UNION
+  {
+    BIND("BothSpatiallyCompatibleAndIncompatible" AS ?violationType)
+    ?subject casto:isSpatiallyCompatibleWith ?object ;
+             casto:isSpatiallyIncompatibleWith ?object .
+  }
+  UNION
+  {
+    BIND("BothPhysiologicallyCompatibleAndContraindicated" AS ?violationType)
+    ?subject casto:isPhysiologicallyCompatibleWith ?object ;
+             casto:isPhysiologicallyContraindicatedIn ?object .
+  }
+  UNION
+  {
+    BIND("DuplicateMuscleRole" AS ?violationType)
+    VALUES (?r1 ?r2) {
+      (casto:targetsPrimaryMuscle casto:targetsSynergistMuscle)
+      (casto:targetsPrimaryMuscle casto:targetsAntagonistMuscle)
+      (casto:targetsSynergistMuscle casto:targetsAntagonistMuscle)
+    }
+    ?subject ?r1 ?object ;
+             ?r2 ?object .
+  }
+}
+ORDER BY ?violationType ?subject ?object

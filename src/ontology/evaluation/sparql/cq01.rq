@@ -1,21 +1,30 @@
-# CQ01 [CQG1 — Normal]: Latihan kekuatan yang menargetkan otot primer tertentu (Pectoralis Major)
-# beserta otot sinergis dan pola geraknya.
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# CQ-01 [KF-01 — Normal]: Otot agonis (primer), sinergis, dan antagonis pada latihan kekuatan
+# (serta pola geraknya).
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?exerciseLabel ?patternLabel (GROUP_CONCAT(DISTINCT ?synLabel; SEPARATOR=", ") AS ?synergists)
+SELECT ?exerciseLabel ?patternLabel
+       (GROUP_CONCAT(DISTINCT ?primLabel; SEPARATOR=", ") AS ?agonists)
+       (GROUP_CONCAT(DISTINCT ?synLabel;  SEPARATOR=", ") AS ?synergists)
+       (GROUP_CONCAT(DISTINCT ?antLabel;  SEPARATOR=", ") AS ?antagonists)
 WHERE {
-  ?ex a stco:StrengthExercise ;
+  ?ex a casto:StrengthExercise ;
       rdfs:label ?exerciseLabel ;
-      stco:targetsPrimaryMuscle stco:Muscle_PectoralisMajor ;
-      stco:hasMovementPattern ?pat .
+      casto:hasMovementPattern ?pat ;
+      casto:targetsPrimaryMuscle ?prim .
   ?pat rdfs:label ?patternLabel .
+  ?prim rdfs:label ?primLabel .
   OPTIONAL {
-    ?ex stco:targetsSynergistMuscle ?syn .
+    ?ex casto:targetsSynergistMuscle ?syn .
     ?syn rdfs:label ?synLabel .
     FILTER(LANG(?synLabel) = "en")
   }
-  FILTER(LANG(?exerciseLabel) = "en" && LANG(?patternLabel) = "en")
+  OPTIONAL {
+    ?ex casto:targetsAntagonistMuscle ?ant .
+    ?ant rdfs:label ?antLabel .
+    FILTER(LANG(?antLabel) = "en")
+  }
+  FILTER(LANG(?exerciseLabel) = "en" && LANG(?patternLabel) = "en" && LANG(?primLabel) = "en")
 }
 GROUP BY ?exerciseLabel ?patternLabel
 ORDER BY ?exerciseLabel

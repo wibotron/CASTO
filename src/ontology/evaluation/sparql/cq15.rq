@@ -1,17 +1,25 @@
-# CQ15 [CQG4 — GAP CQ]: Perbandingan jumlah dan daftar latihan yang layak pada ruang kamar kos yang sama
-# antara siang hari bulan Ramadan (puasa kering) vs malam pasca-berbuka (terhidrasi).
+# CQ-15 [KF-04 — GAP CQ]: Perubahan batas RPE, batas risiko dehidrasi, durasi sesi maksimal,
+# dan jumlah latihan kompatibel secara fisiologis antara tengah hari puasa, menjelang berbuka,
+# dan sesudah berbuka.
 # Tidak dapat dijawab oleh LiFT, OPE, PACO, maupun EXMO.
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?contextLabel ?maxRPE (COUNT(DISTINCT ?ex) AS ?suitableCount)
+SELECT ?physLabel ?hoursUntilRehyd ?maxRPE ?maxHydRank ?maxDurMin
+       (COUNT(DISTINCT ?ex) AS ?compatibleExerciseCount)
 WHERE {
-  VALUES ?ctx { stco:Ctx_BoardingRoom_RamadanMidday stco:Ctx_BoardingRoom_RamadanPostIftar }
-  ?ctx rdfs:label ?contextLabel ;
-       stco:hasPhysiologicalContext ?phys ;
-       stco:hasSuitableExercise ?ex .
-  ?phys stco:recommendedMaxRPE ?maxRPE .
-  FILTER(LANG(?contextLabel) = "en")
+  VALUES ?phys {
+    casto:Phys_RamadanDaytime_Midday
+    casto:Phys_RamadanDaytime_PreIftar
+    casto:Phys_RamadanPostIftar_Evening
+  }
+  ?phys rdfs:label ?physLabel ;
+        casto:hoursUntilRehydration ?hoursUntilRehyd ;
+        casto:recommendedMaxRPE ?maxRPE ;
+        casto:maxAllowedHydrationRiskRank ?maxHydRank ;
+        casto:recommendedMaxSessionDurationMin ?maxDurMin .
+  OPTIONAL { ?ex casto:isPhysiologicallyCompatibleWith ?phys . }
+  FILTER(LANG(?physLabel) = "en")
 }
-GROUP BY ?contextLabel ?maxRPE
+GROUP BY ?physLabel ?hoursUntilRehyd ?maxRPE ?maxHydRank ?maxDurMin
 ORDER BY ?maxRPE

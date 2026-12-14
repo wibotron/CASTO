@@ -1,0 +1,20 @@
+# KNF-03 [Interoperability Audit]: Menampilkan seluruh pemetaan semantik SKOS
+# (skos:exactMatch, skos:closeMatch, skos:broadMatch) dari entitas CASTO ke ontologi
+# rujukan (LiFT, OPE, PACO, EXMO) dan terminologi biomedis (NCIt, UBERON, GO).
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?entityLabel ?matchType ?externalIRI
+WHERE {
+  VALUES (?pred ?matchType) {
+    (skos:exactMatch "skos:exactMatch")
+    (skos:closeMatch "skos:closeMatch")
+    (skos:broadMatch "skos:broadMatch")
+  }
+  ?entity ?pred ?externalIRI ;
+          rdfs:label ?entityLabel .
+  FILTER(STRSTARTS(STR(?entity), "https://purl.org/casto/ontology#"))
+  FILTER(LANG(?entityLabel) = "en")
+}
+ORDER BY ?matchType ?entityLabel ?externalIRI

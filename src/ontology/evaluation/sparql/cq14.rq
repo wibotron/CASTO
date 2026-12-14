@@ -1,16 +1,16 @@
-# CQ14 [CQG4 — GAP CQ]: Strategi adaptasi FITT-VP yang direkomendasikan secara deduktif (SWRL R10a-R10f)
-# untuk konteks puasa siang hari Ramadan (membandingkan tengah hari vs sore menjelang berbuka / pre-iftar).
+# CQ-14 [KF-04 — GAP CQ]: Strategi adaptasi FITT-VP otomatis (SWRL R10a-R10f) pada puasa kering,
+# membandingkan jendela tengah hari (> 3.0 jam menuju berbuka) dan menjelang berbuka (<= 1.5 jam).
 # Tidak dapat dijawab oleh LiFT, OPE, PACO, maupun EXMO.
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?contextLabel ?hoursUntilRehyd ?adaptLabel
 WHERE {
-  VALUES ?ctx { stco:Ctx_BoardingRoom_RamadanMidday stco:Ctx_BoardingRoomBodyweight_RamadanPreIftar }
+  VALUES ?ctx { casto:Ctx_BoardingRoom_RamadanMidday casto:Ctx_BoardingRoomBodyweight_RamadanPreIftar }
   ?ctx rdfs:label ?contextLabel ;
-       stco:hasPhysiologicalContext ?phys ;
-       stco:recommendsAdaptation ?adapt .
-  ?phys stco:hoursUntilRehydration ?hoursUntilRehyd .
+       casto:hasPhysiologicalContext ?phys ;
+       casto:recommendsAdaptation ?adapt .
+  ?phys casto:hoursUntilRehydration ?hoursUntilRehyd .
   ?adapt rdfs:label ?adaptLabel .
   FILTER(LANG(?contextLabel) = "en" && LANG(?adaptLabel) = "en")
 }

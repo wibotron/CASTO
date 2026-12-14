@@ -1,18 +1,32 @@
-# CQ09 [CQG3 — GAP CQ]: Latihan kekuatan yang kompatibel secara spasial, akustik, dan ketersediaan alat
-# pada kamar kos 3x3m (ruang efektif 2.5 m2, alat minimal) vs kamar kos sangat sempit (2.0 m2, tanpa alat beban).
+# CQ-09 [KF-03 — GAP CQ]: Latihan kekuatan yang TIDAK kompatibel secara spasial dengan
+# kamar kos 3x3m (SWRL R6a-R6d + CWA ketidaktersediaan alat T-02), beserta batas yang dilampaui.
 # Tidak dapat dijawab oleh LiFT, OPE, PACO, maupun EXMO.
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?envLabel ?exerciseLabel ?equipLabel ?floorArea
+SELECT ?exerciseLabel ?floorArea ?ceilingM ?noiseRank ?impactRank ?violatedBounds
 WHERE {
-  VALUES ?env { stco:Env_BoardingRoom_Minimal stco:Env_BoardingRoom_BodyweightOnly }
-  ?ex stco:isSpatiallyCompatibleWith ?env ;
+  BIND(casto:Env_BoardingRoom_Minimal AS ?env)
+  ?env casto:usableFloorAreaSqm ?maxFloor ;
+       casto:ceilingHeightM ?maxCeil ;
+       casto:maxAllowedNoiseRank ?maxNoise ;
+       casto:maxAllowedImpactRank ?maxImp .
+  ?ex casto:isSpatiallyIncompatibleWith ?env ;
       rdfs:label ?exerciseLabel ;
-      stco:requiresPrimaryEquipment ?eq ;
-      stco:requiredFloorAreaSqm ?floorArea .
-  ?env rdfs:label ?envLabel .
-  ?eq rdfs:label ?equipLabel .
-  FILTER(LANG(?envLabel) = "en" && LANG(?exerciseLabel) = "en" && LANG(?equipLabel) = "en")
+      casto:requiredFloorAreaSqm ?floorArea ;
+      casto:requiredCeilingClearanceM ?ceilingM ;
+      casto:hasNoiseLevel/casto:hasSeverityRank ?noiseRank ;
+      casto:hasImpactLevel/casto:hasSeverityRank ?impactRank .
+  BIND(
+    CONCAT(
+      IF(?floorArea > ?maxFloor, "FloorArea; ", ""),
+      IF(?ceilingM > ?maxCeil, "CeilingHeight; ", ""),
+      IF(?noiseRank > ?maxNoise, "Noise; ", ""),
+      IF(?impactRank > ?maxImp, "Impact; ", ""),
+      IF(NOT EXISTS { ?ex casto:satisfiesEquipmentOf ?env }, "MissingEquipment; ", "")
+    ) AS ?rawReasons
+  )
+  BIND(REPLACE(?rawReasons, "; $", "") AS ?violatedBounds)
+  FILTER(LANG(?exerciseLabel) = "en")
 }
-ORDER BY ?envLabel ?exerciseLabel
+ORDER BY DESC(?floorArea) ?exerciseLabel

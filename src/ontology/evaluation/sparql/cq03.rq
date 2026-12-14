@@ -1,16 +1,18 @@
-# CQ03 [CQG1 — Normal]: Inferensi regio tubuh (targetsBodyRegion via OWL 2 DL Property Chain
-# targetsPrimaryMuscle o isPartOfBodyRegion) beserta peralatan utama yang dibutuhkan.
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# CQ-03 [KF-01 — Normal]: Latihan kekuatan berkontraksi isometrik (klasifikasi otomatis OWL 2 DL
+# IsometricStrengthExercise), beserta pola gerak dan peralatan utamanya.
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?regionLabel ?exerciseLabel ?equipLabel
+SELECT ?exerciseLabel ?patternLabel ?equipLabel ?floorArea ?rpe
 WHERE {
-  ?ex a stco:StrengthExercise ;
+  ?ex a casto:IsometricStrengthExercise ;
       rdfs:label ?exerciseLabel ;
-      stco:targetsBodyRegion ?reg ;
-      stco:requiresPrimaryEquipment ?eq .
-  ?reg rdfs:label ?regionLabel .
-  ?eq rdfs:label ?equipLabel .
-  FILTER(LANG(?regionLabel) = "en" && LANG(?exerciseLabel) = "en" && LANG(?equipLabel) = "en")
+      casto:hasMovementPattern ?pat ;
+      casto:requiresPrimaryEquipment ?eq ;
+      casto:requiredFloorAreaSqm ?floorArea ;
+      casto:defaultRPE ?rpe .
+  ?pat rdfs:label ?patternLabel .
+  ?eq  rdfs:label ?equipLabel .
+  FILTER(LANG(?exerciseLabel) = "en" && LANG(?patternLabel) = "en" && LANG(?equipLabel) = "en")
 }
-ORDER BY ?regionLabel ?exerciseLabel
+ORDER BY ?exerciseLabel

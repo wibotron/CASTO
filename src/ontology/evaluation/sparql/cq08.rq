@@ -1,19 +1,16 @@
-# CQ08 [CQG3 — GAP CQ]: Latihan kekuatan yang secara otomatis terklasifikasi sebagai CompactSpaceExercise
-# (luas lantai <= 2.5 m2, plafon <= 2.2 m, benturan rendah, kebisingan rendah).
+# CQ-08 [KF-03 — GAP CQ]: Latihan kekuatan yang memenuhi dimensi spasial (luas lantai dan
+# tinggi plafon) kamar kos 3x3m (SWRL R1), beserta status klasifikasi otomatis CompactSpaceExercise.
 # Tidak dapat dijawab oleh LiFT, OPE, PACO, maupun EXMO.
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?exerciseLabel ?floorArea ?ceilingM ?noiseLabel ?impactLabel
+SELECT ?exerciseLabel ?floorArea ?ceilingM ?isCompactClass
 WHERE {
-  ?ex a stco:CompactSpaceExercise ;
+  ?ex casto:satisfiesSpatialDimensionsOf casto:Env_BoardingRoom_Minimal ;
       rdfs:label ?exerciseLabel ;
-      stco:requiredFloorAreaSqm ?floorArea ;
-      stco:requiredCeilingClearanceM ?ceilingM ;
-      stco:hasNoiseLevel ?nl ;
-      stco:hasImpactLevel ?il .
-  ?nl rdfs:label ?noiseLabel .
-  ?il rdfs:label ?impactLabel .
-  FILTER(LANG(?exerciseLabel) = "en" && LANG(?noiseLabel) = "en" && LANG(?impactLabel) = "en")
+      casto:requiredFloorAreaSqm ?floorArea ;
+      casto:requiredCeilingClearanceM ?ceilingM .
+  BIND(EXISTS { ?ex a casto:CompactSpaceExercise . } AS ?isCompactClass)
+  FILTER(LANG(?exerciseLabel) = "en")
 }
 ORDER BY ?floorArea ?exerciseLabel

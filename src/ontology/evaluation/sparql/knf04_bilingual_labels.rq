@@ -1,0 +1,21 @@
+# KNF-04 [Violation Query — Expected 0 rows]: Mencari kelas atau properti CASTO yang belum
+# memiliki label bahasa Inggris (@en), label bahasa Indonesia (@id), skos:prefLabel, atau
+# schema:description.
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX schema: <https://schema.org/>
+
+SELECT DISTINCT ?entity
+WHERE {
+  VALUES ?kind { owl:Class owl:ObjectProperty owl:DatatypeProperty }
+  ?entity a ?kind .
+  FILTER(STRSTARTS(STR(?entity), "https://purl.org/casto/ontology#"))
+  FILTER(
+    NOT EXISTS { ?entity rdfs:label ?lEn . FILTER(LANG(?lEn) = "en") } ||
+    NOT EXISTS { ?entity rdfs:label ?lId . FILTER(LANG(?lId) = "id") } ||
+    NOT EXISTS { ?entity skos:prefLabel ?p . } ||
+    NOT EXISTS { ?entity schema:description ?d . }
+  )
+}
+ORDER BY ?entity

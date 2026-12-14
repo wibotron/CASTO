@@ -1,19 +1,19 @@
-# CQ06 [CQG2 — Normal]: Inferensi otomatis latihan yang DIKONTRAINDIKASIKAN bagi praktisi
-# dengan kondisi cedera muskuloskeletal (Property Chain + SWRL R13).
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# CQ-06 [KF-02 — Normal]: Latihan kekuatan yang dikontraindikasikan bagi praktisi dengan cedera
+# pada sendi tertentu (inferensi Property Chain 2 + SWRL R13).
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?practitionerLabel ?injuryLabel ?jointLabel ?exerciseLabel
 WHERE {
-  ?p a stco:Practitioner ;
+  ?p a casto:Practitioner ;
      rdfs:label ?practitionerLabel ;
-     stco:hasInjuryCondition ?inj ;
-     stco:hasContraindicatedExercise ?ex .
+     casto:hasInjuryCondition ?inj ;
+     casto:hasContraindicatedExercise ?ex .
   ?inj rdfs:label ?injuryLabel ;
-       stco:affectsAnatomicalJoint ?j .
+       casto:affectsAnatomicalJoint ?j .
   ?j rdfs:label ?jointLabel .
   ?ex rdfs:label ?exerciseLabel ;
-      stco:placesHighStressOnJoint ?j .
+      casto:placesHighStressOnJoint ?j .
   FILTER(LANG(?practitionerLabel) = "en" && LANG(?injuryLabel) = "en" && LANG(?jointLabel) = "en" && LANG(?exerciseLabel) = "en")
 }
 ORDER BY ?practitionerLabel ?exerciseLabel

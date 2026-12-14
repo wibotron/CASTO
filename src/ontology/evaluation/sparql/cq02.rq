@@ -1,17 +1,16 @@
-# CQ02 [CQG1 — Normal]: Klasifikasi otomatis latihan kekuatan berdasarkan kompleksitas sendi
-# (Compound vs Isolation) dan tipe kontraksi otot (Isotonic vs Isometric) melalui OWL 2 DL Defined Classes.
-PREFIX stco: <https://purl.org/stco/ontology#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# CQ-02 [KF-01 — Normal]: Regio tubuh yang ditargetkan setiap latihan kekuatan, dihitung otomatis
+# dari otot primernya melalui Property Chain 1 (targetsPrimaryMuscle o isPartOfBodyRegion).
+PREFIX casto: <https://purl.org/casto/ontology#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?category ?exerciseLabel
+SELECT ?regionLabel ?exerciseLabel ?equipLabel
 WHERE {
-  VALUES (?cls ?category) {
-    (stco:CompoundStrengthExercise  "Compound (Multi-Joint)")
-    (stco:IsolationStrengthExercise "Isolation (Single-Joint)")
-    (stco:IsometricStrengthExercise "Isometric Contraction")
-  }
-  ?ex a ?cls ;
-      rdfs:label ?exerciseLabel .
-  FILTER(LANG(?exerciseLabel) = "en")
+  ?ex a casto:StrengthExercise ;
+      rdfs:label ?exerciseLabel ;
+      casto:targetsBodyRegion ?reg ;
+      casto:requiresPrimaryEquipment ?eq .
+  ?reg rdfs:label ?regionLabel .
+  ?eq  rdfs:label ?equipLabel .
+  FILTER(LANG(?regionLabel) = "en" && LANG(?exerciseLabel) = "en" && LANG(?equipLabel) = "en")
 }
-ORDER BY ?category ?exerciseLabel
+ORDER BY ?regionLabel ?exerciseLabel
