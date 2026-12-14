@@ -12,7 +12,7 @@
 | IRI ontologi | `https://purl.org/casto/ontology` | Pengenal unik ontologi sebagai satu kesatuan (berkas) |
 | Bahasa ontologi | OWL 2 DL | Bahasa standar W3C untuk menuliskan ontologi. Menyediakan sintaks konkret (mis. RDF/XML, Turtle) dan membatasi konstruk yang boleh dipakai agar penalaran tetap *decidable* (pasti berhenti) |
 | Ekspresivitas logika | $\mathcal{SROIQ}^{(D)}$ | Logika deskripsi yang menjadi landasan formal OWL 2 DL. Menetapkan makna (semantik) tiap konstruk dan fitur logika apa yang tersedia |
-| Aturan tambahan | 20 klausa *DL-safe SWRL* | Aturan di luar kemampuan ekspresi OWL 2 DL, misalnya perbandingan nilai antarproperti numerik. Bersifat *DL-safe* sehingga penalaran tetap *decidable*, dan memerlukan *reasoner* yang mendukung SWRL |
+| Aturan tambahan | 14 aturan konseptual (22 klausa *DL-safe SWRL*) + 2 aturan pascapenalaran CWA | Aturan di luar kemampuan ekspresi OWL 2 DL, misalnya perbandingan nilai antarproperti numerik (*DL-safe* SWRL pada Pellet) serta negasi sebagai kegagalan (*negation as failure*) pada tahap pascapenalaran SPARQL `CONSTRUCT` |
 
 ## 2. Pendahuluan
 
@@ -22,7 +22,7 @@ CASTO adalah ontologi OWL 2 DL yang menyimpan pengetahuan domain latihan kekuata
 
 - Inti latihan kekuatan: tipe latihan beserta otot agonis, sinergis, dan antagonis; pola gerak; tipe kontraksi; kompleksitas sendi; sendi yang terbebani; modalitas; peralatan; struktur program, sesi, dan preskripsi FITT-VP; serta profil praktisi (tingkat pengalaman, tujuan, dan cedera).
 - Lapisan konteks umum: lingkungan spasial (luas lantai efektif, tinggi plafon, batas kebisingan dan benturan, alat yang tersedia) dan kondisi fisiologis-temporal (status puasa, akses cairan, sisa waktu menuju rehidrasi, batas RPE, dan batas risiko dehidrasi).
-- Lapisan penalaran: kelas terdefinisi OWL 2 DL, tiga rantai properti, dan 20 klausa *DL-safe SWRL* yang membandingkan atribut kuantitatif latihan dengan atribut konteks.
+- Lapisan penalaran: kelas terdefinisi OWL 2 DL, tiga rantai properti, 22 klausa *DL-safe SWRL* (14 aturan konseptual) yang membandingkan atribut kuantitatif latihan dengan atribut konteks, serta dua aturan pascapenalaran *closed-world* (SPARQL `CONSTRUCT`) untuk ketidaktersediaan alat dan penyaringan rekomendasi bebas cedera.
 
 Dari ketiga lapisan tersebut, *reasoner* dapat menyimpulkan secara otomatis: kecocokan atau ketidakcocokan spasial suatu latihan, kontraindikasi fisiologis pada puasa kering, kontraindikasi akibat cedera sendi, latihan pengganti yang mempertahankan pola gerak dan otot primer, strategi adaptasi FITT-VP, serta latihan kandidat bagi praktisi tertentu pada konteks tertentu.
 
@@ -98,7 +98,7 @@ Basis penalaran (*reasoning backbone*) bagi pengembangan sistem rekomendasi lati
 | KF-02 | Perancangan program latihan dan keselamatan terhadap cedera | Memodelkan struktur program, sesi, preskripsi FITT-VP, dan kesesuaian dengan tingkat pengalaman; serta menginferensi kontraindikasi secara otomatis akibat cedera atau nyeri pada sendi atau regio tubuh | CQ-04, CQ-05, CQ-06, dan CQ-07 |
 | KF-03 | Penalaran konteks spasial dan substitusi otomatis | Menalar kecocokan luas lantai, tinggi plafon, batas kebisingan dan benturan, serta ketersediaan alat pada ruang terbatas; mendeteksi ketidakcocokan spasial; dan menginferensi latihan pengganti yang mempertahankan pola gerak dan otot primer yang sama | CQ-08, CQ-09, CQ-10, dan CQ-11 |
 | KF-04 | Penalaran konteks fisiologis puasa kering | Menalar batas RPE dan risiko dehidrasi pada puasa tanpa asupan cairan; menandai latihan yang dikontraindikasikan; dan menyusun strategi adaptasi FITT-VP yang peka terhadap sisa waktu menuju berbuka (rehidrasi), yaitu lebih dari 3 jam (tengah hari) dan 1,5 jam atau kurang (menjelang berbuka), dengan keadaan sesudah berbuka sebagai pembanding | CQ-12, CQ-13, CQ-14, dan CQ-15 |
-| KF-05 | Integrasi multikonteks dan keterpakaian | Menginferensi latihan yang aman dan sesuai untuk berbagai kombinasi kendala (kelas `MultiConstraintSafeExercise`; properti `isSuitableForContext` dan `isCandidateExerciseFor`) sehingga hasilnya dapat diakses melalui kueri SPARQL | CQ-16 dan CQ-17 |
+| KF-05 | Integrasi multikonteks dan keterpakaian | Menginferensi latihan yang aman dan sesuai untuk berbagai kombinasi kendala (kelas `MultiConstraintSafeExercise`; properti `isSuitableForContext`, `isCandidateExerciseFor`, dan rekomendasi tersaring `isRecommendedExerciseFor`) sehingga hasilnya dapat diakses melalui kueri SPARQL | CQ-16 dan CQ-17 |
 
 #### 2.4.2 Kebutuhan Nonfungsional
 
@@ -133,8 +133,8 @@ Proses ini dijalankan secara iteratif. Hasil CQ dan kebutuhan fungsional memenga
 | Artefak | Isi | Reasoner |
 |---|---|---|
 | Ontologi dasar (`casto.owl`, `casto.ttl`) | TBox, RBox, dan ABox tanpa aturan | HermiT atau Pellet |
-| Ontologi dengan aturan (`casto-with-rules.owl`, `casto-with-rules.ttl`) | Ontologi dasar beserta 20 klausa *DL-safe* SWRL | Pellet |
-| Graf terinferensi (`casto-inferred.owl`, `casto-inferred.ttl`) | Hasil materialisasi: klasifikasi kelas terdefinisi, rantai properti, dan asersi hasil aturan | tidak diperlukan (graf statis) |
+| Ontologi dengan aturan (`casto-with-rules.owl`, `casto-with-rules.ttl`) | Ontologi dasar beserta 22 klausa *DL-safe* SWRL | Pellet |
+| Graf terinferensi (`casto-inferred.owl`, `casto-inferred.ttl`) | Hasil materialisasi penuh: klasifikasi kelas terdefinisi, rantai properti, asersi 22 klausa SWRL, penutupan hierarki RDFS, dan 2 aturan pascapenalaran CWA | tidak diperlukan (graf statis) |
 
 #### 2.5.2 Penerapan Prinsip *Separation of Concerns* (SoC) untuk Menjaga Kemampuan Generalisasi Ontologi
 
@@ -177,6 +177,20 @@ Beberapa istilah struktural mudah tertukar. Tabel berikut menetapkan satu makna 
 | Istilah dan pengenal | Istilah adalah kata atau frasa bahasa Indonesia dalam uraian. Pengenal adalah nama pada kode (bahasa Inggris). Pasangannya dicantumkan pada bagian 3.1.3 | tipe latihan dan `ExerciseType` |
 
 Hubungan antaristilah: satu ontologi terdiri atas tujuh modul. Tiap modul memuat satu kelas puncak beserta subkelasnya, dan tiap kelas dapat memiliki individu. Properti mengaitkan individu dengan individu lain (properti objek) atau dengan nilai (properti data).
+
+### 2.7 Arsitektur Ontologi
+
+Desain arsitektur CASTO menerapkan prinsip pemisahan perhatian (*separation of concerns*, SoC) ke dalam empat lapisan konseptual yang saling melengkapi: (1) inti latihan kekuatan yang netral terhadap konteks (Modul A–D, F, dan G), (2) lapisan konteks umum yang modular (Modul E), (3) lapisan penalaran hibrida yang memisahkan deduksi dunia terbuka (*Open-World Assumption*, OWA) dari penyaringan dunia tertutup (*Closed-World Assumption*, CWA), serta (4) lapisan interoperabilitas *soft reuse*, kontrak kualitas SHACL, dan antarmuka konsumsi bagi sistem rekomendasi Tahap 2.
+
+![Arsitektur Konseptual Berlapis Ontologi CASTO](../../assets/casto-architecture.png)
+
+*Gambar 2.1 — Arsitektur konseptual berlapis Ontologi CASTO (sumber vektor tersedia pada [`casto-architecture.svg`](../../assets/casto-architecture.svg)).*
+
+Alur transformasi artefak dari definisi skema hingga graf termaterialisasi yang terverifikasi mengikuti lima tahap berurutan dengan gerbang verifikasi dan validasi otomatis pada bagian hilir:
+
+![Alur Pipeline Rekayasa, Penalaran, dan Evaluasi Ontologi CASTO](../../assets/casto-reasoning-pipeline.png)
+
+*Gambar 2.2 — Alur pipeline rekayasa, penalaran hibrida OWA→CWA, dan evaluasi otomatis CASTO (sumber vektor tersedia pada [`casto-reasoning-pipeline.svg`](../../assets/casto-reasoning-pipeline.svg)).*
 
 ## 3. Rekayasa Ontologi
 
@@ -257,7 +271,7 @@ Selain keempat ontologi tersebut, CASTO menautkan entitas anatomi dan luaran ke 
 
 | Ontologi sasaran | Entitas CASTO yang dipetakan | Properti pemetaan |
 |---|---|---|
-| NCIt | Kelompok otot (mis. `Muscle_PectoralisMajor` ke `NCIT_C33287`) dan konsep latihan resistensi | `skos:exactMatch`, `skos:closeMatch` |
+| NCIt | Kelompok otot (mis. `Muscle_PectoralisMajor` ke `NCIT_C33287`), tiga kepala deltoid (`Muscle_AnteriorDeltoid`, `Muscle_LateralDeltoid`, `Muscle_PosteriorDeltoid` ke `NCIT_C32447`), dan konsep latihan resistensi | `skos:exactMatch`, `skos:closeMatch`, `skos:broadMatch` |
 | UBERON | Otot lengan bawah (`Muscle_ForearmFlexors`) | `skos:exactMatch` |
 | GO | Hipertrofi otot (`Outcome_MuscleHypertrophy` ke `GO_0014896`) | `skos:exactMatch` |
 
@@ -265,7 +279,7 @@ Selain keempat ontologi tersebut, CASTO menautkan entitas anatomi dan luaran ke 
 
 Kosakata anotasi yang dipakai ulang secara langsung: SKOS (`skos:prefLabel`, `skos:altLabel`, `skos:exactMatch`, `skos:closeMatch`, `skos:broadMatch`), Schema.org (`schema:description`), dan Dublin Core Terms (`dcterms:title`, `dcterms:creator`, `dcterms:license`, `dcterms:created`).
 
-Catatan atas status rujukan: LiFT baru tersedia sebagai berkas salindia, sehingga dirujuk secara konseptual sebagai inspirasi pola pengetahuan. Pemetaan dilakukan dengan hati-hati, memakai `skos:exactMatch` hanya bila maknanya setara dan `skos:closeMatch` bila hanya mirip.
+Catatan atas status rujukan: LiFT baru tersedia sebagai berkas salindia, sehingga dirujuk secara konseptual sebagai inspirasi pola pengetahuan. Pemetaan dilakukan dengan hati-hati: memakai `skos:exactMatch` hanya bila maknanya setara satu-ke-satu, `skos:closeMatch` bila hanya mirip, dan `skos:broadMatch` ketika beberapa individu lebih spesifik memetakan ke satu konsep induk yang sama (misalnya ketiga kepala deltoid ke `NCIT_C32447`, agar ketiganya tidak dianggap setara satu sama lain).
 
 #### 3.1.3 Enumerasi Istilah Penting
 
@@ -326,7 +340,7 @@ Istilah ontologi dikelompokkan ke dalam beberapa rumpun pembahasan. Tiap rumpun 
 | tipe latihan | `ExerciseType` | Kelas | Templat gerakan sebelum diresepkan; selaras dengan `ExerciseType` pada LiFT |
 | latihan kekuatan | `StrengthExercise` | Kelas | Tipe latihan yang bertujuan meningkatkan kekuatan, hipertrofi, atau kepadatan tulang |
 | latihan berat badan | `BodyweightStrengthExercise` | Kelas | Tidak memerlukan alat eksternal |
-| latihan beralat | `WeightedStrengthExercise` | Kelas | Memerlukan alat eksternal. Meski bernama *weighted*, kelas ini juga memuat latihan beralat bantu non-beban, mis. *incline push-up* di kursi |
+| latihan beralat | `EquipmentAssistedStrengthExercise` | Kelas | Memerlukan alat eksternal, baik beban, pita resistensi, mesin, maupun alat bantu berat badan seperti kursi elevasi |
 | latihan kompon | `CompoundStrengthExercise` | Kelas | Melibatkan dua sendi utama atau lebih (*compound*, multi-sendi) |
 | latihan isolasi | `IsolationStrengthExercise` | Kelas | Memusatkan kerja pada satu sendi utama (*isolation*, sendi tunggal) |
 | latihan isotonik, isometrik | `IsotonicStrengthExercise`, `IsometricStrengthExercise` | Kelas | Kontraksi dinamis dan kontraksi statis |
@@ -378,7 +392,7 @@ Istilah ontologi dikelompokkan ke dalam beberapa rumpun pembahasan. Tiap rumpun 
 | resistensi elastis | `ElasticResistanceEquipment` | Kelas | Pita resistensi (*resistance band*) |
 | beban bebas kompak | `CompactFreeWeight` | Kelas | *Adjustable dumbbell* dan *kettlebell* |
 | peralatan berat atau stasioner | `HeavyOrStationaryEquipment` | Kelas | Induk dari dua kelas berikut |
-| sistem barbel | `BarbellSystemEquipment` | Kelas | Barbel dengan rak, bangku datar, kotak pliometrik |
+| sistem barbel | `BarbellSystemEquipment` | Kelas | Barbel dengan rak (`Equip_BarbellAndRack`), stasiun *bench press* (`Equip_BenchPressStation`), dan kotak pliometrik |
 | mesin stasioner | `StationaryMachineEquipment` | Kelas | Mesin kabel dan mesin *leg press* |
 | alat utama latihan | `requiresPrimaryEquipment` | Properti objek | Satu alat utama per latihan |
 | alat yang tersedia | `hasAvailableEquipment` | Properti objek | Daftar alat pada suatu lingkungan |
@@ -414,7 +428,7 @@ Istilah ontologi dikelompokkan ke dalam beberapa rumpun pembahasan. Tiap rumpun 
 | luaran latihan | `StrengthTrainingOutcome` | Kelas | `Outcome_IncreasedMuscleStrength`, `Outcome_MuscleHypertrophy`, `Outcome_IncreasedBoneDensity`, `Outcome_CoreStabilityEnhancement` |
 | kondisi cedera | `InjuryCondition` | Kelas | Dikaitkan ke sendi lewat `affectsAnatomicalJoint` |
 | program, sesi, preskripsi | `TrainingProgram`, `TrainingSession`, `ExercisePrescription` | Kelas | Hierarki program ke sesi ke preskripsi |
-| komponen FITT-VP | `hasWeeklyFrequency` (frekuensi), `prescribedTargetRPE` (intensitas), `prescribedRestSec`, `prescribedTempo`, `hasSessionDurationMin` (waktu), `prescribesExerciseType` (tipe), `prescribedSets`, `prescribedRepsMin`, `prescribedRepsMax` (volume) | Properti data, kecuali `prescribesExerciseType` (properti objek) | Progresi (*progression*) belum dimodelkan |
+| komponen FITT-VP | `hasWeeklyFrequency` (frekuensi), `prescribedTargetRPE` (intensitas), `prescribedRestSec`, `prescribedTempo`, `prescribedHoldDurationSec`, `hasSessionDurationMin` (waktu), `prescribesExerciseType` (tipe), `prescribedSets`, `prescribedRepsMin`, `prescribedRepsMax` (volume) | Properti data, kecuali `prescribesExerciseType` (properti objek) | Progresi (*progression*) belum dimodelkan |
 
 ##### Istilah Hasil Inferensi
 
@@ -427,7 +441,8 @@ Istilah ontologi dikelompokkan ke dalam beberapa rumpun pembahasan. Tiap rumpun 
 | substitusi kontekstual | `hasContextualSubstitute` | Properti objek | Pengganti dengan pola gerak dan otot primer sama |
 | sesuai tingkat kemahiran | `isSkillAppropriateFor` | Properti objek | Pengalaman praktisi tidak di bawah kesulitan latihan |
 | dikontraindikasikan bagi praktisi | `isContraindicatedForPractitioner` | Properti objek | Latihan membebani sendi yang cedera |
-| latihan kandidat | `isCandidateExerciseFor` | Properti objek | Masukan bagi sistem rekomendasi |
+| latihan kandidat (mentah) | `isCandidateExerciseFor` | Properti objek | Kandidat positif hasil deduksi OWA (SWRL R14) sebelum penyaringan cedera |
+| latihan direkomendasikan (tersaring) | `isRecommendedExerciseFor` | Properti objek | Kandidat yang telah disaring dari kontraindikasi cedera oleh pascapenalaran CWA (`FILTER NOT EXISTS`), siap konsumsi sistem rekomendasi Tahap 2 |
 
 #### 3.1.4 Pendefinisian Kelas dan Hierarki Kelas
 
@@ -445,7 +460,7 @@ owl:Thing
 ├── ExerciseType                          (Modul A: Latihan)
 │   └── StrengthExercise (D)
 │       ├── BodyweightStrengthExercise (D)
-│       ├── WeightedStrengthExercise (D)
+│       ├── EquipmentAssistedStrengthExercise (D)
 │       ├── CompoundStrengthExercise (D)
 │       ├── IsolationStrengthExercise (D)
 │       ├── IsotonicStrengthExercise (D)
@@ -518,7 +533,7 @@ Ke-21 kelas terdefinisi disajikan di bawah dalam bahasa alami. Bentuk formal dal
 |---|---|---|
 | `StrengthExercise` | Tipe latihan yang memiliki luaran berupa `StrengthTrainingOutcome` | 30 dari 30 latihan |
 | `BodyweightStrengthExercise` | Latihan kekuatan yang tidak memerlukan alat eksternal | 10 |
-| `WeightedStrengthExercise` | Latihan kekuatan yang memerlukan alat eksternal | 20 |
+| `EquipmentAssistedStrengthExercise` | Latihan kekuatan yang memerlukan alat eksternal | 20 |
 | `CompoundStrengthExercise` | Latihan kekuatan dengan kompleksitas multi-sendi | 28 |
 | `IsolationStrengthExercise` | Latihan kekuatan dengan kompleksitas sendi tunggal | 2 |
 | `IsotonicStrengthExercise` | Latihan kekuatan dengan kontraksi isotonik | 27 |
@@ -558,13 +573,13 @@ Beberapa keputusan perancangan:
 - Subkelas `StrengthExercise` tidak diisi manual. Individu latihan dideklarasikan hanya sebagai `ExerciseType`, lalu *reasoner* mengklasifikasikannya ke `CompactSpaceExercise`, `FastingFriendlyExercise`, dan seterusnya berdasarkan atribut kuantitatifnya.
 - Skala ordinal (rendah, sedang, tinggi) dan tingkat kesulitan dimodelkan sebagai kelas dengan individu bernilai peringkat (`SeverityOrIntensityLevel`, `DifficultyLevel`), bukan sebagai subkelas, agar dapat dibandingkan secara numerik oleh aturan SWRL.
 - Konteks spesifik tidak memiliki kelas sendiri (lihat bagian 2.5.2).
-- Peralatan dibagi menurut portabilitas, bukan menurut ruangan, agar netral terhadap konteks. `PlyometricBox` dikelompokkan pada `BarbellSystemEquipment`, kelas yang mencakup peralatan berjejak besar dan kokoh (barbel dengan rak, bangku beban, dan kotak pliometrik).
+- Peralatan dibagi menurut portabilitas, bukan menurut ruangan, agar netral terhadap konteks. `Equip_BenchPressStation` memodelkan satu kesatuan stasiun *bench press* (bangku datar, barbel, dan rak penyangga) agar ketersediaan alat pada lingkungan tanpa barbel tidak keliru dianggap memenuhi syarat `Ex_BarbellBenchPress`. `Equip_PlyometricBox` dikelompokkan pada `BarbellSystemEquipment`, kelas yang mencakup peralatan berjejak besar dan kokoh.
 
 Ketujuh modul puncak (A sampai G) dideklarasikan saling lepas melalui `owl:AllDisjointClasses`. Aksioma saling lepas lainnya dirinci pada bagian 3.1.6.
 
 #### 3.1.5 Pendefinisian Properti
 
-Seluruhnya terdapat 54 properti objek dan 25 properti data. Rincian domain dan range berikut menjadi dasar pembatasan pada bagian 3.1.6.
+Seluruhnya terdapat 56 properti objek dan 26 properti data. Rincian domain dan range berikut menjadi dasar pembatasan pada bagian 3.1.6.
 
 ##### Properti Objek: Biomekanika dan Anatomi
 
@@ -602,7 +617,7 @@ Seluruhnya terdapat 54 properti objek dan 25 properti data. Rincian domain dan r
 | `satisfiesEquipmentOf` | `ExerciseType` | `SpatialEnvironmentContext` | Diturunkan SWRL R2, R3 |
 | `satisfiesAcousticImpactOf` | `ExerciseType` | `SpatialEnvironmentContext` | Diturunkan SWRL R4 |
 | `isSpatiallyCompatibleWith` | `ExerciseType` | `SpatialEnvironmentContext` | Diturunkan SWRL R5 |
-| `isSpatiallyIncompatibleWith` | `ExerciseType` | `SpatialEnvironmentContext` | Diturunkan SWRL R6a, R6b |
+| `isSpatiallyIncompatibleWith` | `ExerciseType` | `SpatialEnvironmentContext` | Diturunkan SWRL R6a–R6d dan pascapenalaran CWA ketidaktersediaan alat |
 | `isPhysiologicallyCompatibleWith` | `ExerciseType` | `PhysiologicalTemporalContext` | Diturunkan SWRL R7 |
 | `isPhysiologicallyContraindicatedIn` | `ExerciseType` | `PhysiologicalTemporalContext` | Diturunkan SWRL R8 |
 | `isSuitableForContext` | `ExerciseType` | `TrainingContext` | Diturunkan SWRL R9; inverse: `hasSuitableExercise` |
@@ -619,7 +634,8 @@ Seluruhnya terdapat 54 properti objek dan 25 properti data. Rincian domain dan r
 | `operatesInContext` | `Practitioner` | `TrainingContext` | Fungsional |
 | `isSkillAppropriateFor` | `ExerciseType` | `Practitioner` | Diturunkan SWRL R12 |
 | `isContraindicatedForPractitioner` | `ExerciseType` | `Practitioner` | Diturunkan SWRL R13 dan rantai properti 2; inverse: `hasContraindicatedExercise` |
-| `isCandidateExerciseFor` | `ExerciseType` | `Practitioner` | Diturunkan SWRL R14; inverse: `hasCandidateExercise` |
+| `isCandidateExerciseFor` | `ExerciseType` | `Practitioner` | Diturunkan SWRL R14 (kandidat mentah OWA); inverse: `hasCandidateExercise` |
+| `isRecommendedExerciseFor` | `ExerciseType` | `Practitioner` | Dimaterialisasi pascapenalaran CWA SPARQL (`FILTER NOT EXISTS` atas kontraindikasi); inverse: `hasRecommendedExercise` |
 
 ##### Properti Objek: Program dan Preskripsi
 
@@ -667,7 +683,8 @@ Seluruhnya fungsional.
 | `prescribedRepsMax` | `ExercisePrescription` | `xsd:int` | Repetisi maksimum per set |
 | `prescribedTargetRPE` | `ExercisePrescription` | `xsd:float` | Target RPE |
 | `prescribedRestSec` | `ExercisePrescription` | `xsd:int` | Interval istirahat (detik) |
-| `prescribedTempo` | `ExercisePrescription` | `xsd:string` | Notasi tempo, mis. `3-1-1-0` |
+| `prescribedTempo` | `ExercisePrescription` | `xsd:string` | Notasi tempo, mis. `3-1-1-0` atau `isometric` |
+| `prescribedHoldDurationSec` | `ExercisePrescription` | `xsd:int` | Durasi tahan isometrik dalam detik (khusus latihan isometrik) |
 | `hasSessionDurationMin` | `TrainingSession` | `xsd:int` | Durasi sesi (menit) |
 | `hasWeeklyFrequency` | `TrainingProgram` | `xsd:int` | Sesi per minggu |
 
@@ -681,9 +698,9 @@ Setiap kelas dan properti memiliki `rdfs:label` (`@en` dan `@id`), `skos:prefLab
 
 ##### Karakteristik Properti
 
-- Fungsional: seluruh 25 properti data, serta properti objek yang bersifat satu nilai per individu (`isPartOfBodyRegion`, `hasMovementPattern`, `hasMuscleAction`, `hasMovementComplexity`, `hasModality`, `hasDifficultyLevel`, `hasImpactLevel`, `hasNoiseLevel`, `hasMetabolicDemand`, `hasHydrationRisk`, `requiresPrimaryEquipment`, `hasSpatialContext`, `hasPhysiologicalContext`, `hasExperienceLevel`, `operatesInContext`, `prescribesExerciseType`, `designedForContext`). Karena OWL tidak menganut *unique name assumption*, kefungsionalan hanya bermakna jika individu dideklarasikan berbeda. Karena itu `owl:AllDifferent` dipasang pada 17 jenis individu: latihan, otot, sendi, regio tubuh, pola gerak, tujuan, tingkat keparahan, tingkat kesulitan, tipe kontraksi, kompleksitas, modalitas, alat, cedera, lingkungan, kondisi fisiologis, konteks, dan praktisi. Individu luaran, strategi adaptasi, program, sesi, dan preskripsi belum tercakup.
-- *Inverse*: sembilan pasang, sebagaimana tertera pada tabel bagian 3.1.5.
-- Hierarki properti: `targetsPrimaryMuscle`, `targetsSynergistMuscle`, dan `targetsAntagonistMuscle` adalah subproperti `targetsMuscle`.
+- Fungsional: seluruh 26 properti data, serta 17 properti objek yang bersifat satu nilai per individu (`isPartOfBodyRegion`, `hasMovementPattern`, `hasMuscleAction`, `hasMovementComplexity`, `hasModality`, `hasDifficultyLevel`, `hasImpactLevel`, `hasNoiseLevel`, `hasMetabolicDemand`, `hasHydrationRisk`, `requiresPrimaryEquipment`, `hasSpatialContext`, `hasPhysiologicalContext`, `hasExperienceLevel`, `operatesInContext`, `prescribesExerciseType`, `designedForContext`). Karena OWL tidak menganut *unique name assumption*, kefungsionalan hanya bermakna jika individu dideklarasikan berbeda. Karena itu `owl:AllDifferent` dipasang pada seluruh 22 kelompok individu ABox: latihan, otot, sendi, regio tubuh, pola gerak, tujuan, tingkat keparahan, tingkat kesulitan, tipe kontraksi, kompleksitas, modalitas, alat, cedera, lingkungan, kondisi fisiologis, konteks, praktisi, luaran, strategi adaptasi, program, sesi, dan preskripsi.
+- *Inverse*: sepuluh pasang properti objek dua arah, sebagaimana tertera pada tabel bagian 3.1.5.
+- Hierarki dan saling lepas properti: `targetsPrimaryMuscle`, `targetsSynergistMuscle`, dan `targetsAntagonistMuscle` adalah subproperti `targetsMuscle` dan dinyatakan saling lepas melalui `owl:AllDisjointProperties`. Kebijakan satu otot satu peran per latihan ini mencegah ambiguitas (seperti otot *hamstring* tercatat sekaligus sinergis dan antagonis pada gerakan *squat* yang sama). Peran penstabil (*stabilizer*) dan pemodelan peran ganda otot biartikular lintas sendi dicatat sebagai batas cakupan Tahap 1 untuk tinjauan pakar pada bagian 3.3.3.
 - Rantai properti: tiga rantai pada bagian 3.1.5.
 
 ##### Faset Tipe Data
@@ -698,7 +715,7 @@ Penjelasan konsep, definisi dalam bahasa alami, dan contoh anggotanya ada pada b
 |---|---|
 | `StrengthExercise` | `ExerciseType` ⊓ ∃`hasIntendedOutcome`.`StrengthTrainingOutcome` |
 | `BodyweightStrengthExercise` | `StrengthExercise` ⊓ `requiresNoExternalEquipment` = true |
-| `WeightedStrengthExercise` | `StrengthExercise` ⊓ `requiresNoExternalEquipment` = false |
+| `EquipmentAssistedStrengthExercise` | `StrengthExercise` ⊓ `requiresNoExternalEquipment` = false |
 | `CompoundStrengthExercise` | `StrengthExercise` ⊓ `hasMovementComplexity` ∋ `Complexity_MultiJoint` |
 | `IsolationStrengthExercise` | `StrengthExercise` ⊓ `hasMovementComplexity` ∋ `Complexity_SingleJoint` |
 | `IsotonicStrengthExercise` | `StrengthExercise` ⊓ `hasMuscleAction` ∋ `MuscleAction_Isotonic` |
@@ -735,11 +752,13 @@ Pada tabel di atas, ∋ berarti `owl:hasValue` (nilai individu tertentu), sedang
 | `FedPhysiologicalContext`, `FastingPhysiologicalContext`; `DryFastingDaytimeContext`, `HydratedFastingContext` |
 | `Practitioner`, `InjuryCondition` |
 | `TrainingProgram`, `TrainingSession`, `ExercisePrescription` |
-| `BodyweightStrengthExercise`, `WeightedStrengthExercise`; `CompoundStrengthExercise`, `IsolationStrengthExercise`; `IsotonicStrengthExercise`, `IsometricStrengthExercise` |
+| `BodyweightStrengthExercise`, `EquipmentAssistedStrengthExercise`; `CompoundStrengthExercise`, `IsolationStrengthExercise`; `IsotonicStrengthExercise`, `IsometricStrengthExercise` |
 
-##### Aturan *DL-safe* SWRL
+Selain kelas saling lepas, aksioma `owl:AllDisjointProperties` diterapkan pada tiga properti peran otot (`targetsPrimaryMuscle`, `targetsSynergistMuscle`, `targetsAntagonistMuscle`) sehingga *reasoner* menolak setiap pasangan latihan-otot yang diberi lebih dari satu peran.
 
-Perbandingan numerik antarproperti dan pola gabungan antarindividu tidak dapat dinyatakan oleh OWL 2 DL murni, sehingga ditulis sebagai 20 klausa aturan. Perumusan, daftar, dan contoh penelusurannya dibahas pada bagian 3.2.
+##### Aturan *DL-safe* SWRL dan Pascapenalaran CWA
+
+Perbandingan numerik antarproperti dan pola gabungan antarindividu tidak dapat dinyatakan oleh OWL 2 DL murni, sehingga ditulis sebagai 14 aturan konseptual (22 klausa *DL-safe* SWRL), dilengkapi 2 aturan pascapenalaran *closed-world* (SPARQL `CONSTRUCT`) untuk logika negasi sebagai kegagalan. Perumusan, daftar, dan contoh penelusurannya dibahas pada bagian 3.2.
 
 #### 3.1.7 Pembuatan Instans
 
@@ -767,7 +786,7 @@ Individu dibuat untuk dua tujuan: menyediakan kosakata terkendali dan katalog la
 - Tingkat keparahan: `Level_Low` (1), `Level_Moderate` (2), `Level_High` (3). Tingkat kesulitan: `Difficulty_Beginner` (1), `Difficulty_Intermediate` (2), `Difficulty_Advanced` (3).
 - Tujuan: kekuatan maksimal, hipertrofi, daya tahan otot, daya ledak, dan pemeliharaan kekuatan. Luaran: peningkatan kekuatan otot, hipertrofi otot, peningkatan kepadatan tulang, dan peningkatan stabilitas inti.
 - Regio tubuh atas memuat sepuluh otot (dada, tiga kepala deltoid, trisep, bisep, latissimus dorsi, rhomboid, trapezius, dan fleksor lengan bawah). Regio inti memuat empat otot (erector spinae, rectus abdominis, transverse abdominis, dan oblik). Regio tubuh bawah memuat empat otot (gluteus maximus, kuadrisep, hamstring, dan betis). Sendi: bahu, siku, pergelangan tangan, lumbal, pinggul, lutut, dan pergelangan kaki.
-- Peralatan: tanpa alat (`Equip_None`); matras, permukaan elevasi kokoh, dan palang pull-up kusen pintu (perlengkapan bantu berat badan); pita resistensi; *adjustable dumbbell* dan *kettlebell*; barbel dengan rak, bangku datar, dan kotak pliometrik; mesin kabel dan mesin *leg press*.
+- Peralatan: tanpa alat (`Equip_None`); matras, permukaan elevasi kokoh, dan palang pull-up kusen pintu (perlengkapan bantu berat badan); pita resistensi; *adjustable dumbbell* dan *kettlebell*; barbel dengan rak, stasiun *bench press* (`Equip_BenchPressStation`), dan kotak pliometrik; mesin kabel dan mesin *leg press*.
 
 ##### Katalog Latihan
 
@@ -777,7 +796,7 @@ Seluruh latihan dideklarasikan hanya sebagai `ExerciseType`. Atribut RPE dan hid
 |---|---|---|---|---|---|---|---|
 | Barbell Back Squat | Squat | Barbel dan rak | 6,5 | 2,4 | 8,5 | Sedang / Sedang | Tinggi |
 | Conventional Barbell Deadlift | Hip hinge | Barbel dan rak | 6,0 | 2,2 | 8,5 | Tinggi / Tinggi | Tinggi |
-| Barbell Bench Press | Dorong horizontal | Bangku datar | 5,5 | 2,2 | 8,0 | Sedang / Rendah | Sedang |
+| Barbell Bench Press | Dorong horizontal | Stasiun bench press | 5,5 | 2,2 | 8,0 | Sedang / Rendah | Sedang |
 | Standing Barbell Overhead Press | Dorong vertikal | Barbel dan rak | 4,5 | 2,6 | 8,0 | Rendah / Rendah | Sedang |
 | Barbell Bent-Over Row | Tarik horizontal | Barbel dan rak | 5,0 | 2,2 | 8,0 | Sedang / Rendah | Sedang |
 | Cable Lat Pulldown | Tarik vertikal | Mesin kabel | 4,0 | 2,5 | 7,0 | Sedang / Rendah | Rendah |
@@ -815,7 +834,7 @@ Hanya `Env_BoardingRoom_Minimal` dan `Env_BoardingRoom_BodyweightOnly` yang mewa
 | Individu | Kelas | Lantai (m²) | Plafon (m) | Batas kebisingan / benturan | Alat tersedia |
 |---|---|---|---|---|---|
 | `Env_CommercialGym` | `IndoorEnvironment` | 80,0 | 3,8 | 3 / 3 | Seluruh 11 alat |
-| `Env_HomeGymGarage` | `IndoorEnvironment` | 16,0 | 2,8 | 2 / 2 | Matras, elevasi kokoh, palang kusen, pita, dumbbell, kettlebell, bangku datar |
+| `Env_HomeGymGarage` | `IndoorEnvironment` | 16,0 | 2,8 | 2 / 2 | Matras, elevasi kokoh, palang kusen, pita, dumbbell, kettlebell |
 | `Env_BoardingRoom_Minimal` | `IndoorEnvironment` | 2,5 | 2,5 | 1 / 1 | Matras, elevasi kokoh, pita, dumbbell |
 | `Env_BoardingRoom_BodyweightOnly` | `IndoorEnvironment` | 2,0 | 2,4 | 1 / 1 | Matras, elevasi kokoh |
 | `Env_HotelRoom_Travel` | `IndoorEnvironment` | 2,4 | 2,5 | 1 / 1 | Pita |
@@ -877,11 +896,11 @@ Dua program contoh menunjukkan bahwa struktur FITT-VP yang sama dapat dipakai pa
 | Program | Sesi | Konteks | Preskripsi |
 |---|---|---|---|
 | `Program_GeneralFullBody_Normal` (3 sesi per minggu) | `Session_NormalGym_DayA` (60 menit) | `Ctx_Gym_NormalFed` | Barbell Back Squat 4 × 6–8, RPE 8,0, istirahat 150 detik; Barbell Bench Press 4 × 6–8, RPE 8,0, istirahat 150 detik; Barbell Bent-Over Row 3 × 8–10, RPE 7,5, istirahat 120 detik |
-| `Program_KosRamadan_Maintenance` (3 sesi per minggu) | `Session_KosRamadan_MiddayA` (30 menit) | `Ctx_BoardingRoom_RamadanMidday` | Dumbbell Floor Press 2 × 8–10, RPE 6,5, istirahat 120 detik; Resistance Band Seated Row 2 × 10–12, RPE 6,0, istirahat 120 detik; Glute Bridge 2 × 12–15, RPE 5,5, istirahat 120 detik; Dead Bug Isometric Hold 2 × 30 detik, RPE 5,5, istirahat 90 detik |
+| `Program_KosRamadan_Maintenance` (3 sesi per minggu) | `Session_KosRamadan_MiddayA` (30 menit) | `Ctx_BoardingRoom_RamadanMidday` | Dumbbell Floor Press 2 × 8–10, RPE 6,5, istirahat 120 detik; Resistance Band Seated Row 2 × 10–12, RPE 6,0, istirahat 120 detik; Glute Bridge 2 × 12–15, RPE 5,5, istirahat 120 detik; Dead Bug Isometric Hold 2 × 30 detik (`prescribedHoldDurationSec = 30`), RPE 5,0, istirahat 120 detik |
 
 ### 3.2 Perumusan Aturan
 
-Bagian ini menjelaskan aturan inferensi CASTO: mengapa diperlukan, bagaimana ditulis, apa saja isinya, dan bagaimana aturan bekerja bersama aksioma OWL. Rujukan implementasi adalah daftar `SWRL_RULES` pada `apply_rules.py`, yang dimuat ke ontologi lalu dieksekusi oleh Pellet.
+Bagian ini menjelaskan aturan inferensi CASTO: mengapa diperlukan, bagaimana ditulis, apa saja isinya, dan bagaimana aturan bekerja bersama aksioma OWL serta pascapenalaran CWA. Sumber kebenaran tunggal (*single source of truth*) adalah `SWRL_RULE_SPECS` pada `src/ontology/rules/apply_rules.py`, yang secara otomatis menghasilkan berkas human-readable `casto_rules.swrl`, menyuntikkan aturan ke ontologi, lalu mengeksekusinya via Pellet.
 
 #### 3.2.1 Alasan Aturan Diperlukan
 
@@ -917,11 +936,11 @@ Atom *built-in* yang dipakai untuk perbandingan angka.
 | `lessThanOrEqual` | ≤ | `greaterThan` | > |
 | `greaterThanOrEqual` | ≥ | | |
 
-Pada dokumen SWRL (`stco_rules.swrl`) atom ini ditulis dengan awalan `swrlb:`; pada `apply_rules.py` ditulis tanpa awalan.
+Pada dokumen SWRL (`casto_rules.swrl`, dihasilkan otomatis dari `apply_rules.py`) atom ini ditulis dengan awalan `swrlb:`; pada `apply_rules.py` ditulis tanpa awalan.
 
 Tingkat ordinal memerlukan perlakuan khusus. `Level_Low`, `Level_Moderate`, dan `Level_High` adalah individu, sehingga tidak dapat dibandingkan langsung. Peringkatnya disimpan sebagai angka pada `hasSeverityRank` (1, 2, 3), lalu aturan membandingkan angka tersebut. Pola yang sama berlaku untuk `hasLevelRank` pada tingkat kesulitan.
 
-Pengenal aturan berbentuk `R{nomor}_{NamaDeskriptif}`. Ada 14 aturan konseptual (R1 sampai R14) yang diwujudkan sebagai 20 klausa, karena R6 dipecah menjadi dua (R6a, R6b) dan R10 menjadi enam (R10a sampai R10f), masing-masing dengan satu atom konsekuen.
+Pengenal aturan berbentuk `R{nomor}_{NamaDeskriptif}`. Ada 14 aturan konseptual (R1 sampai R14) yang diwujudkan sebagai 22 klausa *DL-safe* SWRL—karena R6 dipecah menjadi empat klausa (R6a luas lantai, R6b benturan, R6c tinggi plafon, R6d kebisingan) dan R10 menjadi enam klausa (R10a sampai R10f)—ditambah dua aturan pascapenalaran CWA (P1 dan P2) berbasis SPARQL `CONSTRUCT` untuk kondisi yang memerlukan negasi sebagai kegagalan (*negation as failure*).
 
 #### 3.2.3 Daftar Aturan
 
@@ -932,8 +951,10 @@ Pengenal aturan berbentuk `R{nomor}_{NamaDeskriptif}`. Ada 14 aturan konseptual 
 | R3 | Spasial | Alat utama latihan termasuk alat yang tersedia di ruang | `satisfiesEquipmentOf` | CQ-10 |
 | R4 | Spasial | Peringkat kebisingan dan benturan latihan ≤ batas ruang | `satisfiesAcousticImpactOf` | CQ-10 |
 | R5 | Spasial | R1, R2 atau R3, dan R4 terpenuhi | `isSpatiallyCompatibleWith` | CQ-08, CQ-10 |
-| R6a | Spasial | Luas lantai dibutuhkan > luas efektif | `isSpatiallyIncompatibleWith` | CQ-09 |
-| R6b | Spasial | Peringkat benturan latihan > batas ruang | `isSpatiallyIncompatibleWith` | CQ-09 |
+| R6a | Spasial | Luas lantai dibutuhkan > luas efektif ruang | `isSpatiallyIncompatibleWith` | CQ-09 |
+| R6b | Spasial | Peringkat benturan lantai latihan > batas ruang | `isSpatiallyIncompatibleWith` | CQ-09 |
+| R6c | Spasial | Tinggi plafon dibutuhkan > tinggi plafon ruang | `isSpatiallyIncompatibleWith` | CQ-09 |
+| R6d | Spasial | Peringkat kebisingan latihan > batas kebisingan ruang | `isSpatiallyIncompatibleWith` | CQ-09 |
 | R7 | Fisiologis | RPE bawaan ≤ batas RPE konteks dan peringkat risiko dehidrasi ≤ batas konteks | `isPhysiologicallyCompatibleWith` | CQ-13 |
 | R8 | Fisiologis | Puasa kering dan peringkat risiko dehidrasi latihan > batas konteks | `isPhysiologicallyContraindicatedIn` | CQ-12 |
 | R9 | Gabungan | Latihan kompatibel secara spasial dan fisiologis dengan kedua bagian konteks | `isSuitableForContext` | CQ-16 |
@@ -946,7 +967,11 @@ Pengenal aturan berbentuk `R{nomor}_{NamaDeskriptif}`. Ada 14 aturan konseptual 
 | R11 | Substitusi | Latihan e1 tidak kompatibel secara spasial dengan ruang konteks, e2 layak pada konteks itu, serta pola gerak dan otot primer sama | `hasContextualSubstitute` (e1 ke e2) | CQ-11 |
 | R12 | Praktisi | Peringkat pengalaman praktisi ≥ peringkat kesulitan latihan | `isSkillAppropriateFor` | CQ-05 |
 | R13 | Praktisi | Latihan membebani sendi yang terdampak cedera praktisi | `isContraindicatedForPractitioner` | CQ-06, CQ-07 |
-| R14 | Praktisi | Latihan mendukung tujuan praktisi, layak pada konteks aktif, dan sesuai kemahiran | `isCandidateExerciseFor` | CQ-17 |
+| R14 | Praktisi | Latihan mendukung tujuan praktisi, layak pada konteks aktif, dan sesuai kemahiran | `isCandidateExerciseFor` (kandidat mentah OWA) | CQ-17 |
+| P1 (CWA) | Pascapenalaran | Latihan tidak memiliki relasi `satisfiesEquipmentOf` terhadap ruang (`FILTER NOT EXISTS`); dilanjutkan propagasi substitusi kontekstual | `isSpatiallyIncompatibleWith`, `hasContextualSubstitute` | CQ-09, CQ-11 |
+| P2 (CWA) | Pascapenalaran | Latihan merupakan `isCandidateExerciseFor` dan tidak berstatus `isContraindicatedForPractitioner` (`FILTER NOT EXISTS`) | `isRecommendedExerciseFor` / `hasRecommendedExercise` | CQ-07, CQ-17 |
+
+Catatan keputusan kalibrasi jendela waktu adaptasi: rentang sisa waktu `1,5 < jam ≤ 3,0` menuju rehidrasi secara sengaja diperlakukan sebagai zona transisi yang hanya menerapkan tiga strategi dasar puasa kering (`R10a` sampai `R10c`) tanpa pembatasan khusus tengah hari (`R10d`) maupun kelonggaran pra-berbuka (`R10e`). Selain itu, jendela tengah hari dan menjelang berbuka sama-sama mempertahankan batas risiko dehidrasi konservatif (`maxAllowedHydrationRiskRank = 1`) karena abstinensi cairan total tetap berlaku hingga waktu berbuka; perbedaan keduanya tercermin pada batas RPE anjuran (`6,5` vs `7,0`) dan batas durasi sesi (`35` vs `40` menit). Peninjauan ulang kalibrasi numerik ini dicatat sebagai agenda validasi pakar pada bagian 3.3.3.
 
 Tiga contoh bentuk lengkapnya, dalam sintaks yang dipakai pada `apply_rules.py`.
 
@@ -991,11 +1016,12 @@ flowchart LR
     R4["R4<br/>Kebisingan dan benturan terpenuhi"]
     R5["R5<br/>Kompatibel secara spasial"]
     R7["R7<br/>Kompatibel secara fisiologis"]
-    R6["R6a dan R6b<br/>Tidak kompatibel secara spasial"]
+    R6["R6a–R6d + P1 (CWA)<br/>Tidak kompatibel secara spasial"]
     R9["R9<br/>Layak untuk konteks"]
     R12["R12<br/>Sesuai tingkat kemahiran"]
-    R11["R11<br/>Substitusi kontekstual"]
-    R14["R14<br/>Latihan kandidat"]
+    R11["R11 + P1b<br/>Substitusi kontekstual"]
+    R14["R14<br/>Kandidat mentah (OWA)"]
+    P2["P2 (CWA)<br/>Rekomendasi aman tersaring"]
 
     R1 --> R5
     R23 --> R5
@@ -1006,6 +1032,7 @@ flowchart LR
     R6 --> R11
     R9 --> R14
     R12 --> R14
+    R14 --> P2
 ```
 
 Panah berarti hasil aturan di pangkal panah menjadi syarat bagi aturan di ujung panah. Rincian yang sama dalam bentuk tabel:
@@ -1014,8 +1041,9 @@ Panah berarti hasil aturan di pangkal panah menjadi syarat bagi aturan di ujung 
 |---|---|---|
 | R5 | R1, R2 atau R3, dan R4 | |
 | R9 | R5 dan R7 | |
-| R11 | R9 dan R6a atau R6b | Aturan paling hilir |
-| R14 | R9 dan R12 | Aturan paling hilir |
+| R11 | R9 dan R6a–R6d (serta P1 CWA) | Aturan hilir substitusi |
+| R14 | R9 dan R12 | Menurunkan kandidat mentah OWA |
+| P2 (CWA) | R14 dan ketiadaan R13 | Menyaring kontraindikasi cedera menjadi `isRecommendedExerciseFor` |
 | R8 | Tidak ada | Berdiri sendiri; penanda kontraindikasi fisiologis |
 | R10a sampai R10f | Tidak ada | Berdiri sendiri; hanya memandang konteks |
 | R13 | Tidak ada | Berdiri sendiri; sejajar dengan rantai properti 2 |
@@ -1046,25 +1074,16 @@ Tidak semua penalaran ditempatkan pada aturan. Masing-masing teknologi dipakai p
 
 | Teknologi | Asumsi dunia | Dipakai untuk |
 |---|---|---|
-| OWL 2 DL (aksioma) | Terbuka | Klasifikasi kelas terdefinisi, *inverse*, rantai properti, kelas saling lepas |
-| SWRL (aturan) | Terbuka | Perbandingan numerik dan pola gabungan antarindividu (R1 sampai R14) |
-| SPARQL | Tertutup pada penyaringan | Penyaringan akhir, mis. `FILTER NOT EXISTS` untuk membuang kandidat yang dikontraindikasikan (CQ-17) |
-| SHACL | Tertutup | Memastikan atribut wajib terisi, mis. `defaultRPE` dan `requiredFloorAreaSqm` |
+| OWL 2 DL (aksioma) | Terbuka | Klasifikasi kelas terdefinisi, *inverse*, rantai properti, kelas dan properti saling lepas |
+| SWRL (aturan) | Terbuka | Perbandingan numerik dan pola gabungan antarindividu (R1 sampai R14, 22 klausa) |
+| SPARQL (`CONSTRUCT` & `SELECT`) | Tertutup pada negasi/penyaringan | Pascapenalaran `FILTER NOT EXISTS` untuk ketidaktersediaan alat (P1) dan penyaringan rekomendasi aman `isRecommendedExerciseFor` (P2), serta pengujian 17 CQ |
+| SHACL (termasuk SHACL-SPARQL) | Tertutup | Memastikan atribut wajib terisi dan kepatuhan lintas entitas sesi/preskripsi terhadap batas konteks |
 
-Alasan penyaringan kontraindikasi tidak dilakukan oleh aturan: R14 membentuk kandidat berdasarkan fakta positif (tujuan, kelayakan konteks, kemahiran). Menyatakan bahwa latihan *bukan* kontraindikasi memerlukan negasi sebagai kegagalan (*negation as failure*), yang tidak dimiliki SWRL dan bertentangan dengan asumsi dunia terbuka. Karena itu penyaringan ditempatkan pada kueri SPARQL yang memang berasumsi dunia tertutup.
+Alasan penyaringan kontraindikasi dan deteksi ketidaktersediaan alat tidak diletakkan pada SWRL: keduanya membutuhkan negasi sebagai kegagalan (*negation as failure*), yakni menyimpulkan suatu fakta karena fakta positif pasangannya tidak ada di graf (`NOT EXISTS`). SWRL mengikuti asumsi dunia terbuka (OWA) sehingga tidak mendukung negasi semacam ini. Oleh sebab itu, R14 tetap menurunkan kandidat mentah OWA (`isCandidateExerciseFor`), lalu tahap pascapenalaran SPARQL `CONSTRUCT` mematerialisasi relasi akhir bebas kontraindikasi (`isRecommendedExerciseFor` / `hasRecommendedExercise`) dan ketidakcocokan akibat alat tidak tersedia secara deterministik ke dalam `casto-inferred.{owl,ttl}`. Sistem rekomendasi Tahap 2 cukup mengueri `hasRecommendedExercise` secara langsung.
 
 ### 3.3 Evaluasi
 
 #### 3.3.1 Bukti dan Implikasi Penerapan SoC terhadap Kemampuan Generalisasi Ontologi
-
-#### 3.3.2 Verifikasi
-
-#### 3.3.3 Validasi
-
-
-### 3.3 Evaluasi
-
-#### 3.3.1 Bukti dan Implikasi Penerapan SoC terhadap Generalisasi Ontologi 
 
 #### 3.3.2 Verifikasi
 

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 580" width="1440" height="580">
+  <defs>
+    <style>
+      .title { font-family: "Segoe UI", Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0F2942; }
+      .subtitle { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #475569; }
+      .stage-num { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #FFFFFF; }
+      .stage-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #0F2942; }
+      .code { font-family: "Consolas", "Courier New", monospace; font-size: 10.8px; fill: #1E293B; }
+      .body { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; fill: #334155; }
+      .chip { font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E3A5F"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <filter id="sh" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1440" height="580" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1440" height="74" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1440" height="6" fill="#0F2942"/>
+  <line x1="0" y1="74" x2="1440" y2="74" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="36" class="title">Alur Pipeline Rekayasa, Penalaran, dan Evaluasi Ontologi CASTO</text>
+  <text x="32" y="58" class="subtitle">Reproducible End-to-End Workflow (python src/ontology/run_all.py) — Pemisahan Tegas Open-World Reasoning (OWA) dan Closed-World Validation (CWA)</text>
+
+  <!-- OWA vs CWA Background Zones -->
+  <rect x="24" y="92" width="836" height="312" rx="10" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text x="40" y="114" class="chip" fill="#0369A1">ZONA OPEN-WORLD ASSUMPTION (OWA) — PENALARAN LOGIKA DESKRIPSI &amp; ATURAN DL-SAFE</text>
+
+  <rect x="880" y="92" width="536" height="312" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text x="896" y="114" class="chip" fill="#047857">ZONA CLOSED-WORLD ASSUMPTION (CWA) — MATERIALISASI, VALIDASI &amp; KONSUMSI</text>
+
+  <!-- STAGE 1 -->
+  <rect x="42" y="130" width="246" height="256" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="42" y="130" width="246" height="28" rx="7" fill="#1D4ED8"/>
+  <text x="54" y="148" class="stage-num">TAHAP 1 • PEMBANGUNAN INTI</text>
+  <text x="54" y="176" class="code" font-weight="700">build_ontology.py + config.py</text>
+  <text x="54" y="196" class="body">• 7 Modul TBox saling lepas</text>
+  <text x="54" y="212" class="body">• 21 Kelas terdefinisi OWL 2 DL</text>
+  <text x="54" y="228" class="body">• 56 ObjProp, 26 DataProp, 3 Chains</text>
+  <text x="54" y="244" class="body">• AllDisjointProp peran otot (T-07)</text>
+  <text x="54" y="260" class="body">• 146 Individu + 22 AllDifferent</text>
+  <text x="54" y="276" class="body">• 84 Pemetaan SKOS (0 imports)</text>
+  <line x1="54" y1="292" x2="274" y2="292" stroke="#E2E8F0"/>
+  <text x="54" y="310" class="chip" fill="#1D4ED8">KELUARAN ARTEFAK:</text>
+  <rect x="54" y="318" width="222" height="54" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="64" y="336" class="code">artifacts/casto.owl</text>
+  <text x="64" y="352" class="code">artifacts/casto.ttl</text>
+  <text x="64" y="366" class="body" fill="#1E40AF">(4.184 tripel • HermiT-ready)</text>
+
+  <line x1="288" y1="255" x2="318" y2="255" stroke="#1E3A5F" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <!-- STAGE 2 -->
+  <rect x="324" y="130" width="246" height="256" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="324" y="130" width="246" height="28" rx="7" fill="#0284C7"/>
+  <text x="336" y="148" class="stage-num">TAHAP 2 • INJEKSI ATURAN SWRL</text>
+  <text x="336" y="176" class="code" font-weight="700">rules/apply_rules.py</text>
+  <text x="336" y="196" class="body">• Sumber tunggal SWRL_RULE_SPECS</text>
+  <text x="336" y="212" class="body">• 14 Aturan (22 Klausa DL-Safe):</text>
+  <text x="336" y="228" class="body">  R1–R5, R6a–R6d (Spasial lengkap)</text>
+  <text x="336" y="244" class="body">  R7–R8 (Fisiologis puasa kering)</text>
+  <text x="336" y="260" class="body">  R9–R11 (Kelayakan, Adaptasi, Sub)</text>
+  <text x="336" y="276" class="body">  R12–R14 (Kemahiran &amp; Kandidat)</text>
+  <line x1="336" y1="292" x2="556" y2="292" stroke="#E2E8F0"/>
+  <text x="336" y="310" class="chip" fill="#0284C7">KELUARAN ARTEFAK:</text>
+  <rect x="336" y="318" width="222" height="54" rx="5" fill="#F0F9FF" stroke="#BAE6FD"/>
+  <text x="346" y="336" class="code">casto-with-rules.{owl,ttl}</text>
+  <text x="346" y="352" class="code">rules/casto_rules.swrl</text>
+  <text x="346" y="366" class="body" fill="#0369A1">(5.226 tripel • Pellet-ready)</text>
+
+  <line x1="570" y1="255" x2="600" y2="255" stroke="#1E3A5F" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <!-- STAGE 3 -->
+  <rect x="606" y="130" width="236" height="256" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="606" y="130" width="236" height="28" rx="7" fill="#B45309"/>
+  <text x="618" y="148" class="stage-num">TAHAP 3 • REASONER PELLET</text>
+  <text x="618" y="176" class="code" font-weight="700">sync_reasoner_pellet()</text>
+  <text x="618" y="196" class="body">• Klasifikasi 21 kelas terdefinisi</text>
+  <text x="618" y="212" class="body">• Eksekusi 3 Property Chains</text>
+  <text x="618" y="228" class="body">• Eksekusi 22 klausa SWRL</text>
+  <text x="618" y="244" class="body">• Cek konsistensi &amp; satisfiability</text>
+  <text x="618" y="260" class="body">• Sanitasi BNode → NCName (T-01)</text>
+  <text x="618" y="276" class="body">• Penutupan hierarki RDFS</text>
+  <line x1="618" y1="292" x2="828" y2="292" stroke="#E2E8F0"/>
+  <text x="618" y="310" class="chip" fill="#B45309">HASIL DEDUKSI OWA:</text>
+  <rect x="618" y="318" width="212" height="54" rx="5" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="628" y="336" class="body" font-weight="700">0 Kelas Unsatisfiable</text>
+  <text x="628" y="352" class="body">6.933 tripel Pellet + 210 RDFS</text>
+  <text x="628" y="366" class="body" fill="#92400E">Masuk tahap CWA SPARQL →</text>
+
+  <line x1="842" y1="255" x2="892" y2="255" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-em)"/>
+
+  <!-- STAGE 4 -->
+  <rect x="898" y="130" width="242" height="256" rx="8" fill="#FFFFFF" stroke="#047857" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="898" y="130" width="242" height="28" rx="7" fill="#047857"/>
+  <text x="910" y="148" class="stage-num">TAHAP 4 • PASCAPENALARAN CWA</text>
+  <text x="910" y="176" class="code" font-weight="700">SPARQL CONSTRUCT (P1–P2)</text>
+  <text x="910" y="196" class="body">• P1a: Negasi alat tidak tersedia</text>
+  <text x="910" y="212" class="code">  → isSpatiallyIncompatibleWith</text>
+  <text x="910" y="228" class="body">• P1b: Propagasi substitusi R11</text>
+  <text x="910" y="244" class="body">• P2: Saring kontraindikasi cedera</text>
+  <text x="910" y="260" class="code">  → isRecommendedExerciseFor</text>
+  <text x="910" y="276" class="body">• Serialisasi valid RDF/XML &amp; TTL</text>
+  <line x1="910" y1="292" x2="1126" y2="292" stroke="#E2E8F0"/>
+  <text x="910" y="310" class="chip" fill="#047857">GRAF TERMATERIALISASI:</text>
+  <rect x="910" y="318" width="218" height="54" rx="5" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="920" y="336" class="code">casto-inferred.owl</text>
+  <text x="920" y="352" class="code">casto-inferred.ttl</text>
+  <text x="920" y="366" class="body" fill="#065F46">(7.323 tripel • +2.097 baru)</text>
+
+  <line x1="1140" y1="255" x2="1166" y2="255" stroke="#047857" stroke-width="2.2" marker-end="url(#arr-em)"/>
+
+  <!-- STAGE 5 -->
+  <rect x="1172" y="130" width="226" height="256" rx="8" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#sh)"/>
+  <rect x="1172" y="130" width="226" height="28" rx="7" fill="#4F46E5"/>
+  <text x="1184" y="148" class="stage-num">TAHAP 5 • KONSUMSI TAHAP 2</text>
+  <text x="1184" y="176" class="code" font-weight="700">SPARQL 1.1 &amp; Triplestore</text>
+  <text x="1184" y="196" class="body">• Muat graf statis tanpa</text>
+  <text x="1184" y="212" class="body">  menjalankan reasoner ulang</text>
+  <text x="1184" y="228" class="body">• Latensi kueri milidetik</text>
+  <text x="1184" y="244" class="body">• Kueri langsung:</text>
+  <text x="1184" y="260" class="code">  hasRecommendedExercise</text>
+  <text x="1184" y="276" class="code">  hasContextualSubstitute</text>
+  <line x1="1184" y1="292" x2="1384" y2="292" stroke="#E2E8F0"/>
+  <text x="1184" y="310" class="chip" fill="#4F46E5">TARGET HILIR:</text>
+  <rect x="1184" y="318" width="202" height="54" rx="5" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="1194" y="336" class="body" font-weight="700">Sistem Rekomendasi</text>
+  <text x="1194" y="352" class="body">(Tahap 2) → Aplikasi</text>
+  <text x="1194" y="366" class="body" fill="#3730A3">(Tahap 3 • 0% Unsafe)</text>
+
+  <!-- BOTTOM EVALUATION GATE BAR -->
+  <rect x="24" y="424" width="1392" height="134" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="24" y="424" width="1392" height="28" rx="10" fill="#0F2942"/>
+  <rect x="24" y="440" width="1392" height="12" fill="#0F2942"/>
+  <text x="40" y="443" class="stage-num">GERBANG EVALUASI OTOMATIS (VERIFIKASI &amp; VALIDASI — docs/01-context/01-requirements.md)</text>
+
+  <!-- Verification Gate Box -->
+  <rect x="42" y="464" width="668" height="80" rx="7" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.4"/>
+  <text x="56" y="483" class="stage-title">Verifikasi (verify_ontology.py + SPARQL/SHACL)</text>
+  <text x="56" y="501" class="body">1. Round-Trip 6 berkas (.owl↔.ttl) &amp; NCName   2. Profil OWL 2 DL &amp; 0 imports   3. HermiT + Pellet + 6 Uji Negatif</text>
+  <text x="56" y="518" class="body">4. KNF-01 Netralitas &amp; KNF-07 Modularitas   5. Audit OOPS! &amp; Metrik Struktural   6. Analisis OntoClean &amp; FAIR</text>
+  <text x="56" y="535" class="body">7. Pemenuhan 17 CQ SPARQL + 0 Anomali (verify_no_anomalies.rq) + pySHACL (casto_shapes.shacl.ttl + 2 Uji Negatif)</text>
+
+  <!-- Validation Gate Box -->
+  <rect x="730" y="464" width="668" height="80" rx="7" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+  <text x="744" y="483" class="stage-title">Validasi &amp; Pelaporan (validate_ontology.py + generate_reports.py)</text>
+  <text x="744" y="501" class="body">1. Cakupan Gold Standard 24 Konsep (4 Ontologi Rujukan + NSCA/ACSM/Ramadan: Precision, Recall, F1)</text>
+  <text x="744" y="518" class="body">2. Evaluasi Proksi Berbasis Tugas (Baseline vs CASTO pada 4 Persona • 0% Pelanggaran Keselamatan) &amp; Benchmark Latensi</text>
+  <text x="744" y="535" class="body">3. Protokol Pakar (Cohen's κ) &amp; Pengguna (SUS) untuk Tahap 2–3   →   Laporan JSON, Markdown, ORSD &amp; Laporan Utama PDF</text>
+
+  <!-- Dashed Feedback Lines from Pipeline to Evaluation Gate -->
+  <line x1="165" y1="386" x2="165" y2="422" stroke="#3B82F6" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+  <line x1="724" y1="386" x2="724" y2="422" stroke="#3B82F6" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+  <line x1="1019" y1="386" x2="1019" y2="422" stroke="#047857" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-em)"/>
+</svg>

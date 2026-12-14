@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 980" width="1440" height="980">
+  <defs>
+    <style>
+      .title { font-family: "Segoe UI", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #0F2942; }
+      .subtitle { font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .band-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 0.4px; }
+      .card-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #0F2942; }
+      .card-sub { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #475569; }
+      .code { font-family: "Consolas", "Courier New", monospace; font-size: 11px; fill: #1E293B; }
+      .code-sm { font-family: "Consolas", "Courier New", monospace; font-size: 10.2px; fill: #334155; }
+      .body { font-family: "Segoe UI", Arial, sans-serif; font-size: 11.2px; fill: #334155; }
+      .badge { font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+      .arrow-lbl { font-family: "Consolas", monospace; font-size: 10px; font-weight: 600; fill: #1D4ED8; }
+      .arrow-lbl-em { font-family: "Consolas", monospace; font-size: 10px; font-weight: 600; fill: #047857; }
+    </style>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1440" height="980" fill="#FFFFFF"/>
+
+  <!-- Top Header Banner -->
+  <rect x="0" y="0" width="1440" height="78" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1440" height="6" fill="#0F2942"/>
+  <line x1="0" y1="78" x2="1440" y2="78" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="38" class="title">Arsitektur Konseptual Berlapis Ontologi CASTO</text>
+  <text x="32" y="61" class="subtitle">Context-Aware Strength Training Ontology (casto:) • OWL 2 DL (SROIQ(D)) + 22 SWRL + CWA SPARQL • Separation of Concerns</text>
+  <!-- Legend Pills on Header Right -->
+  <rect x="1155" y="20" width="76" height="22" rx="4" fill="#1D4ED8"/>
+  <text x="1193" y="35" text-anchor="middle" class="badge">(D) Defined</text>
+  <rect x="1240" y="20" width="84" height="22" rx="4" fill="#047857"/>
+  <text x="1282" y="35" text-anchor="middle" class="badge">OWL + SWRL</text>
+  <rect x="1333" y="20" width="78" height="22" rx="4" fill="#B45309"/>
+  <text x="1372" y="35" text-anchor="middle" class="badge">CWA Guard</text>
+  <text x="1412" y="61" text-anchor="end" class="card-sub">59 Kelas (21 Defined) • 56 ObjProp • 26 DataProp • 146 Individu</text>
+
+  <!-- ====================================================================== -->
+  <!-- BAND 1: LAPISAN 1 — INTI LATIHAN KEKUATAN (CORE TBOX & RBOX)           -->
+  <!-- ====================================================================== -->
+  <rect x="24" y="94" width="1392" height="332" rx="10" fill="#F0F6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <rect x="24" y="94" width="1392" height="32" rx="10" fill="#1D4ED8"/>
+  <rect x="24" y="114" width="1392" height="12" fill="#1D4ED8"/>
+  <text x="40" y="115" class="band-title" fill="#FFFFFF">LAPISAN 1 — INTI LATIHAN KEKUATAN (CORE TBOX &amp; RBOX BEBAS KONTEKS • 6 MODUL SALING LEPAS: owl:AllDisjointClasses)</text>
+  <text x="1398" y="115" text-anchor="end" class="badge">KNF-01: 0 Istilah Konteks Spesifik di Inti</text>
+
+  <!-- Module A: ExerciseType (Left-Center Anchor, tall card) -->
+  <rect x="42" y="140" width="335" height="270" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="42" y="140" width="335" height="28" rx="7" fill="#DBEAFE"/>
+  <text x="54" y="159" class="card-title">Modul A — ExerciseType (Inti Latihan)</text>
+  <text x="54" y="185" class="code" font-weight="700">StrengthExercise (D)</text>
+  <text x="54" y="203" class="code-sm">├─ BodyweightStrengthExercise (D)</text>
+  <text x="54" y="218" class="code-sm">├─ EquipmentAssistedStrengthExercise (D)</text>
+  <text x="54" y="233" class="code-sm">├─ Compound / IsolationStrengthExercise (D)</text>
+  <text x="54" y="248" class="code-sm">├─ Isotonic / IsometricStrengthExercise (D)</text>
+  <text x="54" y="263" class="code-sm">├─ CompactSpaceExercise (D) [≤2.5m², ≤2.2m]</text>
+  <text x="54" y="278" class="code-sm">├─ HighImpactOrNoisyExercise (D)</text>
+  <text x="54" y="293" class="code-sm">├─ FastingFriendlyExercise (D) [RPE≤7, Hyd=Low]</text>
+  <text x="54" y="308" class="code-sm">├─ HighHydrationRiskExercise (D)</text>
+  <text x="54" y="323" class="code-sm">└─ MultiConstraintSafeExercise (D)</text>
+  <line x1="54" y1="336" x2="364" y2="336" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="54" y="353" class="card-sub">Atribut Kuantitatif Intrinsik (DataProperty):</text>
+  <text x="54" y="370" class="code-sm">requiredFloorAreaSqm, requiredCeilingClearanceM,</text>
+  <text x="54" y="385" class="code-sm">defaultRPE (1–10), requiresNoExternalEquipment</text>
+  <text x="54" y="401" class="body" font-style="italic">ABox: 30 tipe latihan (deklarasi hanya ExerciseType)</text>
+
+  <!-- Module B: AnatomicalStructure -->
+  <rect x="424" y="140" width="308" height="126" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="424" y="140" width="308" height="26" rx="7" fill="#EFF6FF"/>
+  <text x="436" y="158" class="card-title">Modul B — AnatomicalStructure</text>
+  <text x="436" y="182" class="code-sm">• BodyRegion (3: Upper, Lower, Core)</text>
+  <text x="436" y="198" class="code-sm">• MuscleGroup (18 otot • NCIt / UBERON)</text>
+  <text x="436" y="214" class="code-sm">• AnatomicalJoint (7 sendi utama)</text>
+  <text x="436" y="232" class="body" fill="#1D4ED8">Peran: Primary / Synergist / Antagonist (AllDisjointProp)</text>
+  <text x="436" y="248" class="code-sm" fill="#1D4ED8">Chain 1: targetsPrimaryMuscle ∘ isPartOfBodyRegion</text>
+  <text x="436" y="260" class="code-sm" fill="#1D4ED8">         → targetsBodyRegion</text>
+
+  <!-- Module C: ExerciseEquipment -->
+  <rect x="424" y="284" width="308" height="126" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="424" y="284" width="308" height="26" rx="7" fill="#EFF6FF"/>
+  <text x="436" y="302" class="card-title">Modul C — ExerciseEquipment (12 Alat)</text>
+  <text x="436" y="325" class="code-sm">• NoEquipment (Equip_None)</text>
+  <text x="436" y="341" class="code-sm">• PortableEquipment:</text>
+  <text x="436" y="356" class="code-sm">  BodyweightSupport, ElasticBand, CompactFreeWeight</text>
+  <text x="436" y="374" class="code-sm">• HeavyOrStationaryEquipment:</text>
+  <text x="436" y="389" class="code-sm">  BarbellSystem (incl. BenchPressStation), Machine</text>
+  <text x="436" y="404" class="body" font-style="italic">Taksonomi berdasarkan portabilitas, bukan ruangan</text>
+
+  <!-- Module D: BiomechanicalAttribute -->
+  <rect x="758" y="140" width="308" height="126" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="758" y="140" width="308" height="26" rx="7" fill="#EFF6FF"/>
+  <text x="770" y="158" class="card-title">Modul D — BiomechanicalAttribute</text>
+  <text x="770" y="182" class="code-sm">• MovementPattern (10 pola gerak)</text>
+  <text x="770" y="198" class="code-sm">• MuscleActionType (Isotonic/Isometric/Isokinetic)</text>
+  <text x="770" y="214" class="code-sm">• MovementComplexity • ExerciseModality (5)</text>
+  <text x="770" y="230" class="code-sm">• DifficultyLevel (1–3) • SeverityLevel (1–3)</text>
+  <text x="770" y="246" class="code-sm">• TrainingGoal (5) • StrengthTrainingOutcome (4)</text>
+  <text x="770" y="261" class="body" font-style="italic">Peringkat ordinal mendukung perbandingan SWRL</text>
+
+  <!-- Module F: PractitionerEntity -->
+  <rect x="1090" y="140" width="308" height="126" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="1090" y="140" width="308" height="26" rx="7" fill="#EFF6FF"/>
+  <text x="1102" y="158" class="card-title">Modul F — PractitionerEntity</text>
+  <text x="1102" y="182" class="code-sm">• Practitioner (4: Budi, Rina, Andi, Fajar)</text>
+  <text x="1102" y="198" class="code-sm">• InjuryCondition (4: Lutut, Lumbal, Bahu)</text>
+  <text x="1102" y="216" class="code-sm">• hasExperience, hasGoal, operatesInContext</text>
+  <text x="1102" y="234" class="code-sm" fill="#1D4ED8">Chain 2: hasInjury ∘ affectsJoint ∘ isStressedByEx</text>
+  <text x="1102" y="248" class="code-sm" fill="#1D4ED8">         → hasContraindicatedExercise</text>
+  <text x="1102" y="261" class="body" font-style="italic">Disaring ke hasRecommendedExercise (CWA)</text>
+
+  <!-- Module G: TrainingProgramEntity -->
+  <rect x="758" y="284" width="640" height="126" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="758" y="284" width="640" height="26" rx="7" fill="#EFF6FF"/>
+  <text x="770" y="302" class="card-title">Modul G — TrainingProgramEntity (Kerangka Peresepan FITT-VP)</text>
+  <text x="770" y="326" class="code-sm">• TrainingProgram (hasWeeklyFrequency) ──▶ TrainingSession (durationMin, designedForContext)</text>
+  <text x="770" y="344" class="code-sm">• ExercisePrescription: prescribesExerciseType, prescribedSets, prescribedRepsMin/Max, prescribedTargetRPE,</text>
+  <text x="770" y="360" class="code-sm">  prescribedRestSec, prescribedTempo, prescribedHoldDurationSec (durasi tahan isometrik, T-08)</text>
+  <text x="770" y="380" class="code-sm" fill="#1D4ED8">• Chain 3: hasPrescribedExercise ∘ prescribesExerciseType → sessionContainsExerciseType</text>
+  <text x="770" y="399" class="body" font-style="italic">Diverifikasi lintas entitas oleh SHACL-SPARQL (RPE ≤ batas konteks, durasi ≤ batas sesi, istirahat ≥ 120s saat puasa kering)</text>
+
+  <!-- Connectors inside Band 1 -->
+  <line x1="377" y1="196" x2="420" y2="196" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <line x1="377" y1="342" x2="420" y2="342" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <path d="M 377 274 L 745 274 L 745 203 L 754 203" fill="none" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-blue)"/>
+  <line x1="732" y1="203" x2="754" y2="203" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3,3"/>
+  <line x1="1066" y1="203" x2="1086" y2="203" stroke="#1D4ED8" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- ====================================================================== -->
+  <!-- BAND 2: LAPISAN 2 — KONTEKS UMUM MODULAR (MODUL E)                     -->
+  <!-- ====================================================================== -->
+  <rect x="24" y="446" width="1392" height="218" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <rect x="24" y="446" width="1392" height="32" rx="10" fill="#047857"/>
+  <rect x="24" y="466" width="1392" height="12" fill="#047857"/>
+  <text x="40" y="467" class="band-title" fill="#FFFFFF">LAPISAN 2 — KONTEKS UMUM MODULAR (MODUL E: TrainingContextEntity • DIPISAHKAN DARI INTI)</text>
+  <text x="1398" y="467" text-anchor="end" class="badge">KNF-07: Tambah Konteks Baru = 0 Perubahan TBox Inti</text>
+
+  <!-- Spatial Context Card -->
+  <rect x="42" y="490" width="424" height="118" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="42" y="490" width="424" height="25" rx="7" fill="#D1FAE5"/>
+  <text x="54" y="507" class="card-title">SpatialEnvironmentContext</text>
+  <text x="54" y="529" class="code-sm">├─ IndoorEnvironment</text>
+  <text x="54" y="544" class="code-sm">│  ├─ ConstrainedIndoorEnvironment (D) [luas ≤ 6.0 m²]</text>
+  <text x="54" y="559" class="code-sm">│  └─ SpaciousIndoorEnvironment (D) [luas &gt; 6.0 m²]</text>
+  <text x="54" y="574" class="code-sm">└─ OutdoorEnvironment</text>
+  <text x="54" y="594" class="body">Atribut: <tspan class="code-sm">usableFloorAreaSqm, ceilingHeightM, maxNoise/Impact</tspan> + alat</text>
+
+  <!-- Composite Context + Adaptation Card -->
+  <rect x="498" y="490" width="428" height="118" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="498" y="490" width="428" height="25" rx="7" fill="#A7F3D0"/>
+  <text x="510" y="507" class="card-title">TrainingContext &amp; AdaptationStrategy</text>
+  <text x="510" y="529" class="code-sm">• HighSpatialConstraintContext (D)</text>
+  <text x="510" y="544" class="code-sm">• HighPhysiologicalConstraintContext (D)</text>
+  <text x="510" y="559" class="code-sm">• DualConstraintTrainingContext (D)  [Irisan keduanya]</text>
+  <line x1="510" y1="569" x2="914" y2="569" stroke="#D1FAE5" stroke-width="1"/>
+  <text x="510" y="585" class="code-sm" fill="#047857">recommendsAdaptation → 6 strategi FITT-VP</text>
+  <text x="510" y="600" class="body">(Volume -30%, Cap RPE ≤ 7, Rest 120–180s, Midday, Pre-Iftar, Tempo)</text>
+
+  <!-- Physiological Context Card -->
+  <rect x="958" y="490" width="440" height="118" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="958" y="490" width="440" height="25" rx="7" fill="#D1FAE5"/>
+  <text x="970" y="507" class="card-title">PhysiologicalTemporalContext</text>
+  <text x="970" y="529" class="code-sm">├─ FedPhysiologicalContext (D) [isFastingState = false]</text>
+  <text x="970" y="544" class="code-sm">└─ FastingPhysiologicalContext (D) [isFastingState = true]</text>
+  <text x="970" y="559" class="code-sm">   ├─ DryFastingDaytimeContext (D) [allowsFluid = false]</text>
+  <text x="970" y="574" class="code-sm">   └─ HydratedFastingContext (D)   [allowsFluid = true]</text>
+  <text x="970" y="594" class="body">Atribut: <tspan class="code-sm">hoursUntilRehydration, recommendedMaxRPE, maxHydrationRank, maxDur</tspan></text>
+
+  <!-- Arrows inside Band 2 -->
+  <line x1="498" y1="548" x2="470" y2="548" stroke="#047857" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+  <line x1="926" y1="548" x2="954" y2="548" stroke="#047857" stroke-width="1.8" marker-end="url(#arrow-emerald)"/>
+
+  <!-- ABox Instantiation Strip inside Band 2 -->
+  <rect x="42" y="618" width="1356" height="34" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="56" y="639" class="body" font-weight="700" fill="#047857">ABox Konteks (Individu, bukan kelas):</text>
+  <text x="275" y="639" class="code-sm">Env_CommercialGym | Env_HomeGymGarage | Env_BoardingRoom_Minimal (Kos) | Env_HotelRoom_Travel | Env_OutdoorPark   •   Phys_NormalFed | Phys_RamadanDaytime_Midday/PreIftar | Phys_IF_16:8</text>
+
+  <!-- Vertical bridge arrows from Band 1 to Band 2 -->
+  <line x1="210" y1="426" x2="210" y2="444" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <line x1="712" y1="426" x2="712" y2="444" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <line x1="1240" y1="426" x2="1240" y2="444" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+  <!-- ====================================================================== -->
+  <!-- BAND 3: LAPISAN 3 — PENALARAN HIBRIDA (OWA -> CWA) & MATERIALISASI     -->
+  <!-- ====================================================================== -->
+  <rect x="24" y="682" width="1392" height="136" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <rect x="24" y="682" width="1392" height="30" rx="10" fill="#B45309"/>
+  <rect x="24" y="700" width="1392" height="12" fill="#B45309"/>
+  <text x="40" y="702" class="band-title" fill="#FFFFFF">LAPISAN 3 — PENALARAN HIBRIDA (OPEN-WORLD DEDUCTION → CLOSED-WORLD MATERIALIZATION)</text>
+  <text x="1398" y="702" text-anchor="end" class="badge">4.184 Tripel Inti → 7.323 Tripel Termaterialisasi (+2.097)</text>
+
+  <!-- Stage 3A: OWL 2 DL Core -->
+  <rect x="42" y="724" width="405" height="82" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="56" y="744" class="card-title">1. Aksioma OWL 2 DL (OWA) — HermiT / Pellet</text>
+  <text x="56" y="762" class="code-sm">Artefak: casto.owl &amp; casto.ttl (100% HermiT-kompatibel)</text>
+  <text x="56" y="778" class="body">• Klasifikasi otomatis 21 kelas terdefinisi, 10 pasang inverse</text>
+  <text x="56" y="794" class="body">• 3 Property Chains, 16 AllDisjoint, 1 AllDisjointProp, 22 AllDifferent</text>
+
+  <!-- Arrow 3A -> 3B -->
+  <line x1="447" y1="765" x2="495" y2="765" stroke="#B45309" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+  <!-- Stage 3B: SWRL Rules -->
+  <rect x="502" y="724" width="430" height="82" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="516" y="744" class="card-title">2. 14 Aturan / 22 Klausa DL-Safe SWRL (OWA) — Pellet</text>
+  <text x="516" y="762" class="code-sm">Artefak: casto-with-rules.{owl,ttl} &amp; casto_rules.swrl</text>
+  <text x="516" y="778" class="body">• Spasial (R1–R5, R6a–R6d) • Fisiologis (R7–R8) • Gabungan (R9)</text>
+  <text x="516" y="794" class="body">• Adaptasi (R10a–f) • Substitusi (R11) • Praktisi (R12–R14)</text>
+
+  <!-- Arrow 3B -> 3C -->
+  <line x1="932" y1="765" x2="980" y2="765" stroke="#B45309" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+  <!-- Stage 3C: CWA SPARQL CONSTRUCT -->
+  <rect x="987" y="724" width="411" height="82" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1001" y="744" class="card-title">3. Pascapenalaran CWA (SPARQL CONSTRUCT)</text>
+  <text x="1001" y="762" class="code-sm">Artefak: casto-inferred.{owl,ttl} (BNode NCName sahih)</text>
+  <text x="1001" y="778" class="body">• P1: Alat tidak tersedia → isSpatiallyIncompatibleWith + R11</text>
+  <text x="1001" y="794" class="body">• P2: Saring cedera (FILTER NOT EXISTS) → isRecommendedExerciseFor</text>
+
+  <!-- Vertical arrow Band 2 -> Band 3 -->
+  <line x1="712" y1="664" x2="712" y2="680" stroke="#B45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+  <!-- ====================================================================== -->
+  <!-- BAND 4: LAPISAN 4 — INTEROPERABILITAS, KONTRAK KUALITAS & KONSUMSI     -->
+  <!-- ====================================================================== -->
+  <rect x="24" y="834" width="1392" height="126" rx="10" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.5"/>
+  <rect x="24" y="834" width="1392" height="28" rx="10" fill="#3730A3"/>
+  <rect x="24" y="850" width="1392" height="12" fill="#3730A3"/>
+  <text x="40" y="853" class="band-title" fill="#FFFFFF">LAPISAN 4 — INTEROPERABILITAS (SOFT REUSE), KONTRAK KUALITAS (SHACL &amp; VERIFIKASI), DAN KONSUMSI TAHAP 2–3</text>
+
+  <!-- Card 4A: SKOS Soft Reuse -->
+  <rect x="42" y="872" width="424" height="76" rx="8" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="56" y="892" class="card-title">Interoperabilitas Soft Reuse (0 owl:imports)</text>
+  <text x="56" y="910" class="code-sm">skos:exactMatch (22) • closeMatch (59) • broadMatch (3)</text>
+  <text x="56" y="928" class="body">Tautan eksplisit ke LiFT, OPE, PACO, EXMO, NCIt, UBERON, GO</text>
+  <text x="56" y="942" class="body" fill="#475569">Menghindari konflik upper ontology (BFO) &amp; pembengkakan TBox</text>
+
+  <!-- Card 4B: Quality Gate -->
+  <rect x="498" y="872" width="428" height="76" rx="8" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="512" y="892" class="card-title">Kontrak Kualitas &amp; Evaluasi Otomatis</text>
+  <text x="512" y="910" class="code-sm">pySHACL (casto_shapes.shacl.ttl + 4 aturan SHACL-SPARQL)</text>
+  <text x="512" y="928" class="body">17 SPARQL CQs (10 Gap CQs) • 6 Uji Negatif • 0 Anomali</text>
+  <text x="512" y="942" class="body" fill="#475569">Round-Trip RDF/XML↔Turtle • OOPS! 0 Pitfall • OntoClean • FAIR</text>
+
+  <!-- Card 4C: Stage 2 & 3 Consumers -->
+  <rect x="958" y="872" width="440" height="76" rx="8" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="972" y="892" class="card-title">Antarmuka Konsumsi Hilir (Tahap 2 &amp; Tahap 3)</text>
+  <text x="972" y="910" class="code-sm">SPARQL 1.1 atas casto-inferred.ttl (latensi kueri milidetik)</text>
+  <text x="972" y="928" class="body">• Sistem Rekomendasi (Tahap 2): hasRecommendedExercise,</text>
+  <text x="972" y="942" class="body">  hasContextualSubstitute, recommendsAdaptation → Aplikasi (Tahap 3)</text>
+
+  <!-- Vertical arrow Band 3 -> Band 4 -->
+  <line x1="712" y1="818" x2="712" y2="832" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
+  <line x1="1185" y1="806" x2="1185" y2="870" stroke="#4F46E5" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrow-blue)"/>
+</svg>
