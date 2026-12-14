@@ -1,18 +1,19 @@
 """
-Strength Training Context-Aware Ontology (STCO) — Core OWL 2 DL Builder
-=======================================================================
-Builds the complete STCO OWL 2 DL ontology (TBox, RBox, ABox, Defined Classes,
+Context-Aware Strength Training Ontology (CASTO) — Core OWL 2 DL Builder
+========================================================================
+Builds the complete CASTO OWL 2 DL ontology (TBox, RBox, ABox, Defined Classes,
 Property Chains, Disjointness Axioms, AllDifferent Axioms, and SKOS Alignments
-to LiFT, OPE, PACO, EXMO, NCIt, and UBERON) using Owlready2 and RDFLib.
+to LiFT, OPE, PACO, EXMO, NCIt, UBERON, and GO) using Owlready2 and RDFLib.
 
 Outputs (in src/ontology/artifacts/):
-  - stco.owl  (RDF/XML serialization — HermiT & Protégé compatible)
-  - stco.ttl  (Turtle serialization — human-readable W3C RDF)
+  - casto.owl  (RDF/XML serialization — HermiT & Protégé compatible)
+  - casto.ttl  (Turtle serialization — human-readable W3C RDF)
 
 Methodology: Ontology Development 101 (Noy & McGuinness, 2001)
 Profile:     OWL 2 DL (SROIQ(D))
 """
 
+import sys
 from pathlib import Path
 from owlready2 import (
     World,
@@ -21,29 +22,39 @@ from owlready2 import (
     DataProperty,
     AnnotationProperty,
     FunctionalProperty,
-    TransitiveProperty,
-    SymmetricProperty,
-    AsymmetricProperty,
-    IrreflexiveProperty,
     AllDisjoint,
     AllDifferent,
     ConstrainedDatatype,
     PropertyChain,
     locstr,
 )
-from rdflib import Graph, Namespace, URIRef, Literal
+from rdflib import BNode, Graph, Namespace, URIRef
 from rdflib.namespace import RDF, RDFS, OWL, XSD, SKOS, DCTERMS
 
-BASE_IRI = "https://purl.org/stco/ontology#"
-ONTO_IRI = "https://purl.org/stco/ontology"
-VERSION_IRI = "https://purl.org/stco/ontology/1.0.0"
+# Ensure sibling module imports work
+_CURRENT_DIR = Path(__file__).resolve().parent
+if str(_CURRENT_DIR) not in sys.path:
+    sys.path.insert(0, str(_CURRENT_DIR))
 
-ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
+from config import (
+    ARTIFACTS_DIR,
+    BASE_IRI,
+    CORE_OWL_PATH,
+    CORE_TTL_PATH,
+    ONTO_IRI,
+    ONTOLOGY_CREATED,
+    ONTOLOGY_CREATOR,
+    ONTOLOGY_LICENSE,
+    ONTOLOGY_PREFIX,
+    ONTOLOGY_TITLE_EN,
+    ONTOLOGY_TITLE_ID,
+    VERSION_IRI,
+)
 
 
 def bind_standard_prefixes(g: Graph) -> None:
     """Bind clean human-readable prefixes for Turtle and RDF/XML export."""
-    g.bind("stco", Namespace(BASE_IRI))
+    g.bind(ONTOLOGY_PREFIX, Namespace(BASE_IRI))
     g.bind("owl", OWL)
     g.bind("rdf", RDF)
     g.bind("rdfs", RDFS)
@@ -63,6 +74,33 @@ def bind_standard_prefixes(g: Graph) -> None:
     g.bind("ncit", Namespace("http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#"))
 
 
+def sanitize_blank_nodes(source_graph: Graph) -> Graph:
+    """
+    Copy all triples into a fresh RDFLib Graph while remapping every Blank Node
+    to a newly minted RDFLib BNode().
+
+    Why this is required (T-01):
+      Owlready2 exposes internal SQLite integer storids as BNode identifiers
+      (e.g., BNode("85")). When serialized to RDF/XML, numeric rdf:nodeID values
+      violate XML NCName syntax, causing strict RDF/XML parsers (RDFLib, Protégé,
+      OWL API) to reject the file. Fresh RDFLib BNodes start with an ASCII letter
+      ('N...'), guaranteeing valid XML NCNames and preserving graph isomorphism.
+    """
+    clean_graph = Graph()
+    bnode_map: dict[BNode, BNode] = {}
+
+    def _remap(node):
+        if isinstance(node, BNode):
+            if node not in bnode_map:
+                bnode_map[node] = BNode()
+            return bnode_map[node]
+        return node
+
+    for s, p, o in source_graph:
+        clean_graph.add((_remap(s), _remap(p), _remap(o)))
+    return clean_graph
+
+
 def annotate(entity, label_en: str, label_id: str, desc_id: str, alt_labels=None):
     """Attach bilingual rdfs:label, skos:prefLabel, optional skos:altLabel, and schema:description."""
     entity.label.append(locstr(label_en, lang="en"))
@@ -77,7 +115,7 @@ def annotate(entity, label_en: str, label_id: str, desc_id: str, alt_labels=None
 
 
 def build_core_ontology():
-    """Construct the STCO OWL 2 DL ontology in an isolated Owlready2 World."""
+    """Construct the CASTO OWL 2 DL ontology in an isolated Owlready2 World."""
     world = World()
     onto = world.get_ontology(BASE_IRI)
 
@@ -123,25 +161,21 @@ def build_core_ontology():
             pass
 
     with onto:
-        # Ontology-level metadata
-        onto.metadata.title.append(
-            locstr("Strength Training Context-Aware Ontology (STCO)", lang="en")
-        )
-        onto.metadata.title.append(
-            locstr("Ontologi Latihan Kekuatan Sadar-Konteks (STCO)", lang="id")
-        )
+        # Ontology-level metadata (sourced from config.py)
+        onto.metadata.title.append(locstr(ONTOLOGY_TITLE_EN, lang="en"))
+        onto.metadata.title.append(locstr(ONTOLOGY_TITLE_ID, lang="id"))
         onto.metadata.comment.append(
             locstr(
-                "Ontologi OWL 2 DL domain latihan kekuatan yang dirancang secara general "
+                "Ontologi OWL 2 DL domain latihan kekuatan yang dirancang secara umum "
                 "dengan lapisan konteks modular (spasial-akustik-peralatan dan fisiologis-temporal) "
                 "untuk mendukung penalaran adaptif pada kondisi normal maupun lingkungan terbatas "
-                "(seperti kamar kos) dan kondisi puasa kering (seperti siang hari bulan Ramadan).",
+                "(seperti kamar indekos) dan kondisi puasa kering (seperti siang hari bulan Ramadan).",
                 lang="id",
             )
         )
-        onto.metadata.creator.append("Tim Pengembang Ontologi KRR — STCO")
-        onto.metadata.license.append("https://creativecommons.org/licenses/by/4.0/")
-        onto.metadata.created.append("2026-12-07")
+        onto.metadata.creator.append(ONTOLOGY_CREATOR)
+        onto.metadata.license.append(ONTOLOGY_LICENSE)
+        onto.metadata.created.append(ONTOLOGY_CREATED)
 
         # =====================================================================
         # 1. TBOX — CLASS HIERARCHY (7 Orthogonal Top-Level Modules)
@@ -158,7 +192,9 @@ def build_core_ontology():
         class BodyweightStrengthExercise(StrengthExercise):
             pass
 
-        class WeightedStrengthExercise(StrengthExercise):
+        # Renamed from WeightedStrengthExercise (T-09) to accurately encompass
+        # both weighted and non-weighted external support gear (e.g., incline chair).
+        class EquipmentAssistedStrengthExercise(StrengthExercise):
             pass
 
         class CompoundStrengthExercise(StrengthExercise):
@@ -553,6 +589,17 @@ def build_core_ontology():
             range = [ExerciseType]
             inverse_property = isCandidateExerciseFor
 
+        # Filtered safe recommendations (T-03): materialized post-reasoning via
+        # closed-world SPARQL CONSTRUCT (candidates minus injury contraindications).
+        class isRecommendedExerciseFor(ObjectProperty):
+            domain = [ExerciseType]
+            range = [Practitioner]
+
+        class hasRecommendedExercise(ObjectProperty):
+            domain = [Practitioner]
+            range = [ExerciseType]
+            inverse_property = isRecommendedExerciseFor
+
         # --- Program & FITT-VP Prescription Relations ---
         class hasTrainingSession(ObjectProperty):
             domain = [TrainingProgram]
@@ -680,6 +727,11 @@ def build_core_ontology():
             domain = [ExercisePrescription]
             range = [str]
 
+        # Dedicated hold duration in seconds for isometric prescriptions (T-08)
+        class prescribedHoldDurationSec(DataProperty, FunctionalProperty):
+            domain = [ExercisePrescription]
+            range = [int]
+
         class hasSessionDurationMin(DataProperty, FunctionalProperty):
             domain = [TrainingSession]
             range = [int]
@@ -734,9 +786,14 @@ def build_core_ontology():
         AllDisjoint([DryFastingDaytimeContext, HydratedFastingContext])
         AllDisjoint([Practitioner, InjuryCondition])
         AllDisjoint([TrainingProgram, TrainingSession, ExercisePrescription])
-        AllDisjoint([BodyweightStrengthExercise, WeightedStrengthExercise])
+        AllDisjoint([BodyweightStrengthExercise, EquipmentAssistedStrengthExercise])
         AllDisjoint([CompoundStrengthExercise, IsolationStrengthExercise])
         AllDisjoint([IsotonicStrengthExercise, IsometricStrengthExercise])
+
+        # Enforce single functional muscle role per (Exercise, MuscleGroup) pair (T-07)
+        AllDisjoint(
+            [targetsPrimaryMuscle, targetsSynergistMuscle, targetsAntagonistMuscle]
+        )
 
         # =====================================================================
         # 5. CONTROLLED VOCABULARY INDIVIDUALS (Attributes & Anatomy)
@@ -867,7 +924,7 @@ def build_core_ontology():
         BodyweightStrengthExercise.equivalent_to = [
             StrengthExercise & requiresNoExternalEquipment.value(True)
         ]
-        WeightedStrengthExercise.equivalent_to = [
+        EquipmentAssistedStrengthExercise.equivalent_to = [
             StrengthExercise & requiresNoExternalEquipment.value(False)
         ]
         CompoundStrengthExercise.equivalent_to = [
@@ -946,32 +1003,38 @@ def build_core_ontology():
         Region_Core = BodyRegion("Region_Core")
         annotate(Region_Core, "Core / Trunk Region", "Regio Inti / Batang Tubuh", "Meliputi dinding abdomen, oblik, dan stabilisator lumbal.")
 
+        # Tuple format: (id, label_en, label_id, region, external_iri, match_type)
+        # Note (T-10): The three deltoid heads map via skos:broadMatch to NCIt C32447
+        # ("Deltoid Muscle") rather than skos:exactMatch so distinct heads are not equated.
         muscles_spec = [
-            ("Muscle_PectoralisMajor", "Pectoralis Major", "Otot Dada (Pectoralis Major)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33287"),
-            ("Muscle_AnteriorDeltoid", "Anterior Deltoid", "Deltoid Anterior (Bahu Depan)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447"),
-            ("Muscle_LateralDeltoid", "Lateral Deltoid", "Deltoid Lateral (Bahu Samping)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447"),
-            ("Muscle_PosteriorDeltoid", "Posterior Deltoid", "Deltoid Posterior (Bahu Belakang)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447"),
-            ("Muscle_TricepsBrachii", "Triceps Brachii", "Otot Trisep (Triceps Brachii)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33814"),
-            ("Muscle_BicepsBrachii", "Biceps Brachii", "Otot Bisep (Biceps Brachii)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32200"),
-            ("Muscle_LatissimusDorsi", "Latissimus Dorsi", "Otot Punggung Lebar (Latissimus Dorsi)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32945"),
-            ("Muscle_Rhomboids", "Rhomboids", "Otot Rhomboid (Punggung Tengah)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33487"),
-            ("Muscle_Trapezius", "Trapezius", "Otot Trapezius", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33804"),
-            ("Muscle_ForearmFlexors", "Forearm Flexors", "Otot Lengan Bawah (Forearm Flexors)", Region_UpperBody, "http://purl.obolibrary.org/obo/UBERON_0001482"),
-            ("Muscle_ErectorSpinae", "Erector Spinae", "Otot Erector Spinae (Punggung Bawah)", Region_Core, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32533"),
-            ("Muscle_RectusAbdominis", "Rectus Abdominis", "Otot Perut (Rectus Abdominis)", Region_Core, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33451"),
-            ("Muscle_TransverseAbdominis", "Transverse Abdominis", "Otot Inti Dalam (Transverse Abdominis)", Region_Core, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33801"),
-            ("Muscle_Obliques", "Abdominal Obliques", "Otot Perut Samping (Obliques)", Region_Core, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32559"),
-            ("Muscle_GluteusMaximus", "Gluteus Maximus", "Otot Bokong (Gluteus Maximus)", Region_LowerBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32688"),
-            ("Muscle_Quadriceps", "Quadriceps Femoris", "Otot Paha Depan (Quadriceps)", Region_LowerBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33443"),
-            ("Muscle_Hamstrings", "Hamstrings", "Otot Paha Belakang (Hamstrings)", Region_LowerBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32710"),
-            ("Muscle_GastrocnemiusSoleus", "Gastrocnemius & Soleus", "Otot Betis (Gastrocnemius & Soleus)", Region_LowerBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32669"),
+            ("Muscle_PectoralisMajor", "Pectoralis Major", "Otot Dada (Pectoralis Major)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33287", "exact"),
+            ("Muscle_AnteriorDeltoid", "Anterior Deltoid", "Deltoid Anterior (Bahu Depan)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447", "broad"),
+            ("Muscle_LateralDeltoid", "Lateral Deltoid", "Deltoid Lateral (Bahu Samping)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447", "broad"),
+            ("Muscle_PosteriorDeltoid", "Posterior Deltoid", "Deltoid Posterior (Bahu Belakang)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32447", "broad"),
+            ("Muscle_TricepsBrachii", "Triceps Brachii", "Otot Trisep (Triceps Brachii)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33814", "exact"),
+            ("Muscle_BicepsBrachii", "Biceps Brachii", "Otot Bisep (Biceps Brachii)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32200", "exact"),
+            ("Muscle_LatissimusDorsi", "Latissimus Dorsi", "Otot Punggung Lebar (Latissimus Dorsi)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32945", "exact"),
+            ("Muscle_Rhomboids", "Rhomboids", "Otot Rhomboid (Punggung Tengah)", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33487", "exact"),
+            ("Muscle_Trapezius", "Trapezius", "Otot Trapezius", Region_UpperBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33804", "exact"),
+            ("Muscle_ForearmFlexors", "Forearm Flexors", "Otot Lengan Bawah (Forearm Flexors)", Region_UpperBody, "http://purl.obolibrary.org/obo/UBERON_0001482", "exact"),
+            ("Muscle_ErectorSpinae", "Erector Spinae", "Otot Erector Spinae (Punggung Bawah)", Region_Core, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32533", "exact"),
+            ("Muscle_RectusAbdominis", "Rectus Abdominis", "Otot Perut (Rectus Abdominis)", Region_Core, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33451", "exact"),
+            ("Muscle_TransverseAbdominis", "Transverse Abdominis", "Otot Inti Dalam (Transverse Abdominis)", Region_Core, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33801", "exact"),
+            ("Muscle_Obliques", "Abdominal Obliques", "Otot Perut Samping (Obliques)", Region_Core, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32559", "exact"),
+            ("Muscle_GluteusMaximus", "Gluteus Maximus", "Otot Bokong (Gluteus Maximus)", Region_LowerBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32688", "exact"),
+            ("Muscle_Quadriceps", "Quadriceps Femoris", "Otot Paha Depan (Quadriceps)", Region_LowerBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C33443", "exact"),
+            ("Muscle_Hamstrings", "Hamstrings", "Otot Paha Belakang (Hamstrings)", Region_LowerBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32710", "exact"),
+            ("Muscle_GastrocnemiusSoleus", "Gastrocnemius & Soleus", "Otot Betis (Gastrocnemius & Soleus)", Region_LowerBody, "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C32669", "exact"),
         ]
         muscles = {}
-        for mid, en, id_, reg, ext_iri in muscles_spec:
+        for mid, en, id_, reg, ext_iri, match_kind in muscles_spec:
             m = MuscleGroup(mid)
             m.isPartOfBodyRegion = reg
             annotate(m, en, id_, f"Kelompok otot rangka {en} pada regio {reg.name}.")
-            m.exactMatch.append(ext_iri)
+            if match_kind == "broad":
+                m.broadMatch.append(ext_iri)
+            else:
+                m.exactMatch.append(ext_iri)
             muscles[mid] = m
 
         joints_spec = [
@@ -1022,9 +1085,11 @@ def build_core_ontology():
         annotate(Equip_BarbellAndRack, "Barbell & Squat Rack", "Barbel dan Rak Beban", "Sistem barbel standar 2.2 m beserta rak pengaman; memerlukan luas lantai besar.")
         Equip_BarbellAndRack.closeMatch.append("http://purl.obolibrary.org/obo/EXMO_0000221")
 
-        Equip_FlatWeightBench = BarbellSystemEquipment("Equip_FlatWeightBench")
-        annotate(Equip_FlatWeightBench, "Flat Weight Bench & Barbell", "Bangku Beban Datar dan Barbel", "Bangku bench press standar gym dengan penyangga barbel.")
-        Equip_FlatWeightBench.closeMatch.append("http://purl.obolibrary.org/obo/EXMO_0000222")
+        # Renamed from Equip_FlatWeightBench (T-06) to unambiguously model a complete
+        # barbell bench-press station (flat bench + barbell + rack uprights).
+        Equip_BenchPressStation = BarbellSystemEquipment("Equip_BenchPressStation")
+        annotate(Equip_BenchPressStation, "Bench Press Station (Flat Bench, Barbell & Rack)", "Stasiun Bench Press (Bangku Datar, Barbel, dan Rak)", "Stasiun bench press standar gym yang terdiri atas bangku datar, batang barbel, dan penyangga rak.")
+        Equip_BenchPressStation.closeMatch.append("http://purl.obolibrary.org/obo/EXMO_0000222")
 
         Equip_PlyometricBox = BarbellSystemEquipment("Equip_PlyometricBox")
         annotate(Equip_PlyometricBox, "Plyometric Jump Box", "Kotak Lompat Pliometrik", "Kotak kokoh untuk latihan lompat berbenturan tinggi.")
@@ -1073,7 +1138,7 @@ def build_core_ontology():
                 id="Ex_BarbellBenchPress", en="Barbell Bench Press", id_lbl="Barbell Bench Press",
                 desc="Dorongan horizontal barbel berbaring di bangku untuk dada, bahu depan, dan trisep.",
                 pattern="Pattern_HorizontalPush", action=MuscleAction_Isotonic, comp=Complexity_MultiJoint,
-                mod=Modality_FreeWeight, equip=Equip_FlatWeightBench, no_equip=False, diff=Difficulty_Intermediate,
+                mod=Modality_FreeWeight, equip=Equip_BenchPressStation, no_equip=False, diff=Difficulty_Intermediate,
                 floor=5.5, ceil=2.2, noise=Level_Moderate, impact=Level_Low, rpe=8.0,
                 metab=Level_Moderate, hyd=Level_Moderate,
                 prim=["Muscle_PectoralisMajor"], syn=["Muscle_AnteriorDeltoid", "Muscle_TricepsBrachii"],
@@ -1124,7 +1189,7 @@ def build_core_ontology():
                 mod=Modality_Machine, equip=Equip_LegPressMachine, no_equip=False, diff=Difficulty_Beginner,
                 floor=5.0, ceil=2.2, noise=Level_Moderate, impact=Level_Low, rpe=7.5,
                 metab=Level_Moderate, hyd=Level_Moderate,
-                prim=["Muscle_Quadriceps"], syn=["Muscle_GluteusMaximus", "Muscle_Hamstrings"],
+                prim=["Muscle_Quadriceps"], syn=["Muscle_GluteusMaximus", "Muscle_GastrocnemiusSoleus"],
                 ant=["Muscle_Hamstrings"], stress=["Joint_Knee"],
                 goals=["Goal_MaximalStrength", "Goal_MuscleHypertrophy"],
                 outcomes=[Outcome_IncreasedMuscleStrength, Outcome_MuscleHypertrophy],
@@ -1209,7 +1274,7 @@ def build_core_ontology():
                 mod=Modality_Bodyweight, equip=Equip_None, no_equip=True, diff=Difficulty_Beginner,
                 floor=1.5, ceil=2.1, noise=Level_Low, impact=Level_Low, rpe=6.0,
                 metab=Level_Moderate, hyd=Level_Low,
-                prim=["Muscle_Quadriceps", "Muscle_GluteusMaximus"], syn=["Muscle_Hamstrings"],
+                prim=["Muscle_Quadriceps", "Muscle_GluteusMaximus"], syn=["Muscle_ErectorSpinae", "Muscle_GastrocnemiusSoleus"],
                 ant=["Muscle_Hamstrings"], stress=["Joint_Knee"],
                 goals=["Goal_MuscularEndurance", "Goal_StrengthMaintenance", "Goal_MuscleHypertrophy"],
                 outcomes=[Outcome_IncreasedMuscleStrength, Outcome_IncreasedBoneDensity],
@@ -1257,7 +1322,7 @@ def build_core_ontology():
                 mod=Modality_Bodyweight, equip=Equip_SturdyChairOrBedEdge, no_equip=False, diff=Difficulty_Intermediate,
                 floor=2.2, ceil=2.1, noise=Level_Low, impact=Level_Low, rpe=7.5,
                 metab=Level_Moderate, hyd=Level_Moderate,
-                prim=["Muscle_Quadriceps", "Muscle_GluteusMaximus"], syn=["Muscle_Hamstrings"],
+                prim=["Muscle_Quadriceps", "Muscle_GluteusMaximus"], syn=["Muscle_ErectorSpinae", "Muscle_GastrocnemiusSoleus"],
                 ant=["Muscle_Hamstrings"], stress=["Joint_Knee"],
                 goals=["Goal_MuscleHypertrophy", "Goal_MaximalStrength"],
                 outcomes=[Outcome_IncreasedMuscleStrength, Outcome_MuscleHypertrophy],
@@ -1458,12 +1523,12 @@ def build_core_ontology():
         Env_CommercialGym.hasAvailableEquipment = [
             Equip_ExerciseMat, Equip_SturdyChairOrBedEdge, Equip_DoorframePullUpBar,
             Equip_ResistanceBand, Equip_AdjustableDumbbell, Equip_Kettlebell,
-            Equip_BarbellAndRack, Equip_FlatWeightBench, Equip_PlyometricBox,
+            Equip_BarbellAndRack, Equip_BenchPressStation, Equip_PlyometricBox,
             Equip_CableMachine, Equip_LegPressMachine,
         ]
 
         Env_HomeGymGarage = IndoorEnvironment("Env_HomeGymGarage")
-        annotate(Env_HomeGymGarage, "Home Gym / Garage", "Home Gym Menengah", "Ruang latihan rumah ukuran sedang dengan peralatan bebas portabel dan bangku.")
+        annotate(Env_HomeGymGarage, "Home Gym / Garage", "Home Gym Menengah", "Ruang latihan rumah ukuran sedang dengan peralatan bebas portabel tanpa stasiun barbel komersial.")
         Env_HomeGymGarage.usableFloorAreaSqm = 16.0
         Env_HomeGymGarage.ceilingHeightM = 2.8
         Env_HomeGymGarage.maxAllowedNoiseRank = 2
@@ -1471,7 +1536,6 @@ def build_core_ontology():
         Env_HomeGymGarage.hasAvailableEquipment = [
             Equip_ExerciseMat, Equip_SturdyChairOrBedEdge, Equip_DoorframePullUpBar,
             Equip_ResistanceBand, Equip_AdjustableDumbbell, Equip_Kettlebell,
-            Equip_FlatWeightBench,
         ]
 
         Env_BoardingRoom_Minimal = IndoorEnvironment("Env_BoardingRoom_Minimal")
@@ -1644,9 +1708,11 @@ def build_core_ontology():
             ("Adapt_PreIftarModerateWindow", "Utilize Pre-Iftar Moderate Window (<=1.5h Before Rehydration)", "Pemanfaatan Jendela Moderat Pra-Berbuka (<= 1.5 Jam)", "Menjelang berbuka, sesi 30-40 menit berintensitas moderat dapat dilakukan karena rehidrasi dan protein segera tersedia saat Iftar."),
             ("Adapt_ControlledTempoLowNoise", "Enforce Controlled Eccentric Tempo (3-1-1) & Zero-Drop Acoustic Control", "Tempo Eksentrik Terkontrol (3-1-1) & Kendali Akustik Ruang Sempit", "Menggunakan tempo terkontrol tanpa lompatan atau bantingan beban guna memaksimalkan tegangan mekanis di ruang sempit tanpa menimbulkan kebisingan."),
         ]
+        adaptations = []
         for aid, en, id_, desc in adapt_specs:
             a = AdaptationStrategy(aid)
             annotate(a, en, id_, desc)
+            adaptations.append(a)
 
         # =====================================================================
         # 11. INJURY CONDITIONS & PRACTITIONER PERSONAS
@@ -1709,9 +1775,18 @@ def build_core_ontology():
         Session_NormalGym_DayA.hasSessionDurationMin = 60
         Program_GeneralFullBody_Normal.hasTrainingSession.append(Session_NormalGym_DayA)
 
-        def make_prescription(pid, label_en, label_id, ex_ind, sets, rmin, rmax, rpe, rest, tempo):
+        def make_prescription(
+            pid, label_en, label_id, ex_ind, sets, rmin, rmax, rpe, rest, tempo, hold_sec=None
+        ):
             pr = ExercisePrescription(pid)
-            annotate(pr, label_en, label_id, f"Resep FITT-VP untuk {ex_ind.name}: {sets} set x {rmin}-{rmax} rep @ RPE {rpe}, istirahat {rest} dtk, tempo {tempo}.")
+            hold_note = f", tahan isometrik {hold_sec} dtk" if hold_sec is not None else ""
+            annotate(
+                pr,
+                label_en,
+                label_id,
+                f"Resep FITT-VP untuk {ex_ind.name}: {sets} set x {rmin}-{rmax} rep @ RPE {rpe}, "
+                f"istirahat {rest} dtk, tempo {tempo}{hold_note}.",
+            )
             pr.prescribesExerciseType = ex_ind
             pr.prescribedSets = sets
             pr.prescribedRepsMin = rmin
@@ -1719,13 +1794,16 @@ def build_core_ontology():
             pr.prescribedTargetRPE = float(rpe)
             pr.prescribedRestSec = rest
             pr.prescribedTempo = tempo
+            if hold_sec is not None:
+                pr.prescribedHoldDurationSec = int(hold_sec)
             return pr
 
-        Session_NormalGym_DayA.hasPrescribedExercise = [
+        normal_prescriptions = [
             make_prescription("Rx_Normal_Squat", "Prescription: Barbell Back Squat (4x6-8)", "Resep: Barbell Back Squat", exercises["Ex_BarbellBackSquat"], 4, 6, 8, 8.0, 150, "2-0-1-0"),
             make_prescription("Rx_Normal_Bench", "Prescription: Barbell Bench Press (4x6-8)", "Resep: Barbell Bench Press", exercises["Ex_BarbellBenchPress"], 4, 6, 8, 8.0, 150, "2-1-1-0"),
             make_prescription("Rx_Normal_Row", "Prescription: Barbell Bent-Over Row (3x8-10)", "Resep: Barbell Bent-Over Row", exercises["Ex_BarbellBentOverRow"], 3, 8, 10, 7.5, 120, "2-0-1-1"),
         ]
+        Session_NormalGym_DayA.hasPrescribedExercise = normal_prescriptions
 
         Program_KosRamadan_Maintenance = TrainingProgram("Program_KosRamadan_Maintenance")
         annotate(Program_KosRamadan_Maintenance, "Constrained-Space Ramadan Maintenance Program", "Program Pemeliharaan Kekuatan Ruang Sempit & Puasa Ramadan", "Program latihan adaptif 3x/minggu bervolume rendah (-30% set) dan tempo terkontrol untuk kamar kos saat siang Ramadan.")
@@ -1737,12 +1815,16 @@ def build_core_ontology():
         Session_KosRamadan_MiddayA.hasSessionDurationMin = 30
         Program_KosRamadan_Maintenance.hasTrainingSession.append(Session_KosRamadan_MiddayA)
 
-        Session_KosRamadan_MiddayA.hasPrescribedExercise = [
+        # Note (T-08): Rx_KosRamadan_DeadBug aligned to rest=120s (matching Adapt_ExtendRestInterval120s),
+        # target RPE=5.0 (matching defaultRPE), and explicit prescribedHoldDurationSec=30.
+        ramadan_prescriptions = [
             make_prescription("Rx_KosRamadan_FloorPress", "Prescription: Dumbbell Floor Press (2x8-10)", "Resep: Dumbbell Floor Press", exercises["Ex_DumbbellFloorPress"], 2, 8, 10, 6.5, 120, "3-1-1-0"),
             make_prescription("Rx_KosRamadan_BandRow", "Prescription: Resistance Band Seated Row (2x10-12)", "Resep: Resistance Band Seated Row", exercises["Ex_ResistanceBandSeatedRow"], 2, 10, 12, 6.0, 120, "3-1-1-1"),
             make_prescription("Rx_KosRamadan_GluteBridge", "Prescription: Glute Bridge (2x12-15)", "Resep: Glute Bridge", exercises["Ex_GluteBridge"], 2, 12, 15, 5.5, 120, "3-1-1-1"),
-            make_prescription("Rx_KosRamadan_DeadBug", "Prescription: Dead Bug Isometric Hold (2x30s)", "Resep: Dead Bug Isometric Hold", exercises["Ex_DeadBugCoreHold"], 2, 1, 1, 5.5, 90, "isometric-30s"),
+            make_prescription("Rx_KosRamadan_DeadBug", "Prescription: Dead Bug Isometric Hold (2x30s)", "Resep: Dead Bug Isometric Hold", exercises["Ex_DeadBugCoreHold"], 2, 1, 1, 5.0, 120, "isometric", hold_sec=30),
         ]
+        Session_KosRamadan_MiddayA.hasPrescribedExercise = ramadan_prescriptions
+        all_prescriptions = normal_prescriptions + ramadan_prescriptions
 
         # =====================================================================
         # 13. CLASS & PROPERTY ANNOTATIONS + EXTERNAL SKOS ALIGNMENTS
@@ -1752,7 +1834,7 @@ def build_core_ontology():
             (ExerciseType, "Exercise Type", "Tipe Latihan", "Templat generik gerakan latihan fisik sebelum diresepkan menjadi kemunculan sesi (selaras LiFT:ExerciseType).", ["https://purl.archive.org/domain/lift/ExerciseType", "http://purl.obolibrary.org/obo/EXMO_0000017"]),
             (StrengthExercise, "Strength Exercise", "Latihan Kekuatan", "Kelas terdefinisi (defined class) untuk tipe latihan yang bertujuan meningkatkan kekuatan otot, hipertrofi, atau kepadatan tulang (selaras PACO:Strength_exercise & EXMO).", ["http://www.semanticweb.org/hyk038/ontologies/2018/7/untitled-ontology-17#Strength_exercise", "http://purl.obolibrary.org/obo/EXMO_0000396", "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C154219"]),
             (BodyweightStrengthExercise, "Bodyweight Strength Exercise", "Latihan Kekuatan Berat Badan", "Kelas terdefinisi bagi latihan kekuatan yang tidak memerlukan alat eksternal.", ["http://purl.obolibrary.org/obo/EXMO_0000207"]),
-            (WeightedStrengthExercise, "Equipment-Assisted Strength Exercise", "Latihan Kekuatan Menggunakan Alat", "Kelas terdefinisi bagi latihan kekuatan yang memerlukan peralatan eksternal.", []),
+            (EquipmentAssistedStrengthExercise, "Equipment-Assisted Strength Exercise", "Latihan Kekuatan Menggunakan Alat", "Kelas terdefinisi bagi latihan kekuatan yang memerlukan peralatan eksternal (beban, pita resistensi, mesin, maupun alat bantu berat badan).", []),
             (CompoundStrengthExercise, "Compound Strength Exercise", "Latihan Kekuatan Kompon (Multi-Sendi)", "Kelas terdefinisi bagi latihan kekuatan yang melibatkan dua atau lebih sendi utama.", []),
             (IsolationStrengthExercise, "Isolation Strength Exercise", "Latihan Kekuatan Isolasi (Sendi Tunggal)", "Kelas terdefinisi bagi latihan kekuatan yang memfokuskan kerja pada satu sendi utama.", []),
             (IsotonicStrengthExercise, "Isotonic Strength Exercise", "Latihan Kekuatan Isotonik", "Kelas terdefinisi bagi latihan kekuatan berkontraksi dinamis (konsentrik/eksentrik).", ["http://www.semanticweb.org/ontologies/2013/2/OPE.owl#Isotonic_Exercise"]),
@@ -1847,7 +1929,7 @@ def build_core_ontology():
             (satisfiesEquipmentOf, "satisfies equipment of", "memenuhi ketersediaan alat dari", "Dinferensikan via SWRL R2/R3 bila alat tersedia atau tanpa alat."),
             (satisfiesAcousticImpactOf, "satisfies acoustic and impact bounds of", "memenuhi batas akustik & benturan dari", "Dinferensikan via SWRL R4 bila kebisingan dan benturan dalam batas ruang."),
             (isSpatiallyCompatibleWith, "is spatially compatible with", "kompatibel secara spasial dengan", "Dinferensikan via SWRL R5 bila dimensi, alat, dan akustik/benturan terpenuhi."),
-            (isSpatiallyIncompatibleWith, "is spatially incompatible with", "tidak kompatibel secara spasial dengan", "Dinferensikan via SWRL R6/R6b bila melampaui dimensi atau batas akustik/benturan ruang."),
+            (isSpatiallyIncompatibleWith, "is spatially incompatible with", "tidak kompatibel secara spasial dengan", "Diinferensikan via SWRL R6a–R6d (luas, benturan, plafon, kebisingan) serta pascapenalaran CWA untuk ketidaktersediaan peralatan."),
             (isPhysiologicallyCompatibleWith, "is physiologically compatible with", "kompatibel secara fisiologis dengan", "Dinferensikan via SWRL R7 bila RPE dan risiko hidrasi berada dalam ambang konteks."),
             (isPhysiologicallyContraindicatedIn, "is physiologically contraindicated in", "dikontraindikasikan secara fisiologis pada", "Dinferensikan via SWRL R8 bila risiko hidrasi atau intensitas melampaui batas puasa kering."),
             (isSuitableForContext, "is suitable for context", "layak untuk konteks", "Dinferensikan via SWRL R9 bila latihan kompatibel secara spasial sekaligus fisiologis."),
@@ -1862,8 +1944,10 @@ def build_core_ontology():
             (isSkillAppropriateFor, "is skill-appropriate for", "sesuai tingkat kemahiran bagi", "Dinferensikan via SWRL R12 bila tingkat pengalaman praktisi >= tingkat kesulitan latihan."),
             (isContraindicatedForPractitioner, "is contraindicated for practitioner", "dikontraindikasikan bagi praktisi", "Dinferensikan via Property Chain & SWRL R13 bila latihan membebani sendi yang cedera."),
             (hasContraindicatedExercise, "has contraindicated exercise", "memiliki latihan terkontraindikasi", "Relasi invers dari isContraindicatedForPractitioner."),
-            (isCandidateExerciseFor, "is candidate exercise for", "merupakan latihan kandidat bagi", "Dinferensikan via SWRL R14 untuk konsumsi sistem rekomendasi Tahap 2."),
-            (hasCandidateExercise, "has candidate exercise", "memiliki latihan kandidat", "Relasi invers dari isCandidateExerciseFor."),
+            (isCandidateExerciseFor, "is candidate exercise for", "merupakan latihan kandidat bagi", "Diinferensikan via SWRL R14 (kandidat mentah OWA berdasarkan tujuan, kelayakan konteks, dan kemahiran sebelum penyaringan cedera)."),
+            (hasCandidateExercise, "has candidate exercise", "memiliki latihan kandidat", "Relasi invers dari isCandidateExerciseFor (kandidat mentah OWA)."),
+            (isRecommendedExerciseFor, "is recommended exercise for", "merupakan latihan direkomendasikan bagi", "Dimaterialisasi pascapenalaran (CWA SPARQL CONSTRUCT): latihan kandidat yang telah disaring dari seluruh kontraindikasi cedera untuk konsumsi langsung sistem rekomendasi Tahap 2."),
+            (hasRecommendedExercise, "has recommended exercise", "memiliki latihan direkomendasikan", "Relasi invers dari isRecommendedExerciseFor (rekomendasi aman tersaring untuk Tahap 2)."),
             (hasTrainingSession, "has training session", "memiliki sesi latihan", "Menghubungkan program latihan dengan sesi-sesinya."),
             (isSessionOfProgram, "is session of program", "merupakan sesi dari program", "Relasi invers dari hasTrainingSession."),
             (hasPrescribedExercise, "has prescribed exercise", "memiliki resep gerakan", "Menghubungkan sesi latihan dengan daftar peresepan FITT-VP."),
@@ -1893,7 +1977,8 @@ def build_core_ontology():
             (prescribedRepsMax, "prescribed max repetitions", "batas atas repetisi", "Jumlah repetisi maksimum per set."),
             (prescribedTargetRPE, "prescribed target RPE", "target RPE diresepkan", "Target intensitas RPE untuk resep gerakan."),
             (prescribedRestSec, "prescribed rest interval (sec)", "interval istirahat (detik)", "Durasi jeda istirahat antarset dalam detik."),
-            (prescribedTempo, "prescribed tempo", "tempo gerakan diresepkan", "Notasi tempo eksentrik-jeda-konsentrik-jeda (mis. 3-1-1-0)."),
+            (prescribedTempo, "prescribed tempo", "tempo gerakan diresepkan", "Notasi tempo eksentrik-jeda-konsentrik-jeda (mis. 3-1-1-0) atau 'isometric' untuk kontraksi statis."),
+            (prescribedHoldDurationSec, "prescribed isometric hold duration (sec)", "durasi tahan isometrik (detik)", "Durasi penahanan kontraksi statis dalam detik untuk preskripsi latihan isometrik."),
             (hasSessionDurationMin, "session duration (min)", "durasi sesi (menit)", "Total perkiraan durasi satu sesi latihan dalam menit."),
             (hasWeeklyFrequency, "weekly frequency", "frekuensi mingguan", "Jumlah sesi latihan per minggu dalam program."),
         ]
@@ -1920,7 +2005,7 @@ def build_core_ontology():
         AllDifferent([
             Equip_None, Equip_ExerciseMat, Equip_SturdyChairOrBedEdge,
             Equip_DoorframePullUpBar, Equip_ResistanceBand, Equip_AdjustableDumbbell,
-            Equip_Kettlebell, Equip_BarbellAndRack, Equip_FlatWeightBench,
+            Equip_Kettlebell, Equip_BarbellAndRack, Equip_BenchPressStation,
             Equip_PlyometricBox, Equip_CableMachine, Equip_LegPressMachine,
         ])
         AllDifferent([
@@ -1943,6 +2028,15 @@ def build_core_ontology():
             Practitioner_Budi_GymNormal, Practitioner_Rina_GymKneeInjury,
             Practitioner_Andi_KosRamadanMidday, Practitioner_Fajar_KosRamadanPreIftar,
         ])
+        # Remaining ABox individual groups added for complete No-UNA coverage (T-11)
+        AllDifferent([
+            Outcome_IncreasedMuscleStrength, Outcome_MuscleHypertrophy,
+            Outcome_IncreasedBoneDensity, Outcome_CoreStabilityEnhancement,
+        ])
+        AllDifferent(adaptations)
+        AllDifferent([Program_GeneralFullBody_Normal, Program_KosRamadan_Maintenance])
+        AllDifferent([Session_NormalGym_DayA, Session_KosRamadan_MiddayA])
+        AllDifferent(all_prescriptions)
 
     return world, onto
 
@@ -1952,31 +2046,31 @@ def export_ontology(world: World, onto, owl_path: Path, ttl_path: Path) -> None:
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     onto.save(file=str(owl_path), format="rdfxml")
 
-    # Re-parse with rdflib to bind clean prefixes and produce crisp RDF/XML & Turtle
-    g = Graph()
-    g.parse(str(owl_path), format="xml")
+    # Re-parse with RDFLib, sanitize blank nodes, bind prefixes, and add owl:versionIRI
+    g_raw = Graph()
+    g_raw.parse(str(owl_path), format="xml")
+    g = sanitize_blank_nodes(g_raw)
     bind_standard_prefixes(g)
 
-    # Ensure owl:versionIRI is explicitly present on ontology node
-    onto_ref = URIRef(ONTO_IRI)
-    # Owlready2 saves owl:Ontology with BASE_IRI without trailing # or with it; normalize versionIRI
     for s in list(g.subjects(RDF.type, OWL.Ontology)):
         g.add((s, OWL.versionIRI, URIRef(VERSION_IRI)))
 
-    g.serialize(destination=str(owl_path), format="pretty-xml")
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        g.serialize(destination=str(owl_path), format="pretty-xml")
     g.serialize(destination=str(ttl_path), format="turtle")
 
 
 def main() -> None:
     world, onto = build_core_ontology()
-    owl_out = ARTIFACTS_DIR / "stco.owl"
-    ttl_out = ARTIFACTS_DIR / "stco.ttl"
-    export_ontology(world, onto, owl_out, ttl_out)
-    print(f"[OK] Core OWL 2 DL ontology built:")
-    print(f"     RDF/XML -> {owl_out}")
-    print(f"     Turtle  -> {ttl_out}")
+    export_ontology(world, onto, CORE_OWL_PATH, CORE_TTL_PATH)
+    print("[OK] Core CASTO OWL 2 DL ontology built:")
+    print(f"     RDF/XML -> {CORE_OWL_PATH}")
+    print(f"     Turtle  -> {CORE_TTL_PATH}")
     print(
-        f"     Classes={len(list(onto.classes()))}, "
+        f"Classes={len(list(onto.classes()))}, "
         f"ObjProps={len(list(onto.object_properties()))}, "
         f"DataProps={len(list(onto.data_properties()))}, "
         f"Individuals={len(list(onto.individuals()))}"
