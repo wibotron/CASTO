@@ -1,20 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Tim Pengembang CASTO
-
-Cakupan / Scope:
-Lisensi MIT ini berlaku untuk KODE SUMBER pada repositori ini, yaitu berkas
-Python (src/**/*.py) dan berkas dependensi (src/ontology/requirements.txt).
-Ontologi, aturan, kueri, kontrak SHACL, dokumentasi, dan aset dilisensikan
-terpisah di bawah CC BY 4.0 (lihat LICENSE-CC-BY-4.0).
-
-This MIT License applies to the SOURCE CODE of this repository, namely the
-Python files (src/**/*.py) and the dependency file
-(src/ontology/requirements.txt). The ontology, rules, queries, SHACL shapes,
-documentation, and assets are licensed separately under CC BY 4.0 (see
-LICENSE-CC-BY-4.0).
-
-------------------------------------------------------------------------------
+Copyright (c) 2026 Achmad Baihaqie Wibowo
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
