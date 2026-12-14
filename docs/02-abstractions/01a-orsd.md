@@ -1,75 +1,76 @@
-# Ontology Requirements Specification Document (ORSD) — STCO
+# Ontology Requirements Specification Document (ORSD) — CASTO
 
-> **Templat Acuan Resmi:** Diadaptasi penuh dari templat ORSD resmi *Ontology Engineering Group (OEG-UPM)* — [`oeg-upm/LOT-resources/templates for ORSD`](https://github.com/oeg-upm/LOT-resources/tree/master/templates%20for%20ORSD) (Santana & Poveda; Poveda-Villalón et al., 2022). Berkas sumber LaTeX resmi tersedia pada [`ORSD-STCO.tex`](../03-reports/ORSD-STCO.tex) dan versi PDF pada [`ORSD-STCO.pdf`](../03-reports/ORSD-STCO.pdf).
+> **Templat Acuan Resmi:** Diadaptasi penuh dari templat ORSD resmi *Ontology Engineering Group (OEG-UPM)* — [`oeg-upm/LOT-resources/templates for ORSD`](https://github.com/oeg-upm/LOT-resources/tree/master/templates%20for%20ORSD) (Santana & Poveda; Poveda-Villalón dkk., 2022).
 
 | Metadata Dokumen | Keterangan |
 | :--- | :--- |
-| **Nama Ontologi** | Strength Training Context-Aware Ontology (**STCO**) |
-| **IRI & Prefix** | `https://purl.org/stco/ontology#` (`stco:`) — Versi `1.0.0` |
-| **Author(s)** | Tim Pengembang Ontologi KRR — STCO |
+| **Nama Ontologi** | *Context-Aware Strength Training Ontology* (**CASTO**) — Ontologi Latihan Kekuatan Peka Konteks |
+| **IRI & Prefix** | `https://purl.org/casto/ontology#` (`casto:`) — Versi `1.0.0` (`https://purl.org/casto/ontology/1.0.0`) |
+| **Author(s)** | Tim Pengembang Ontologi KRR — CASTO |
 | **Creation Date** | 2026-12-07 |
-| **Modification Date** | 2026-12-07 |
+| **Modification Date** | 2026-12-14 |
 | **Project(s) Related** | Tugas Besar *Knowledge Representation & Reasoning (KRR)* — Tahap 1: Pengembangan Ontologi Latihan Kekuatan (Fondasi Sistem Rekomendasi Tahap 2 & Aplikasi Tahap 3) |
 
 ---
 
 ## 1. Purpose (*Tujuan*)
 
-Tujuan utama pengembangan **Strength Training Context-Aware Ontology (STCO)** adalah membangun model pengetahuan formal berbasis logika deskripsi (*Description Logic*) dan aturan inferensi (*DL-Safe SWRL*) untuk merepresentasikan domain **latihan kekuatan (*strength training*) secara general**, lengkap dengan lapisan abstraksi konteks modular yang mencakup **lingkungan spasial-akustik-peralatan** serta **kondisi fisiologis-temporal praktisi**.
+Tujuan utama pengembangan **Context-Aware Strength Training Ontology (CASTO)** adalah membangun model pengetahuan formal berbasis logika deskripsi (*Description Logic*, OWL 2 DL $\mathcal{SROIQ}^{(D)}$) dan aturan inferensi (*DL-safe* SWRL serta pascapenalaran CWA) untuk merepresentasikan domain **latihan kekuatan (*strength training*) secara umum**, dilengkapi lapisan konteks modular yang memodelkan **lingkungan spasial-akustik-peralatan** serta **kondisi fisiologis-temporal praktisi**.
 
-Ontologi ini secara khusus dirancang untuk:
-1. Menyediakan kosakata terstandarisasi dan *machine-interpretable* bagi biomekanika latihan kekuatan (pola gerak, otot *agonist/synergist/antagonist*, sendi, kontraksi, modalitas, peralatan, dan peresepan FITT-VP).
-2. Memungkinkan **penalaran deduktif otomatis** mengenai kelayakan latihan, deteksi kontraindikasi cedera/spasial/fisiologis, substitusi gerakan berbasis kesamaan pola gerak & otot primer, serta rekomendasi strategi adaptasi FITT-VP — termasuk pada dua skenario tantangan utama: **(a) latihan di ruang domestik sangat terbatas seperti kamar kos** dan **(b) latihan pada siang hari bulan Ramadan (*dry fasting daytime*)** — tanpa membiasakan arsitektur inti terhadap kedua skenario tersebut.
-3. Menjadi basis pengetahuan (*Knowledge Base*) yang bersih, tervalidasi SHACL, dan langsung dapat dikonsumsi (*consumable*) melalui SPARQL 1.1 oleh **Sistem Rekomendasi Berbasis Ontologi (Tahap 2)** dan **Aplikasi Akhir (Tahap 3)**.
+Ontologi ini dirancang secara khusus untuk:
+1. Menyediakan kosakata terstandar dan *machine-interpretable* bagi biomekanika latihan kekuatan (pola gerak, peran otot *agonist/synergist/antagonist* yang saling lepas, regio tubuh, sendi, tipe kontraksi, modalitas, peralatan, dan peresepan FITT-VP).
+2. Memungkinkan **penalaran deduktif otomatis** mengenai kelayakan latihan, deteksi ketidakcocokan spasial dan kontraindikasi cedera/fisiologis, substitusi gerakan berbasis kesamaan pola gerak dan otot primer, serta strategi adaptasi FITT-VP—termasuk pada dua skenario uji utama: **(a) ruang hunian terbatas seperti kamar indekos** dan **(b) puasa kering siang hari bulan Ramadan**—tanpa membiasakan inti ontologi terhadap kedua skenario tersebut.
+3. Menjadi basis pengetahuan (*Knowledge Base*) yang konsisten, terverifikasi SHACL, dan langsung dapat dikonsumsi (*consumable*) melalui SPARQL 1.1 oleh **Sistem Rekomendasi Berbasis Ontologi (Tahap 2)** dan **Aplikasi Akhir (Tahap 3)**.
 
 ---
 
 ## 2. Scope (*Ruang Lingkup*)
 
 ### 2.1 Cakupan Domain (*Domain Coverage*)
-- **Termasuk dalam cakupan (*In-Scope*):**
-  - Entitas inti latihan kekuatan: `ExerciseType`, `StrengthExercise` (dan subkelas terdefinisi: *bodyweight/weighted*, *compound/isolation*, *isotonic/isometric*, *compact-space*, *fasting-friendly*, *multi-constraint-safe*).
-  - Struktur anatomi muskuloskeletal relevan: `BodyRegion`, `MuscleGroup` (18 kelompok otot utama), dan `AnatomicalJoint` (7 sendi utama).
-  - Taksonomi peralatan berdasarkan jejak ruang & portabilitas: `NoEquipment`, `PortableEquipment` (*bodyweight gear*, *elastic resistance*, *compact free weights*), dan `HeavyOrStationaryEquipment` (*barbell rack*, *stationary machines*).
-  - Atribut biomekanika & kualitatif: `MovementPattern`, `MuscleActionType`, `MovementComplexity`, `ExerciseModality`, `DifficultyLevel`, `SeverityOrIntensityLevel` (kebisingan, benturan lantai, beban metabolik, risiko dehidrasi), `TrainingGoal`, dan `StrengthTrainingOutcome`.
-  - Lapisan konteks general: `SpatialEnvironmentContext` (luas lantai efektif $\text{m}^2$, tinggi plafon $\text{m}$, batas kebisingan & benturan, daftar peralatan tersedia), `PhysiologicalTemporalContext` (status puasa, akses asupan cairan, durasi puasa, sisa jam menuju rehidrasi, batas maksimal RPE, batas risiko dehidrasi, durasi sesi maksimal), `TrainingContext` gabungan, serta `AdaptationStrategy` FITT-VP.
-  - Keselamatan & pemrograman: `Practitioner`, `InjuryCondition`, `TrainingProgram`, `TrainingSession`, dan `ExercisePrescription` (FITT-VP: *sets*, *reps*, *RPE*, *rest*, *tempo*).
+- **Dalam cakupan (*In-Scope*):**
+  - Entitas inti latihan kekuatan: `ExerciseType`, `StrengthExercise` beserta 11 subkelas terdefinisi (`BodyweightStrengthExercise`, `EquipmentAssistedStrengthExercise`, `CompoundStrengthExercise`, `IsolationStrengthExercise`, `IsotonicStrengthExercise`, `IsometricStrengthExercise`, `CompactSpaceExercise`, `HighImpactOrNoisyExercise`, `FastingFriendlyExercise`, `HighHydrationRiskExercise`, `MultiConstraintSafeExercise`).
+  - Anatomi muskuloskeletal relevan: `BodyRegion` (3 regio), `MuscleGroup` (18 kelompok otot), dan `AnatomicalJoint` (7 sendi utama).
+  - Taksonomi peralatan berdasarkan portabilitas: `NoEquipment`, `PortableEquipment` (`BodyweightSupportGear`, `ElasticResistanceEquipment`, `CompactFreeWeight`), dan `HeavyOrStationaryEquipment` (`BarbellSystemEquipment` termasuk `Equip_BenchPressStation`, `StationaryMachineEquipment`).
+  - Atribut biomekanika & kualitatif: `MovementPattern` (10 pola), `MuscleActionType`, `MovementComplexity`, `ExerciseModality`, `DifficultyLevel`, `SeverityOrIntensityLevel` (kebisingan, benturan, beban metabolik, risiko dehidrasi), `TrainingGoal`, dan `StrengthTrainingOutcome`.
+  - Lapisan konteks umum (Modul E): `SpatialEnvironmentContext`, `PhysiologicalTemporalContext`, `TrainingContext` gabungan, dan `AdaptationStrategy` FITT-VP.
+  - Praktisi, keselamatan cedera, dan pemrograman FITT-VP: `Practitioner`, `InjuryCondition`, `TrainingProgram`, `TrainingSession`, dan `ExercisePrescription` (termasuk `prescribedHoldDurationSec` untuk latihan isometrik).
 - **Di luar cakupan (*Out-of-Scope*):**
-  - Olahraga non-kekuatan murni (seperti olahraga air, olahraga musim dingin, permainan bola beregu, atau *endurance* maraton).
-  - Resep nutrisi/kalori/suplementasi klinis rinci, diagnosis medis patologis mendalam, maupun data telemetri sensor real-time (*wearable streaming*).
-  - Algoritma pemeringkatan (*ranking/scoring*) maupun antarmuka pengguna aplikasi (menjadi cakupan Tahap 2 dan Tahap 3).
+  - Latihan aerobik murni, olahraga permainan, dan aktivitas harian non-kekuatan.
+  - Anatomi rinci di luar kelompok otot dan sendi utama (tendon, ligamen, tulang).
+  - Spesifikasi merek alat, denah geometri ruang rinci, periodisasi jangka panjang (blok/minggu/progresi), diagnosis klinis, nutrisi/suplementasi, serta hukum fikih puasa.
+  - Algoritma pemeringkatan (*ranking*) dan antarmuka aplikasi pengguna akhir (cakupan Tahap 2 dan Tahap 3).
 
 ### 2.2 Tingkat Granularitas (*Granularity*)
-- **Tingkat TBox:** Konseptualisasi menengah-halus (*mid-to-fine granularity*) pada level kelompok otot fungsional, sendi biomekanis utama, kategori portabilitas alat, serta atribut kuantitatif ruang dan fisiologi yang langsung dibutuhkan untuk penalaran SWRL.
-- **Tingkat ABox:** Instansiasi prototipe realistis dan seimbang mencakup 30 gerakan latihan kekuatan lintas 10 pola gerak, 6 lingkungan spasial (mencakup gym, *home gym*, 2 varian kamar kos, kamar hotel, dan taman), 5 konteks fisiologis-temporal (normal, siang Ramadan tengah hari, sore pra-berbuka, malam pasca-berbuka, dan puasa intermiten terhidrasi), 5 konteks gabungan, 4 profil praktisi, 4 kondisi cedera, 6 strategi adaptasi, dan 2 program FITT-VP.
+- **Tingkat TBox dan RBox:** 59 kelas (38 primitif, 21 terdefinisi) pada 7 modul puncak saling lepas, 56 properti objek (10 pasang *inverse*, 3 rantai properti, 1 `AllDisjointProperties`), dan 26 properti data fungsional.
+- **Tingkat ABox:** 146 individu bernama (seluruh 22 kelompok tercakup `owl:AllDifferent`), meliputi 30 tipe latihan, 18 otot, 7 sendi, 3 regio, 12 peralatan, 35 kosakata terkendali, 6 lingkungan spasial, 5 kondisi fisiologis-temporal, 5 konteks gabungan, 6 strategi adaptasi, 4 cedera, 4 persona praktisi, serta 2 program, 2 sesi, dan 7 preskripsi FITT-VP.
 
 ---
 
 ## 3. Implementation Language (*Bahasa Implementasi*)
 
-- **Bahasa Formal Inti:** **OWL 2 DL** (ekspresivitas Description Logic $\mathcal{SROIQ}^{(D)}$) yang menjamin *decidability* penuh pada *tableau reasoner*.
-- **Bahasa Aturan Deduktif:** **DL-Safe SWRL** (*Semantic Web Rule Language*) dengan atom *built-in* numerik (`swrlb:lessThanOrEqual`, `swrlb:greaterThan`, `swrlb:greaterThanOrEqual`).
-- **Format Serialisasi Wajib:** **RDF/XML** (`.owl`) dan **Turtle** (`.ttl`), masing-masing tersedia untuk artefak inti (`stco`), artefak dengan aturan (`stco-with-rules`), dan artefak termaterialisasi (`stco-inferred`).
-- **Bahasa Kueri & Validasi Data:** **SPARQL 1.1** untuk validasi *Competency Questions* dan **SHACL** (*Shapes Constraint Language*) untuk validasi integritas data *closed-world*.
+- **Bahasa Formal Inti:** **OWL 2 DL** ($\mathcal{SROIQ}^{(D)}$) pada `casto.owl` dan `casto.ttl` (100% kompatibel dengan HermiT dan Pellet).
+- **Bahasa Aturan Deduktif:** **14 aturan konseptual (22 klausa *DL-safe* SWRL)** dengan atom *built-in* `swrlb:*` pada `casto-with-rules.{owl,ttl}` dan `casto_rules.swrl` (dievaluasi oleh Pellet 2.3.1), dilengkapi **2 aturan pascapenalaran *Closed-World*** berbasis SPARQL `CONSTRUCT` untuk ketidaktersediaan alat dan penyaringan rekomendasi bebas cedera (`casto-inferred.{owl,ttl}`).
+- **Format Serialisasi Wajib:** **RDF/XML** (`.owl`, format utama) dan **Turtle** (`.ttl`, pendamping setara secara graf).
+- **Bahasa Kueri & Validasi Data:** **SPARQL 1.1** untuk pengujian 17 CQ dan kueri verifikasi, serta **SHACL & SHACL-SPARQL** (`casto_shapes.shacl.ttl`) untuk validasi kontrak data tertutup.
 
 ---
 
 ## 4. Intended End-Users (*Pengguna Akhir yang Dituju*)
 
-- **User 1 — Pengembang Sistem Rekomendasi (Tahap 2) & Aplikasi (Tahap 3):** Memanfaatkan graf RDF/OWL termaterialisasi melalui SPARQL 1.1 untuk menyaring kandidat latihan aman, substitusi kontekstual, dan adaptasi FITT-VP.
-- **User 2 — Praktisi Latihan Kekuatan Umum & Kontekstual (Mahasiswa Kos / Praktisi saat Ramadan / Pelancong):** Memperoleh pengetahuan terstruktur mengenai gerakan aman, target otot, kebutuhan ruang, serta penyesuaian intensitas.
-- **User 3 — Pelatih Kebugaran (*Strength & Conditioning Coach*) & Pakar Domain:** Meninjau, memelihara, dan memperluas katalog gerakan, aksioma cedera, serta resep FITT-VP menggunakan Protégé atau skrip pembangun Python.
-- **User 4 — Peneliti & Pengembang Web Semantik / *Knowledge Engineering*:** Menggunakan kembali kelas-kelas STCO serta pemetaan SKOS-nya ke LiFT, OPE, PACO, EXMO, dan NCIt/UBERON.
+- **User 1 — Pengembang Sistem Rekomendasi (Tahap 2) & Aplikasi (Tahap 3):** Mengueri latihan rekomendasi aman (`hasRecommendedExercise`), substitusi kontekstual (`hasContextualSubstitute`), dan adaptasi FITT-VP (`recommendsAdaptation`) melalui SPARQL 1.1.
+- **User 2 — Praktisi Latihan Kekuatan Umum & Kontekstual (termasuk mahasiswa di kamar indekos dan praktisi saat puasa Ramadan):** Memperoleh panduan gerakan yang layak ruang dan fisiologi beserta penggantinya.
+- **User 3 — Pelatih Kebugaran & Praktisi Kedokteran Olahraga:** Menelusuri alasan deduktif kontraindikasi cedera/fisiologis dan strategi adaptasi FITT-VP.
+- **User 4 — Peneliti & Pemelihara Representasi Pengetahuan:** Memakai ulang skema CASTO beserta 84 pemetaan SKOS-nya serta memelihara basis pengetahuan secara berkala.
 
 ---
 
 ## 5. Intended Uses (*Kegunaan yang Dituju*)
 
-- **Use 1 — Klasifikasi & Realisasi Otomatis Gerakan:** Mengklasifikasikan gerakan secara otomatis ke dalam kelas terdefinisi (`StrengthExercise`, `CompactSpaceExercise`, `FastingFriendlyExercise`, `MultiConstraintSafeExercise`, `CompoundStrengthExercise`, `IsometricStrengthExercise`, dll.) tanpa pelabelan manual.
-- **Use 2 — Penilaian Kelayakan Multi-Konteks & Kontraindikasi:** Menentukan kecocokan gerakan terhadap dimensi ruang, akustik/benturan, ketersediaan alat, batas RPE/hidrasi puasa kering, tingkat pengalaman, dan kontraindikasi cedera sendi.
-- **Use 3 — Substitusi Latihan & Adaptasi FITT-VP Otomatis:** Menginferensikan latihan pengganti yang mempertahankan pola gerak dan otot primer saat gerakan gym tidak layak di ruang terbatas, serta menyarankan modifikasi volume/RPE/istirahat/tempo.
-- **Use 4 — Basis Pengetahuan *Consumable* untuk Sistem Rekomendasi Tahap 2:** Menyediakan antarmuka kueri SPARQL yang konsisten dan terjamin kelengkapan atributnya lewat SHACL.
-- **Use 5 — Interoperabilitas Semantik:** Menyelaraskan konsep inti latihan kekuatan dengan empat ontologi referensi (LiFT, OPE, PACO, EXMO) dan kosakata biomedis standar (NCIt, UBERON, GO).
+- **Use 1 — Klasifikasi Otomatis Gerakan & Konteks:** Realisasi otomatis 21 kelas terdefinisi (`StrengthExercise`, `CompactSpaceExercise`, `FastingFriendlyExercise`, `MultiConstraintSafeExercise`, `ConstrainedIndoorEnvironment`, `DryFastingDaytimeContext`, `DualConstraintTrainingContext`, dsb.) melalui *reasoner* OWL 2 DL.
+- **Use 2 — Penilaian Kelayakan Multi-Konteks & Kontraindikasi:** Penalaran kompatibilitas dimensi ruang, akustik/benturan, ketersediaan alat, batas RPE dan risiko dehidrasi puasa kering, kesesuaian tingkat pengalaman, serta kontraindikasi cedera sendi.
+- **Use 3 — Substitusi Latihan & Adaptasi FITT-VP Otomatis:** Inferensi pengganti kontekstual yang menjaga kesamaan pola gerak dan otot primer, serta strategi adaptasi FITT-VP peka sisa waktu menuju rehidrasi.
+- **Use 4 — Basis Pengetahuan Tervalidasi bagi Tahap 2:** Penyediaan graf termaterialisasi `casto-inferred.{owl,ttl}` yang konforman 100% terhadap SHACL.
+- **Use 5 — Interoperabilitas Semantik Terkendali (*Soft Reuse*):** Penyelarasan semantik (`skos:exactMatch`, `skos:closeMatch`, `skos:broadMatch`) ke LiFT, OPE, PACO, EXMO, NCIt, UBERON, dan GO tanpa `owl:imports`.
 
 ---
 
@@ -77,47 +78,46 @@ Ontologi ini secara khusus dirancang untuk:
 
 ### 6a. Non-Functional Requirements (*Kebutuhan Nonfungsional*)
 
-| ID | Kebutuhan Nonfungsional | Kriteria Pemenuhan |
+| ID | Kebutuhan Nonfungsional | Kriteria Pemenuhan dan Cara Verifikasi |
 | :--- | :--- | :--- |
-| **NFR1** | **Generalitas Arsitektur (*Non-Biased Design*)** | Tidak ada kelas TBox inti yang di-*hardcode* khusus "KamarKos" atau "Ramadan"; kedua tantangan ditangani sebagai instansiasi/spesialisasi dari abstraksi umum `SpatialEnvironmentContext` dan `PhysiologicalTemporalContext`. |
-| **NFR2** | **Konsistensi Logis & *Decidability* OWL 2 DL** | Profil OWL 2 DL murni pada `stco.owl` lulus **HermiT** (0 inkonsistensi, 0 kelas *unsatisfiable*), dan `stco-with-rules.owl` lulus **Pellet** (0 inkonsistensi, seluruh aturan DL-Safe SWRL aktif). |
-| **NFR3** | **Penggunaan Kembali Terkendali (*Soft Reuse* & Interoperabilitas)** | Terinspirasi secara selektif dari LiFT, OPE, PACO, dan EXMO tanpa *import bloat* atau konflik *upper ontology*, dilengkapi pemetaan eksplisit `skos:exactMatch` / `skos:closeMatch`. |
-| **NFR4** | **Dokumentasi Dwibahasa & Konvensi Penamaan Bersih** | 100% kelas dan properti STCO memiliki `rdfs:label` (`@en`, `@id`), `skos:prefLabel`, dan `schema:description`; penamaan mematuhi `UpperCamelCase` (kelas) dan `lowerCamelCase` (properti); 0 *pitfall* OOPS! (P04, P08, P11, P22, P36). |
-| **NFR5** | **Serialisasi Ganda Standar W3C** | Seluruh artefak ontologi tersedia dalam format **RDF/XML** (`.owl`) dan **Turtle** (`.ttl`) yang valid dan dapat dibuka di Protégé maupun RDFLib. |
-| **NFR6** | **Keterpakaian Sistem Rekomendasi Tahap 2 (*Consumability*)** | Seluruh individu ABox memenuhi kontrak *closed-world* **SHACL** (`Conforms: True`, 0 pelanggaran) sehingga tidak ada atribut *null* atau nilai numerik di luar rentang saat dikueri oleh mesin rekomendasi. |
-| **NFR7** | **Reprodusibilitas Penuh (*Automated Pipeline*)** | Pembangunan ontologi, materialisasi SWRL, verifikasi HermiT/Pellet, uji kontradiksi negatif, audit OOPS!, validasi 18 SPARQL CQ, dan validasi SHACL dapat dijalankan ulang dengan satu perintah (`python src/ontology/run_all.py`). |
+| **KNF-01** | **Kemampuan generalisasi dan netralitas konteks** | Tidak ada kelas atau properti inti TBox/RBox yang terikat nama konteks spesifik (kamar indekos, Ramadan, hotel); konteks dimodelkan sebagai individu di Modul E. Diverifikasi via kueri `knf01_neutrality.rq` (0 pelanggaran). |
+| **KNF-02** | **Konsistensi logis dan kepatuhan profil OWL 2 DL** | `casto.owl` patuh profil OWL 2 DL, konsisten, dan 0 kelas *unsatisfiable* di HermiT; `casto-with-rules.owl` tetap konsisten dan *decidable* di Pellet; 6/6 uji kontradiksi negatif (`NEG-01`–`NEG-06`) tertangkap. |
+| **KNF-03** | **Pemakaian ulang terkendali dan interoperabilitas** | *Soft reuse* (0 `owl:imports`) dengan pemetaan SKOS eksplisit (`exactMatch`, `closeMatch`, `broadMatch`) ke LiFT, OPE, PACO, EXMO, NCIt, UBERON, dan GO (`knf03_skos_alignment.rq`). |
+| **KNF-04** | **Kualitas struktural dan anotasi dwibahasa** | 100% kelas dan properti memiliki `rdfs:label` (`@en` & `@id`), `skos:prefLabel`, dan `schema:description`; 0 temuan *pitfall* OOPS! pada P04, P06, P08, P11, P22, dan P36 (`knf04_bilingual_labels.rq` = 0). |
+| **KNF-05** | **Serialisasi ganda setara** | RDF/XML (`.owl`) sebagai format utama dan Turtle (`.ttl`) sebagai pendamping, keduanya lolos uji *round-trip* tanpa `rdf:nodeID` numerik ilegal dan setara 100% secara graf. |
+| **KNF-06** | **Kontrak integritas data (SHACL)** | Graf termaterialisasi memenuhi 100% *shapes* SHACL dan 4 aturan SHACL-SPARQL lintas entitas pada `casto_shapes.shacl.ttl` (`Conforms: True`, 0 pelanggaran) serta lolos 2 uji negatif SHACL. |
+| **KNF-07** | **Modularitas dan keterpeliharaan** | Penambahan konteks uji baru di Modul E menghasilkan `0` perubahan aksioma TBox/RBox inti (`diff = 0`), tetap konsisten di Pellet, dan langsung memicu klasifikasi serta adaptasi otomatis. |
 
-### 6b. Functional Requirements: Competency Questions (CQs)
+### 6b. Functional Requirements: Competency Questions (CQ-01 sampai CQ-17)
 
-Kebutuhan fungsional dirumuskan ke dalam **5 *Competency Question Groups* (CQG1–CQG5)** yang terdiri atas **18 *Competency Questions* (CQ1–CQ18)**. Pertanyaan bertanda **`[GAP]`** merupakan pertanyaan kompetensi yang **tidak atau belum mampu dijawab oleh keempat ontologi referensi (LiFT, OPE, PACO, dan EXMO)** sebagaimana dibuktikan pada analisis kesenjangan di [`02-literature-review.md`](../01-context/02-literature-review.md).
+Kebutuhan fungsional dikelompokkan ke dalam **5 Kebutuhan Fungsional (KF-01 sampai KF-05)** yang dijabarkan menjadi **17 *Competency Questions* (CQ-01 sampai CQ-17)**—terdiri atas **7 pertanyaan dasar (CQ-01 sampai CQ-07)** dan **10 pertanyaan kesenjangan bertanda `[GAP]` (CQ-08 sampai CQ-17)** yang tidak dapat dijawab oleh keempat ontologi rujukan.
 
-#### CQG1 — Domain Inti Latihan Kekuatan: Anatomi, Biomekanika, & FITT-VP (*Kondisi Normal*)
-- **CQ1:** Latihan kekuatan apa saja yang menargetkan otot primer (*agonist*) tertentu (misalnya *Pectoralis Major*) beserta otot sinergis (*synergist*) dan pola gerak (*movement pattern*)-nya?
-- **CQ2:** Latihan kekuatan mana yang tergolong gerakan *compound* (multi-sendi) dibandingkan *isolation* (sendi tunggal), serta menggunakan kontraksi *isotonic* dibandingkan *isometric* melalui klasifikasi otomatis OWL 2 DL?
-- **CQ3:** Regio tubuh (*body region*) apa saja yang ditargetkan oleh setiap latihan kekuatan berdasarkan inferensi *property chain* (`targetsPrimaryMuscle` $\circ$ `isPartOfBodyRegion`), dan peralatan utama apa yang dibutuhkan?
-- **CQ4:** Bagaimana rincian struktur program latihan dan peresepan FITT-VP (*sets*, *reps*, *target RPE*, *rest interval*, *tempo*, durasi sesi, frekuensi mingguan) untuk sesi latihan standar maupun adaptif?
+#### KF-01 — Representasi Biomekanika dan Anatomi (*Kondisi Normal*)
+- **CQ-01:** Otot apa saja yang menjadi agonis, sinergis, dan antagonis pada sebuah latihan?
+- **CQ-02:** Regio tubuh mana yang ditargetkan sebuah latihan, dihitung dari otot primernya?
+- **CQ-03:** Latihan apa saja yang berkontraksi isometrik, beserta pola gerak dan peralatan yang dibutuhkan?
 
-#### CQG2 — Keselamatan Biomekanika, Kontraindikasi Cedera, & Kemahiran (*Kondisi Normal*)
-- **CQ5:** Berapa banyak dan apa saja latihan kekuatan yang sesuai dengan tingkat pengalaman praktisi (*Beginner*, *Intermediate*, *Advanced*) berdasarkan perbandingan ordinal tingkat kesulitan?
-- **CQ6:** Latihan kekuatan mana yang secara otomatis dikontraindikasikan (*contraindicated*) bagi praktisi dengan cedera muskuloskeletal tertentu (misalnya nyeri lutut patellofemoral atau ketegangan punggung bawah lumbal) akibat beban tinggi pada sendi terdampak?
-- **CQ7:** Untuk praktisi pada fasilitas gym normal dengan cedera lutut (*Rina*), latihan kandidat aman apa saja yang dapat direkomendasikan setelah mengecualikan gerakan terkontraindikasi?
+#### KF-02 — Perancangan Program Latihan dan Keselamatan terhadap Cedera (*Kondisi Normal*)
+- **CQ-04:** Sesi apa saja yang dimiliki sebuah program, dan apa preskripsi tiap latihan (set, repetisi, RPE, istirahat, tempo, serta durasi tahan isometrik)?
+- **CQ-05:** Latihan mana yang sesuai dengan tingkat pengalaman seorang praktisi?
+- **CQ-06:** Latihan mana yang dikontraindikasikan bagi praktisi dengan cedera pada sendi tertentu?
+- **CQ-07:** Sendi apa yang terdampak oleh sebuah cedera, dan latihan mana yang tidak membebani sendi tersebut?
 
-#### CQG3 — Tantangan 1: Kendala Spasial, Akustik, & Keterbatasan Alat di Kamar Kos (**GAP CQs**)
-- **CQ8 `[GAP]`:** Latihan kekuatan apa saja yang secara otomatis terklasifikasi sebagai `CompactSpaceExercise` karena memenuhi batas luas lantai ($\le 2{,}5\text{ m}^2$), tinggi plafon ($\le 2{,}2\text{ m}$), tingkat benturan rendah, dan tingkat kebisingan rendah?
-- **CQ9 `[GAP]`:** Pada ruang kamar kos dengan keterbatasan dimensi dan alat (membandingkan kamar kos $3\times 3\text{ m}$ beralat portabel minimal vs. kamar kos sangat sempit $2{,}0\text{ m}^2$ tanpa alat beban), latihan kekuatan apa saja yang kompatibel secara spasial, akustik/benturan, dan ketersediaan alat?
-- **CQ10 `[GAP]`:** Ketika suatu latihan gym standar (misalnya *Barbell Back Squat*, *Barbell Bench Press*, *Conventional Deadlift*, *Standing Barbell Overhead Press*, *Barbell Bent-Over Row*) tidak kompatibel secara spasial dengan kamar kos, latihan pengganti (*contextual substitute*) apa yang secara otomatis diinferensikan dengan tetap mempertahankan pola gerak dan otot primer yang sama?
-- **CQ11 `[GAP]`:** Latihan kekuatan mana yang secara deduktif terdeteksi tidak kompatibel secara spasial (*spatially incompatible*) terhadap kamar kos karena melampaui luas lantai efektif atau batas benturan/kebisingan ruang?
+#### KF-03 — Penalaran Konteks Spasial dan Substitusi Otomatis (**GAP CQs**)
+- **CQ-08 `[GAP]`:** Latihan mana yang memenuhi dimensi spasial (luas lantai dan tinggi plafon) sebuah ruang?
+- **CQ-09 `[GAP]`:** Latihan mana yang tidak kompatibel secara spasial dengan sebuah ruang, dan melampaui batas apa (luas lantai, plafon, kebisingan, benturan, atau ketidaktersediaan alat)?
+- **CQ-10 `[GAP]`:** Latihan mana yang memenuhi batas kebisingan dan benturan lantai serta ketersediaan alat sebuah ruang?
+- **CQ-11 `[GAP]`:** Apa pengganti sebuah latihan yang tidak cocok dengan ruang, dengan pola gerak dan otot primer yang sama?
 
-#### CQG4 — Tantangan 2: Kendala Fisiologis & Temporal Puasa Siang Hari Ramadan (**GAP CQs**)
-- **CQ12 `[GAP]`:** Latihan kekuatan apa saja yang terklasifikasi aman secara fisiologis (*FastingFriendlyExercise* & *physiologically compatible*) untuk dilakukan pada siang hari bulan Ramadan (puasa kering tanpa asupan cairan, batas RPE $\le 6{,}5$, risiko dehidrasi rendah)?
-- **CQ13 `[GAP]`:** Latihan kekuatan mana yang secara otomatis dikontraindikasikan secara fisiologis (*physiologically contraindicated*) pada siang hari bulan Ramadan akibat risiko dehidrasi/metabolik melampaui batas aman?
-- **CQ14 `[GAP]`:** Strategi adaptasi FITT-VP apa saja yang secara otomatis direkomendasikan pada konteks puasa kering Ramadan, termasuk perbedaan rekomendasi antara jendela tengah hari (`hoursUntilRehydration > 3.0`) dengan jendela sore pra-berbuka (`hoursUntilRehydration <= 1.5`)?
-- **CQ15 `[GAP]`:** Bagaimana perbandingan jumlah latihan yang layak dilakukan pada ruang kamar kos yang sama antara siang hari Ramadan (*dry fasting*) dibandingkan malam pasca-berbuka (*fed & rehydrated*)?
+#### KF-04 — Penalaran Konteks Fisiologis Puasa Kering (**GAP CQs**)
+- **CQ-12 `[GAP]`:** Latihan mana yang dikontraindikasikan secara fisiologis pada puasa kering?
+- **CQ-13 `[GAP]`:** Latihan mana yang kompatibel secara fisiologis dengan sebuah kondisi puasa (RPE dan risiko dehidrasi dalam ambang)?
+- **CQ-14 `[GAP]`:** Strategi adaptasi FITT-VP apa yang berlaku pada kondisi puasa kering, dan bagaimana bedanya antara tengah hari (`> 3,0` jam menuju berbuka) dan menjelang berbuka (`≤ 1,5` jam)?
+- **CQ-15 `[GAP]`:** Bagaimana batas RPE, risiko dehidrasi, dan durasi sesi berubah antara tengah hari puasa, menjelang berbuka, dan sesudah berbuka?
 
-#### CQG5 — Integrasi Multi-Konteks, Keterpakaian Tahap 2, & Interoperabilitas
-- **CQ16 `[GAP]`:** Latihan kekuatan apa saja yang secara simultan memenuhi kedua tantangan—yakni terklasifikasi `MultiConstraintSafeExercise` (`CompactSpaceExercise` $\sqcap$ `FastingFriendlyExercise`) sekaligus layak (`isSuitableForContext`) di kamar kos 3×3 m pada siang hari Ramadan?
-- **CQ17 `[GAP]`:** Untuk profil praktisi lengkap (*Andi*: pemula, tujuan pemeliharaan kekuatan, nyeri punggung bawah lumbal, kamar kos 3×3 m beralat minimal, puasa siang hari Ramadan), latihan kandidat aman apa saja beserta regio tubuh, pola gerak, alat, kebutuhan luas lantai, dan RPE yang siap dikonsumsi sistem rekomendasi Tahap 2?
-- **CQ18:** Bagaimana pemetaan semantik (`skos:exactMatch` dan `skos:closeMatch`) kelas serta entitas STCO terhadap keempat ontologi rujukan (LiFT, OPE, PACO, EXMO) dan kosakata biomedis (NCIt, UBERON, GO)?
+#### KF-05 — Integrasi Multikonteks dan Keterpakaian Sistem Rekomendasi (**GAP CQs**)
+- **CQ-16 `[GAP]`:** Latihan mana yang layak sekaligus untuk ruang sempit dan puasa kering tengah hari?
+- **CQ-17 `[GAP]`:** Latihan mana yang menjadi kandidat/rekomendasi bagi seorang praktisi (sesuai tujuan, kemahiran, dan konteks aktif) setelah kontraindikasi cedera disaring?
 
 ---
 
@@ -127,26 +127,25 @@ Kebutuhan fungsional dirumuskan ke dalam **5 *Competency Question Groups* (CQG1�
 
 | Istilah (*Term*) | Frekuensi | Istilah (*Term*) | Frekuensi |
 | :--- | :---: | :--- | :---: |
-| Latihan kekuatan (*Strength Exercise*) | 17 | Otot / Otot primer / Sinergis | 5 |
-| Konteks (*Training / Spatial / Physiological Context*) | 12 | Pola gerak (*Movement Pattern*) | 5 |
-| Kamar kos / Ruang terbatas (*Constrained Space*) | 8 | Peralatan (*Equipment*) | 5 |
-| Puasa kering / Siang Ramadan (*Dry Fasting*) | 7 | RPE / Intensitas | 5 |
-| Kompatibel / Layak (*Suitable / Compatible*) | 7 | Cedera / Sendi (*Injury / Joint*) | 4 |
-| Kontraindikasi (*Contraindicated*) | 5 | Adaptasi FITT-VP | 4 |
-| Luas lantai / Plafon (*Spatial Dimensions*) | 5 | Kebisingan / Benturan (*Noise / Impact*) | 4 |
-| Risiko dehidrasi / Hidrasi (*Hydration Risk*) | 4 | Praktisi / Tingkat pengalaman | 4 |
-| Substitusi kontekstual (*Substitute*) | 2 | Regio tubuh (*Body Region*) | 2 |
+| Latihan / Latihan kekuatan (*Strength Exercise*) | 16 | Otot agonis / sinergis / antagonis | 4 |
+| Konteks / Ruang / Puasa kering (*Context*) | 12 | Pola gerak (*Movement Pattern*) | 4 |
+| Kompatibel / Layak / Memenuhi (*Suitable*) | 7 | Peralatan (*Equipment*) | 4 |
+| Kontraindikasi (*Contraindicated*) | 5 | Cedera / Sendi (*Injury / Joint*) | 4 |
+| RPE / Risiko dehidrasi / Durasi sesi | 5 | Praktisi / Tingkat pengalaman | 4 |
+| Luas lantai / Tinggi plafon (*Dimensions*) | 4 | Program / Sesi / Preskripsi FITT-VP | 3 |
+| Kebisingan / Benturan (*Noise / Impact*) | 3 | Strategi adaptasi (*AdaptationStrategy*) | 2 |
+| Pengganti / Substitusi (*Substitute*) | 2 | Regio tubuh / Kontraksi isometrik | 2 |
 
 ### 7b. Terms from Expected Answers + Frequency
 
 | Istilah Jawaban (*Answer Term*) | Frekuensi | Istilah Jawaban (*Answer Term*) | Frekuensi |
 | :--- | :---: | :--- | :---: |
 | *Bodyweight / Resistance Band / Dumbbell* | 10 | *Low Noise / Low Impact / Low Hydration Risk* | 8 |
-| *Compound / Isolation / Isometric / Isotonic* | 6 | *Push / Pull / Squat / Hip Hinge / Core* | 8 |
+| *Push / Pull / Squat / Hip Hinge / Core* | 8 | *Compound / Isolation / Isometric / Isotonic* | 6 |
 | *Pectoralis / Quadriceps / Gluteus / Latissimus* | 6 | *Upper Body / Lower Body / Core Region* | 4 |
-| *Reduce Volume 30% / Cap RPE <= 7 / Rest 120s* | 4 | *Lumbar Spine / Knee / Shoulder / Wrist* | 4 |
-| *SKOS exactMatch / closeMatch IRI* | 3 | *Sets / Reps / RestSec / Tempo* | 3 |
+| *Lumbar Spine / Knee / Shoulder / Wrist* | 4 | *Reduce Volume 30% / Cap RPE ≤ 7 / Rest 120s* | 4 |
+| *Sets / Reps / RestSec / Tempo / HoldSec* | 3 | *Recommended vs Raw Candidate Exercise* | 3 |
 
-### 7c. Objects (*Objek / Instansi Kunci*)
+### 7c. Objects (*Objek / Individu Kunci*)
 
-`Ex_BarbellBackSquat`, `Ex_ConventionalBarbellDeadlift`, `Ex_BarbellBenchPress`, `Ex_StandardPushUp`, `Ex_InclinePushUp`, `Ex_PikePushUp`, `Ex_BodyweightSquat`, `Ex_IsometricWallSit`, `Ex_GluteBridge`, `Ex_ForearmPlank`, `Ex_DeadBugCoreHold`, `Ex_ResistanceBandSeatedRow`, `Ex_ResistanceBandChestPress`, `Ex_ResistanceBandRomanianDeadlift`, `Ex_DumbbellGobletSquat`, `Ex_DumbbellFloorPress`, `Ex_DumbbellHammerCurl`, `Ex_HighIntensityBurpee`, `Ex_JumpSquat`, `Env_CommercialGym`, `Env_BoardingRoom_Minimal`, `Env_BoardingRoom_BodyweightOnly`, `Env_HotelRoom_Travel`, `Phys_NormalFedHydrated`, `Phys_RamadanDaytime_Midday`, `Phys_RamadanDaytime_PreIftar`, `Phys_RamadanPostIftar_Evening`, `Ctx_BoardingRoom_RamadanMidday`, `Ctx_BoardingRoomBodyweight_RamadanPreIftar`, `Practitioner_Andi_KosRamadanMidday`, `Practitioner_Rina_GymKneeInjury`, `Injury_LowerBackLumbarStrain`, `Injury_KneePatellofemoralPain`, `Adapt_ReduceVolume30Pct`, `Adapt_CapRPEAt7`, `Adapt_ExtendRestInterval120s`, `Adapt_AvoidHighSweatMiddayWindow`, `Adapt_PreIftarModerateWindow`, `Adapt_ControlledTempoLowNoise`.
+`Ex_BarbellBackSquat`, `Ex_ConventionalBarbellDeadlift`, `Ex_BarbellBenchPress`, `Ex_StandardPushUp`, `Ex_InclinePushUp`, `Ex_PikePushUp`, `Ex_BodyweightSquat`, `Ex_IsometricWallSit`, `Ex_GluteBridge`, `Ex_ForearmPlank`, `Ex_DeadBugCoreHold`, `Ex_DoorframePullUp`, `Ex_ResistanceBandSeatedRow`, `Ex_ResistanceBandChestPress`, `Ex_ResistanceBandRomanianDeadlift`, `Ex_DumbbellGobletSquat`, `Ex_DumbbellFloorPress`, `Ex_DumbbellHammerCurl`, `Ex_HighIntensityBurpee`, `Ex_JumpSquat`, `Equip_BenchPressStation`, `Env_CommercialGym`, `Env_HomeGymGarage`, `Env_BoardingRoom_Minimal`, `Env_BoardingRoom_BodyweightOnly`, `Env_HotelRoom_Travel`, `Env_OutdoorCalisthenicsPark`, `Phys_NormalFedHydrated`, `Phys_RamadanDaytime_Midday`, `Phys_RamadanDaytime_PreIftar`, `Phys_RamadanPostIftar_Evening`, `Phys_IntermittentFastingHydrated`, `Ctx_BoardingRoom_RamadanMidday`, `Ctx_BoardingRoomBodyweight_RamadanPreIftar`, `Practitioner_Budi_GymNormal`, `Practitioner_Rina_GymKneeInjury`, `Practitioner_Andi_KosRamadanMidday`, `Practitioner_Fajar_KosRamadanPreIftar`, `Injury_LowerBackLumbarStrain`, `Injury_KneePatellofemoralPain`, `Adapt_ReduceVolume30Pct`, `Adapt_CapRPEAt7`, `Adapt_ExtendRestInterval120s`, `Adapt_AvoidHighSweatMiddayWindow`, `Adapt_PreIftarModerateWindow`, `Adapt_ControlledTempoLowNoise`.
